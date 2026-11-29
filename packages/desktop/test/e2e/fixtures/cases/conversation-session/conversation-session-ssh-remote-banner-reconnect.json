@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ssh-remote-banner-reconnect",
+  "spec": "./test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-banner-reconnect.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ssh-remote-banner-reconnect.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "ssh-banner-reconnect-title",
+      "description": "Title helper response for the SSH banner reconnect task.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the disconnect/reconnect assertion."
+    },
+    {
+      "id": "ssh-banner-reconnect-main",
+      "description": "SSH banner reconnect first-send response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first send only needs to complete stably to establish the session; disconnect and reconnect assertions do not depend on model content."
+    }
+  ]
+}

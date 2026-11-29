@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-sidebar",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-v4-sidebar.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-sidebar.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-sidebar-title",
+      "description": "Case-local title-generation response for the E2E_V4_SIDEBAR_SEED first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_SIDEBAR_SEED's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-sidebar-seed",
+      "description": "M5 (2) sidebar data-source gate: the first round uses a fixed reply to establish a session; subsequent rename/delete are local commands.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the sidebar list data source has switched to sessions-index: create → appear → rename → update → delete → disappear."
+    }
+  ]
+}

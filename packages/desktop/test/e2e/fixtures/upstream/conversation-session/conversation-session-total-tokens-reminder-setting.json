@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-total-tokens-reminder-setting",
+  "spec": "./test/e2e/conversation-session/goals/conversation-session-total-tokens-reminder-setting.test.ts",
+  "fixtures": [
+    {
+      "id": "tt-title-k-a",
+      "description": "Deterministic title response for a's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The first send triggers the title sidecar asynchronously; isolate it with the first-turn marker and fix the title response."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_TT_K1"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "tt-title-k-a",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\": \"Total Tokens Setting a\"}"
+        }
+      }
+    },
+    {
+      "id": "tt-k1",
+      "description": "First request after A's toggle is turned on: Read, usage 1000/5.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts the token-budget line and countdown reminder."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TT_K1"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_E2E_TTK_READ1"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_E2E_TTK_READ1",
+          "messageId": "msg_toolu_E2E_TTK_READ1",
+          "name": "Read",
+          "input": {
+            "file_path": "{{e2eRuntimeRoot}}/shared/readonly-tool.txt"
+          },
+          "inputTokens": 1000,
+          "outputTokens": 5
+        }
+      }
+    },
+    {
+      "id": "tt-k2",
+      "description": "After A's tool batch: closing text, usage 1100/2.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts the token-budget line and countdown reminder."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["toolu_E2E_TTK_READ1"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_TT_K3"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "tt-k2",
+          "inputTokens": 1100,
+          "outputTokens": 2,
+          "text": "TT_K1_DONE"
+        }
+      }
+    },
+    {
+      "id": "tt-k3",
+      "description": "Next turn after A's toggle is turned off: Read, usage 2000/5.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts the token-budget line and countdown reminder."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TT_K3"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_E2E_TTK_READ3"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_E2E_TTK_READ3",
+          "messageId": "msg_toolu_E2E_TTK_READ3",
+          "name": "Read",
+          "input": {
+            "file_path": "{{e2eRuntimeRoot}}/shared/readonly-tool.txt"
+          },
+          "inputTokens": 2000,
+          "outputTokens": 5
+        }
+      }
+    },
+    {
+      "id": "tt-k4",
+      "description": "After A's second tool batch: closing text, usage 2100/2.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts the token-budget line and countdown reminder."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["toolu_E2E_TTK_READ3"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "tt-k4",
+          "inputTokens": 2100,
+          "outputTokens": 2,
+          "text": "TT_K3_DONE"
+        }
+      }
+    },
+    {
+      "id": "tt-title-k-b",
+      "description": "Deterministic title response for b's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The first send triggers the title sidecar asynchronously; isolate it with the first-turn marker and fix the title response."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_TT_K5"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "tt-title-k-b",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\": \"Total Tokens Setting b\"}"
+        }
+      }
+    },
+    {
+      "id": "tt-k5",
+      "description": "New session after B's toggle is off: text, usage 1000/5.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts the token-budget line and countdown reminder."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TT_K5"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "tt-k5",
+          "inputTokens": 1000,
+          "outputTokens": 5,
+          "text": "TT_K5_DONE"
+        }
+      }
+    },
+    {
+      "id": "tt-k6",
+      "description": "Cold resume after restart with B on: text, usage 1200/5.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts the token-budget line and countdown reminder."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TT_K6"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "tt-k6",
+          "inputTokens": 1200,
+          "outputTokens": 5,
+          "text": "TT_K6_DONE"
+        }
+      }
+    }
+  ]
+}

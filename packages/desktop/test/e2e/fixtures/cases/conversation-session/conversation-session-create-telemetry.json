@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-create-telemetry",
+  "spec": "./test/e2e/conversation-session/telemetry/conversation-session-create-telemetry.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-create-telemetry.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "session-create-first",
+      "description": "Deterministic completion barrier for session_create first and follow-up turns.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Verify the count and attribution of creation telemetry; the model reply only ends the real session round."
+    },
+    {
+      "id": "session-create-next",
+      "description": "Deterministic completion barrier for session_create first and follow-up turns.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Verify the count and attribution of creation telemetry; the model reply only ends the real session round."
+    },
+    {
+      "id": "session-create-group",
+      "description": "Deterministic completion barrier for session_create first and follow-up turns.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Verify the count and attribution of creation telemetry; the model reply only ends the real session round."
+    },
+    {
+      "id": "session-create-direct",
+      "description": "Deterministic completion barrier for session_create first and follow-up turns.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Verify the count and attribution of creation telemetry; the model reply only ends the real session round."
+    }
+  ]
+}

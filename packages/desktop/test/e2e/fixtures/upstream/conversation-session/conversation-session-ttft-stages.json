@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ttft-stages",
+  "spec": "./test/e2e/conversation-session/telemetry/conversation-session-ttft-stages.test.ts",
+  "fixtures": [
+    {
+      "id": "ttft-stages-title-sidecar",
+      "description": "Title sidecar response for this case, preventing strict replay from depending on legacy fixtures.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the session_title sidecar lacks a fixture; fix the title response to isolate title generation, since the main case does not verify title content."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"msg_ttft-stages-title-sidecar\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"E2E regression task\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"output_tokens\":8}}"
+      }
+    },
+    {
+      "id": "ttft-text",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "Fix the body first output and model wait, using the final OTLP to verify stage attribution."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TTFT_STAGE_TEXT"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ttft-text",
+          "inputTokens": 80,
+          "outputTokens": 10,
+          "text": "ttft-stage-text-ok"
+        }
+      }
+    },
+    {
+      "id": "ttft-stage-tool-call",
+      "description": "TDP08 real Read tool_use, verifying the tool step, completion aggregation, and tool perf ARMS.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the tool type and input so the old version and V4 execute the same read-only tool."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TTFT_STAGE_TOOL"],
+        "bodyExcludes": ["Generate a concise title", "E2E_TTFT_TOOL_FILE_CONTENT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_telemetry_parity_read",
+          "name": "Read",
+          "inputTokens": 96,
+          "outputTokens": 12,
+          "input": {
+            "file_path": "{{e2eRuntimeRoot}}/ttft/input.txt"
+          }
+        }
+      }
+    },
+    {
+      "id": "ttft-stage-tool-final",
+      "description": "Fixed generation after the TDP08 Read tool_result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "End the tool turn stably so the tool and generation steps can be fully reconciled."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_TTFT_STAGE_TOOL",
+          "toolu_e2e_telemetry_parity_read",
+          "E2E_TTFT_TOOL_FILE_CONTENT"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ttft-stage-tool-final",
+          "inputTokens": 144,
+          "outputTokens": 12,
+          "text": "ttft-stage-tool-ok"
+        }
+      }
+    },
+    {
+      "id": "ttft-stage-reasoning",
+      "description": "TDP07 fixed thought -> text stream, verifying reasoning/generation step order.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "Whether a real model emits thought is unstable; use deterministic Anthropic SSE."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TTFT_STAGE_REASONING"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "events": [
+          {
+            "sequence": 0,
+            "offsetMs": 0,
+            "text": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"ttft-stage-reasoning\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":100,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}}\n\n"
+          },
+          {
+            "sequence": 1,
+            "offsetMs": 250,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"telemetry parity reasoning\"}}\n\n"
+          },
+          {
+            "sequence": 2,
+            "offsetMs": 8000,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"ttft-stage-reasoning-ok\"}}\n\n"
+          },
+          {
+            "sequence": 3,
+            "offsetMs": 8500,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":100,\"output_tokens\":20}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+          }
+        ]
+      }
+    }
+  ]
+}

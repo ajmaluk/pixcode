@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-node-repl-frontend-restart",
+  "spec": "./test/e2e/conversation-session/browser-use/conversation-session-node-repl-frontend-restart.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-node-repl-frontend-restart.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "node-repl-frontend-restart-title",
+      "description": "Asynchronous title response for the frontend restart case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of this case's semantics; it only needs to avoid matching the main request."
+    },
+    {
+      "id": "node-repl-frontend-restart-warmup",
+      "description": "Warm-up turns return text only, letting the session start and connect to node_repl first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "During asynchronous MCP startup, the first request may arrive before node_repl connects; the warm-up round moves that timing out of this case."
+    },
+    {
+      "id": "node-repl-frontend-restart-setup",
+      "description": "The first turn calls node_repl to create a real IAB tab, opens the fixture page, writes state, and returns a stable tab id.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably establish the tab/page state before the frontend restart."
+    },
+    {
+      "id": "node-repl-frontend-restart-setup-final",
+      "description": "The first turn completes after the tabs are created successfully.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Form the turn boundary before frontend termination."
+    },
+    {
+      "id": "node-repl-frontend-restart-verify",
+      "description": "After the frontend restart, the next turn retrieves the original tab by the stable id from the previous tool result, reads it, and updates page state.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify js remains in the tool list and callable after restart with continuous tab/page state; the tab id is dynamically injected from the real tool result."
+    },
+    {
+      "id": "node-repl-frontend-restart-final",
+      "description": "The second turn completes only when tab/page continuity holds.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the real tool result after restart entered the same session continuation."
+    }
+  ]
+}

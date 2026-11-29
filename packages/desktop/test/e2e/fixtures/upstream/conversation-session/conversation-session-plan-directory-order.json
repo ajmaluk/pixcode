@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plan-directory-order",
+  "spec": "./test/e2e/conversation-session/planning/conversation-session-plan-directory-order.test.ts",
+  "fixtures": [
+    {
+      "id": "plan-directory-title",
+      "description": "Fixed auxiliary response for upstream e2e title generation so title requests do not accidentally match business case fixtures.",
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_PLAN_DIRECTORY_ORDER"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      },
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the title response; plan approval and the original tool order still go through the real execution path."
+      }
+    },
+    {
+      "id": "upstream-plan-directory-enter-plan-call",
+      "description": "First request reliably returns an EnterPlanMode tool call to create the pre-approval plan mode state.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Need to reliably create the plan mode state without depending on whether the real model chooses EnterPlanMode."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PLAN_DIRECTORY_ORDER"],
+        "bodyIncludes": [
+          "E2E_PLAN_DIRECTORY_ORDER",
+          "E2E_PLAN_DIRECTORY_ENTER",
+          "E2E_PLAN_DIRECTORY_EXIT"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_plan_directory_enter_plan_mode",
+          "name": "EnterPlanMode",
+          "input": {}
+        }
+      }
+    },
+    {
+      "id": "upstream-plan-directory-exit-plan-call",
+      "description": "Return an ExitPlanMode tool call after entering plan mode to trigger the approval dialog with a unique plan marker.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Need to reliably trigger the ExitPlanMode approval dialog and make the approved plan content traceable in file and post-compact requests."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_PLAN_DIRECTORY_EXIT", "toolu_e2e_plan_directory_enter_plan_mode"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_plan_directory_exit_plan_mode",
+          "name": "ExitPlanMode",
+          "input": {
+            "plan": "# E2E_PLAN_DIRECTORY_TITLE\n\n1. Inspect the workspace.\n2. Report the result."
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-plan-directory-approval-final",
+      "description": "Return fixed text after the user approves the plan so the approval round reaches completed.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The reply content after approval is not the core of this case; it only needs to end the current round reliably while keeping the provider-visible approved plan."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "toolu_e2e_plan_directory_exit_plan_mode",
+          "User has approved your plan",
+          "E2E_PLAN_DIRECTORY_TITLE"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-plan-directory-approval-final",
+          "inputTokens": 192,
+          "outputTokens": 12,
+          "text": "E2E_PLAN_DIRECTORY_CONTINUATION"
+        }
+      }
+    }
+  ]
+}

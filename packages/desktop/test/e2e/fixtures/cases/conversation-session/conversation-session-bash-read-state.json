@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-bash-read-state",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-bash-read-state.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-bash-read-state.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "bash-read-state-e2e/target.txt",
+      "source": "created-by-spec",
+      "description": "Target file written by the spec in the default workspace; Bash cat reads it, Edit modifies it, and formatter Bash rewrites it again."
+    },
+    {
+      "path": "bash-read-state-e2e/overwrite-target.mjs",
+      "source": "created-by-spec",
+      "description": "Formatter script written by the spec in the default workspace; a Bash call with the --fix marker triggers the stale hint."
+    }
+  ],
+  "requests": [
+    {
+      "id": "upstream-conversation-bash-read-state-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of Bash read-state product semantics; it only needs a stable reply so title requests do not accidentally match the main-flow fixture."
+    },
+    {
+      "id": "upstream-conversation-bash-read-state-cat-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real provider does not reliably choose Bash cat; this response reliably triggers the Bash read-state producer, specifically to verify the later Edit read-before-write guard."
+    },
+    {
+      "id": "upstream-conversation-bash-read-state-edit-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response verifies Bash cat has backfilled read-state so a later Edit no longer triggers the unread guard."
+    },
+    {
+      "id": "upstream-conversation-bash-read-state-format-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response reliably triggers a Bash write command with the --fix marker to verify the stale hint after Bash rewrites an already-read file."
+    },
+    {
+      "id": "upstream-conversation-bash-read-state-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response ends the case only after the stale hint has entered the provider-visible request; the real provider reply content does not affect product semantics."
+    }
+  ]
+}

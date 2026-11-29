@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-side-slash-arguments",
+  "spec": "./test/e2e/conversation-session/branching/conversation-session-side-slash-arguments.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-side-slash-arguments.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "side-slash-arguments-title",
+      "description": "The title sidecar for all slash-argument children returns a fixed response.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not slash-argument semantics; return a fixed title per the unified E2E marker to isolate replay matching."
+    },
+    {
+      "id": "side-slash-arguments-parent-running",
+      "description": "Controlled stream for the parent task running window.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The running scenario needs a stable parent active turn; real provider completion time is unpredictable."
+    },
+    {
+      "id": "side-slash-arguments-parent-seed",
+      "description": "Fixed fast-text response for the parent session's first-send seed.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parent session only needs to establish a stable session, independent of real provider generation."
+    },
+    {
+      "id": "side-slash-arguments-side-idle",
+      "description": "Fixed fast-text response for the idle /side firstInput.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The idle alias assertion only needs a stable child text response."
+    },
+    {
+      "id": "side-slash-arguments-btw-multiline",
+      "description": "Fixed /btw firstInput response with leading/trailing whitespace and internal newlines.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify parser trim boundaries and multiline argument preservation."
+    },
+    {
+      "id": "side-slash-arguments-second-side",
+      "description": "Second /side child response in the consecutive-submission combination.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Sequential child creation only needs stable responses, verifying children are not reused."
+    },
+    {
+      "id": "side-slash-arguments-second-btw",
+      "description": "Second /btw child response in the consecutive-submission combination.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Sequential child creation only needs stable responses, verifying children are not reused."
+    },
+    {
+      "id": "side-slash-arguments-running-child",
+      "description": "Fixed fast /btw child response while the parent task is running.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The child startNow assertion needs fast completion during the parent controlled stream."
+    }
+  ]
+}

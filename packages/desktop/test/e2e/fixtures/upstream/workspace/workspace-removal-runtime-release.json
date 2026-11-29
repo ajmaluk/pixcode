@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "caseName": "workspace-removal-runtime-release",
+  "spec": "./test/e2e/workspace/runtime/workspace-removal-runtime-release.test.ts",
+  "fixtures": [
+    {
+      "id": "workspace-removal-runtime-release-title-sidecar",
+      "description": "Title side-path response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the title side path has no response; register a fixed title explicitly in this case to avoid depending on the legacy fixture or triggering background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "workspace-removal-history",
+      "description": "Real session first-message response.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fixed session content verifies that project deletion preserves history and app exit releases resources."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_WORKSPACE_REMOVAL_RUNTIME_RELEASE"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "workspace-removal-history",
+          "inputTokens": 40,
+          "outputTokens": 8,
+          "text": "WRL_HISTORY_PRESERVED"
+        }
+      }
+    }
+  ]
+}

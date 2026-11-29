@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-background-file-diff",
+  "spec": "./test/e2e/conversation-session/background/conversation-session-background-file-diff.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-background-file-diff-title",
+      "description": "BG41: fixed session title sidecar response.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of model-only file checkpoint semantics; a case marker alone isolates the request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_BACKGROUND_FILE_DIFF"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-background-file-diff-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Background File Diff E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-background-file-diff-agent-tool",
+      "description": "BG41: the parent model launches a real background Agent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix Agent(run_in_background=true) to create the parent launch turn and the later model-only notification turn."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BACKGROUND_FILE_DIFF", "background-file-diff-e2e/result.md"],
+        "bodyExcludes": [
+          "Async agent launched successfully",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Verify whether the active session goal"
+        ],
+        "lastUserMessageExcludes": ["<task-notification>"],
+        "lastUserMessageIncludes": ["E2E_BACKGROUND_FILE_DIFF"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_background_file_diff_agent",
+          "messageId": "msg_e2e_background_file_diff_agent",
+          "name": "Agent",
+          "input": {
+            "description": "BG41 update background diff",
+            "prompt": "E2E_BACKGROUND_FILE_DIFF_CHILD: Return exactly E2E_BACKGROUND_FILE_DIFF_CHILD_DONE.",
+            "run_in_background": true
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-background-file-diff-launch-ack",
+      "description": "BG41: the parent model ends the launch round first after the async launch result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Keep the parent turn reliably idle before the child completes so the later wake uses a separate model-only path."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_BACKGROUND_FILE_DIFF",
+          "toolu_e2e_background_file_diff_agent",
+          "Async agent launched successfully"
+        ],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Verify whether the active session goal"
+        ],
+        "lastUserMessageExcludes": ["<task-notification>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-background-file-diff-launch-ack",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "background-file-diff-agent-launched-ok"
+        }
+      }
+    },
+    {
+      "id": "upstream-background-file-diff-child-result",
+      "description": "BG41: the child completes with a delay, leaving a stable observation window while the parent launch turn is idle.",
+      "metadata": {
+        "kind": "subagent",
+        "timingPolicy": "delayed-text",
+        "source": "synthetic",
+        "syntheticReason": "A six-second delay ensures the UI first observes canStop=false stably, then triggers an independent notification wake."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BACKGROUND_FILE_DIFF_CHILD"],
+        "bodyExcludes": [
+          "background-file-diff-agent-launched-ok",
+          "Async agent launched successfully",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ],
+        "lastUserMessageIncludes": ["E2E_BACKGROUND_FILE_DIFF_CHILD"]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 6000,
+        "text": {
+          "id": "upstream-background-file-diff-child-result",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "E2E_BACKGROUND_FILE_DIFF_CHILD_DONE"
+        }
+      }
+    },
+    {
+      "id": "upstream-background-file-diff-read",
+      "description": "BG41: the standalone model-only notification turn reads an existing file first.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix the Read to establish the read-before-edit precondition and make the checkpoint anchor come from the hidden notification messageId."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_BACKGROUND_FILE_DIFF",
+          "<task-notification>",
+          "E2E_BACKGROUND_FILE_DIFF_CHILD_DONE"
+        ],
+        "bodyExcludes": [
+          "toolu_e2e_background_file_diff_read",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Verify whether the active session goal"
+        ],
+        "lastUserMessageIncludes": ["<task-notification>", "E2E_BACKGROUND_FILE_DIFF_CHILD_DONE"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_background_file_diff_read",
+          "messageId": "msg_e2e_background_file_diff_read",
+          "name": "Read",
+          "input": {
+            "file_path": "background-file-diff-e2e/result.md"
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-background-file-diff-edit",
+      "description": "BG41: after the Read result, edit a single file in the same model-only product turn.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix the single-line replacement to assert summary +1/-1 and Review before/after content precisely."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_BACKGROUND_FILE_DIFF",
+          "<task-notification>",
+          "toolu_e2e_background_file_diff_read",
+          "before-background-diff"
+        ],
+        "bodyExcludes": [
+          "toolu_e2e_background_file_diff_edit",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Verify whether the active session goal"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_background_file_diff_edit",
+          "messageId": "msg_e2e_background_file_diff_edit",
+          "name": "Edit",
+          "input": {
+            "file_path": "background-file-diff-e2e/result.md",
+            "old_string": "before-background-diff",
+            "new_string": "after-background-diff"
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-background-file-diff-final",
+      "description": "BG41: end the standalone notification product turn after a successful Edit.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the final marker to confirm the file summary and the background result assistant belong to the same product round."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_BACKGROUND_FILE_DIFF",
+          "<task-notification>",
+          "toolu_e2e_background_file_diff_edit",
+          "The file background-file-diff-e2e/result.md has been updated successfully"
+        ],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Verify whether the active session goal"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-background-file-diff-final",
+          "inputTokens": 160,
+          "outputTokens": 8,
+          "text": "background-file-diff-ok"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plan-file-compact-continuity",
+  "spec": "./test/e2e/conversation-session/planning/conversation-session-plan-file-compact-continuity.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plan-file-compact-continuity.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-plan-file-compact-continuity-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-plan-file-compact-enter-plan-call",
+      "description": "The first request returns EnterPlanMode, entering plan mode.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Need to reliably create the plan mode state without depending on whether the real model chooses EnterPlanMode."
+    },
+    {
+      "id": "upstream-plan-file-compact-exit-plan-call",
+      "description": "Return ExitPlanMode inside plan mode to open the approval dialog with a unique plan marker.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Need to reliably trigger the ExitPlanMode approval dialog and make the approved plan content traceable in file and post-compact requests."
+    },
+    {
+      "id": "upstream-plan-file-compact-approval-final",
+      "description": "After approval, return fixed text to complete the current turn.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The reply content after approval is not the core of this case; it only needs to end the current round reliably while keeping the provider-visible approved plan."
+    },
+    {
+      "id": "upstream-plan-file-compact-checkpoint-final",
+      "description": "After approval, append one ordinary message turn so manual compact has more than two turns of compressible history.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The current compact policy skips overly short history; the checkpoint only reliably satisfies the compact entry condition."
+    },
+    {
+      "id": "upstream-plan-file-compact-summary-success",
+      "description": "The manual /compact streaming summary request succeeds.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This case focuses on plan_file_reference being re-injected after compact; the summary text only needs to complete compact reliably."
+    },
+    {
+      "id": "upstream-plan-file-compact-post-compact-final",
+      "description": "After compact, an ordinary request includes plan_file_reference and the full plan marker again.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core contract is the provider-visible request content; the reply text only needs to end the later rounds reliably."
+    }
+  ]
+}

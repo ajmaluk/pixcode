@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-native-search-setting",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-native-search-setting.test.ts",
+  "fixtures": [
+    {
+      "id": "nse-enabled-initial-title",
+      "description": "Title response for a Session with enhanced search enabled by default.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Use the first-send marker to isolate the title request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_NSE_ENABLED_INITIAL"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "nse-enabled-initial-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"Native Search Enabled\"}"
+        }
+      }
+    },
+    {
+      "id": "nse-enabled-initial-call",
+      "description": "A default-enabled Session runs the real native search version check.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the readonly Bash command to verify actual bfs/ugrep/rg output."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_NSE_ENABLED_INITIAL"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_nse_enabled_initial",
+          "name": "Bash",
+          "input": {
+            "command": "if typeset -f find >/dev/null 2>&1; then printf 'find-kind=function\\n'; else printf 'find-kind=file\\n'; fi\nif typeset -f grep >/dev/null 2>&1; then printf 'grep-kind=function\\n'; else printf 'grep-kind=file\\n'; fi\nfind --version\ngrep --version\nrg --version\nprintf '%s\\n' __E2E_NSE_DONE__"
+          }
+        }
+      }
+    },
+    {
+      "id": "nse-enabled-initial-final",
+      "description": "A default-enabled Session settles after the real version output.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Return the terminal state only after the real ugrep and rg versions enter the tool result."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_NSE_ENABLED_INITIAL",
+          "toolu_e2e_nse_enabled_initial",
+          "ugrep 7.8.4",
+          "ripgrep ",
+          "__E2E_NSE_DONE__"
+        ],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_NSE_ENABLED_ACTIVE"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "nse-enabled-initial-final",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "E2E_NSE_ENABLED_INITIAL_DONE"
+        }
+      }
+    },
+    {
+      "id": "nse-enabled-active-call",
+      "description": "After the setting is disabled, the active Session runs the version check again.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Reuse the same readonly command to prove the active runtime does not hot-update."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_NSE_ENABLED_ACTIVE"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_nse_enabled_active",
+          "name": "Bash",
+          "input": {
+            "command": "if typeset -f find >/dev/null 2>&1; then printf 'find-kind=function\\n'; else printf 'find-kind=file\\n'; fi\nif typeset -f grep >/dev/null 2>&1; then printf 'grep-kind=function\\n'; else printf 'grep-kind=file\\n'; fi\nfind --version\ngrep --version\nrg --version\nprintf '%s\\n' __E2E_NSE_DONE__"
+          }
+        }
+      }
+    },
+    {
+      "id": "nse-enabled-active-final",
+      "description": "The active Session still hits ugrep, then settles.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Verify the setting switch does not rewrite the materialized runtime."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_NSE_ENABLED_ACTIVE",
+          "toolu_e2e_nse_enabled_active",
+          "ugrep 7.8.4",
+          "ripgrep ",
+          "__E2E_NSE_DONE__"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "nse-enabled-active-final",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "E2E_NSE_ENABLED_ACTIVE_DONE"
+        }
+      }
+    },
+    {
+      "id": "nse-disabled-new-title",
+      "description": "Title response for a new Session after enhanced search is disabled.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Use the first-send marker to isolate the second Session's title request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_NSE_DISABLED_NEW"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "nse-disabled-new-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"Native Search Disabled\"}"
+        }
+      }
+    },
+    {
+      "id": "nse-disabled-new-call",
+      "description": "A new Session with enhanced search disabled runs system find/grep and rg.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the readonly Bash command to verify find/grep are not injected and rg remains."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_NSE_DISABLED_NEW"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_nse_disabled_new",
+          "name": "Bash",
+          "input": {
+            "command": "if typeset -f find >/dev/null 2>&1; then printf 'find-kind=function\\n'; else printf 'find-kind=file\\n'; fi\nif typeset -f grep >/dev/null 2>&1; then printf 'grep-kind=function\\n'; else printf 'grep-kind=file\\n'; fi\nprintf '%s\\n' __E2E_NSE_FIND_RESULT__\nfind . -maxdepth 0 -type d -print\nprintf '%s\\n' __E2E_NSE_GREP_RESULT__\nprintf 'needle\\n' | grep needle\nrg --version\nprintf '%s\\n' __E2E_NSE_DONE__"
+          }
+        }
+      }
+    },
+    {
+      "id": "nse-disabled-new-final",
+      "description": "Settle after the real system find/grep and rg output.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Return the terminal state only after the non-function find/grep and rg versions enter the tool result."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_NSE_DISABLED_NEW",
+          "toolu_e2e_nse_disabled_new",
+          "find-kind=file",
+          "grep-kind=file",
+          "__E2E_NSE_FIND_RESULT__",
+          "__E2E_NSE_GREP_RESULT__",
+          "ripgrep ",
+          "__E2E_NSE_DONE__"
+        ],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_NSE_ENABLED_COLD_RESUME"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "nse-disabled-new-final",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "E2E_NSE_DISABLED_NEW_DONE"
+        }
+      }
+    },
+    {
+      "id": "nse-enabled-cold-resume-call",
+      "description": "After an App/Agent cold restart, restore the old Session and read the latest enabled value.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Reuse the version-check command to prove cold resume rematerializes the runtime."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_NSE_ENABLED_COLD_RESUME"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_nse_enabled_cold_resume",
+          "name": "Bash",
+          "input": {
+            "command": "if typeset -f find >/dev/null 2>&1; then printf 'find-kind=function\\n'; else printf 'find-kind=file\\n'; fi\nif typeset -f grep >/dev/null 2>&1; then printf 'grep-kind=function\\n'; else printf 'grep-kind=file\\n'; fi\nfind --version\ngrep --version\nrg --version\nprintf '%s\\n' __E2E_NSE_DONE__"
+          }
+        }
+      }
+    },
+    {
+      "id": "nse-enabled-cold-resume-final",
+      "description": "After cold resume, hit enhanced search again and settle.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Verify cold resume uses the current global setting and does not restore the old Session toggle snapshot."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_NSE_ENABLED_COLD_RESUME",
+          "toolu_e2e_nse_enabled_cold_resume",
+          "ugrep 7.8.4",
+          "ripgrep ",
+          "__E2E_NSE_DONE__"
+        ],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_NSE_DISABLED_COLD_RESUME"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "nse-enabled-cold-resume-final",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "E2E_NSE_ENABLED_COLD_RESUME_DONE"
+        }
+      }
+    },
+    {
+      "id": "nse-disabled-cold-resume-call",
+      "description": "After another cold restart, restore the old Session and read the latest disabled value.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Reuse the system find/grep command to prove the setting switches in reverse on cold resume."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_NSE_DISABLED_COLD_RESUME"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_nse_disabled_cold_resume",
+          "name": "Bash",
+          "input": {
+            "command": "if typeset -f find >/dev/null 2>&1; then printf 'find-kind=function\\n'; else printf 'find-kind=file\\n'; fi\nif typeset -f grep >/dev/null 2>&1; then printf 'grep-kind=function\\n'; else printf 'grep-kind=file\\n'; fi\nprintf '%s\\n' __E2E_NSE_FIND_RESULT__\nfind . -maxdepth 0 -type d -print\nprintf '%s\\n' __E2E_NSE_GREP_RESULT__\nprintf 'needle\\n' | grep needle\nrg --version\nprintf '%s\\n' __E2E_NSE_DONE__"
+          }
+        }
+      }
+    },
+    {
+      "id": "nse-disabled-cold-resume-final",
+      "description": "System find/grep and rg output settle after reverse cold resume.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Verify cold resume uses the current disabled value and does not restore the previous enabled runtime."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_NSE_DISABLED_COLD_RESUME",
+          "toolu_e2e_nse_disabled_cold_resume",
+          "find-kind=file",
+          "grep-kind=file",
+          "__E2E_NSE_FIND_RESULT__",
+          "__E2E_NSE_GREP_RESULT__",
+          "ripgrep ",
+          "__E2E_NSE_DONE__"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "nse-disabled-cold-resume-final",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "E2E_NSE_DISABLED_COLD_RESUME_DONE"
+        }
+      }
+    }
+  ]
+}

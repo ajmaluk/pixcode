@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-on-demand-skill-notice",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-on-demand-skill-notice.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-on-demand-skill-notice.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwo-s-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers (Skill calls and closing text); onDemand gray rollout, skill loading, the inactive hint in the Skill result, and /workflow activation all go through the product pipeline, and the assertions read the real tool results and tool surface sent to the model."
+    },
+    {
+      "id": "dwo-s1-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers (Skill calls and closing text); onDemand gray rollout, skill loading, the inactive hint in the Skill result, and /workflow activation all go through the product pipeline, and the assertions read the real tool results and tool surface sent to the model."
+    },
+    {
+      "id": "dwo-s1-told",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers (Skill calls and closing text); onDemand gray rollout, skill loading, the inactive hint in the Skill result, and /workflow activation all go through the product pipeline, and the assertions read the real tool results and tool surface sent to the model."
+    },
+    {
+      "id": "dwo-s2-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers (Skill calls and closing text); onDemand gray rollout, skill loading, the inactive hint in the Skill result, and /workflow activation all go through the product pipeline, and the assertions read the real tool results and tool surface sent to the model."
+    },
+    {
+      "id": "dwo-s2-loaded",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers (Skill calls and closing text); onDemand gray rollout, skill loading, the inactive hint in the Skill result, and /workflow activation all go through the product pipeline, and the assertions read the real tool results and tool surface sent to the model."
+    }
+  ]
+}

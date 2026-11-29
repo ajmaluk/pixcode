@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-instruction-file-delta",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-instruction-file-delta.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-instruction-file-delta.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "AGENTS.md",
+      "source": "created-by-spec",
+      "description": "Project instruction file written, rewritten, and deleted by the spec in the default workspace; deleted at the end."
+    }
+  ],
+  "requests": [
+    {
+      "id": "ifd-a-title",
+      "description": "Deterministic title response for task A's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first send asynchronously triggers the title sidecar; isolate it with a first-round marker and fix the title response."
+    },
+    {
+      "id": "ifd-u1",
+      "description": "IFD01 first turn: full announcement with AGENTS.md as V1.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "ifd-u2-edited",
+      "description": "IFD01 second turn after switching to V2 while running.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "ifd-u3-cold",
+      "description": "IFD02 first turn after cold resume: session_start delta appended at the end.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "ifd-u4-again",
+      "description": "IFD02 second turn after cold resume: the delta is not repeated.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "ifd-u5-removed",
+      "description": "IFD03 first turn after deleting AGENTS.md and cold resume: deletion delta appended.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "ifd-c-title",
+      "description": "Deterministic title response for task C's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first send asynchronously triggers the title sidecar; isolate it with a first-round marker and fix the title response."
+    },
+    {
+      "id": "ifd-c1",
+      "description": "IFD04 first turn: full announcement with AGENTS.md as V1.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "ifd-c-compact-summary",
+      "description": "IFD04 summary request for manual /compact.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Manual compact needs a fixed summary; the summary text is not part of the assertions."
+    },
+    {
+      "id": "ifd-c2-compacted",
+      "description": "IFD04 first turn after compact: announce the re-read V3.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    }
+  ]
+}

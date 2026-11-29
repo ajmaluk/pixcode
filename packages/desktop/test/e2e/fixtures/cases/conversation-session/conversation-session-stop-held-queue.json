@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-stop-held-queue",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-stop-held-queue.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-stop-held-queue.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-stop-held-queue-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Default replay captured the title sidecar after an explicit successful send; register a fixed response for this case to avoid depending on a shared old fixture."
+    },
+    {
+      "id": "upstream-stop-held-queue-first-contract",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "B08 allows one explicit send-now of the first item; before sending and after completion, no other held item may be auto-consumed."
+    },
+    {
+      "id": "upstream-stop-held-running-slow-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The held queue needs the current turn to stay running; a real provider finishing too fast would turn later input into a normal new turn."
+    },
+    {
+      "id": "upstream-stop-held-queue-second-contract",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The product semantics of a held queue is to keep the queue and not auto-consume; the fixture only covers the marker contract."
+    },
+    {
+      "id": "upstream-stop-held-queue-third-contract",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The product semantics of a held queue is to keep the queue and not auto-consume; the fixture only covers the marker contract."
+    },
+    {
+      "id": "upstream-stop-held-queue-append-contract",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Cancelling the send confirmation must keep the original draft and queue and send no APPEND marker."
+    }
+  ]
+}

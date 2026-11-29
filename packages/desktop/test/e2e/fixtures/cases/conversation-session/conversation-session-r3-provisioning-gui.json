@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-provisioning-gui",
+  "spec": "./test/e2e/conversation-session/remote/installation/conversation-session-r3-provisioning-gui.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-provisioning-gui.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-provisioning-gui-reconnect-title",
+      "description": "Title helper response for the Provisioning task.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the cold-resume assertion."
+    },
+    {
+      "id": "r3-provisioning-gui-reconnect-main",
+      "description": "Provisioning first-send, new Provider, and follow-up responses after configuration failure/reconnect/recovery.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Only config, target, and task history are verified; synchronous RPC faults are produced by the real SSH response proxy and directory permissions, so model replies need no artificial delay."
+    }
+  ]
+}

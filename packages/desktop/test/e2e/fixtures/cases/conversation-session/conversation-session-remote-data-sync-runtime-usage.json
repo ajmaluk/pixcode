@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-remote-data-sync-runtime-usage",
+  "spec": "./test/e2e/conversation-session/remote/data-sync/conversation-session-remote-data-sync-runtime-usage.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-remote-data-sync-runtime-usage.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dsync-17-title",
+      "description": "Title generation for the first send of tasks A, B, and C.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the remote-availability assertion; it only needs to keep the task row stable."
+    },
+    {
+      "id": "dsync-17-subagent-reply",
+      "description": "The subagent runs according to the pushed definition: it replies with the completion marker when the system prompt contains the subagent body.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the subagent reply, proving the remote side uses the pushed subagent definition."
+    },
+    {
+      "id": "dsync-17-subagent-wrong-profile",
+      "description": "The subagent request did not carry the pushed definition body.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Produce an assertable error reply when the definition is missing instead of a replay miss."
+    },
+    {
+      "id": "dsync-17-run-skill_existing-final",
+      "description": "Final reply after the Skill tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply closing this turn's tool call; exclude later RUN turns so call IDs in history do not mismatch."
+    },
+    {
+      "id": "dsync-17-run-existing_agent-final",
+      "description": "Final reply after the Agent tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply closing this turn's tool call; exclude later RUN turns so call IDs in history do not mismatch."
+    },
+    {
+      "id": "dsync-17-run-mcp-final",
+      "description": "Final reply after the mcp__e2e-dsync-17-mcp__marker tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply closing this turn's tool call; exclude later RUN turns so call IDs in history do not mismatch."
+    },
+    {
+      "id": "dsync-17-run-inline-final",
+      "description": "Final reply after the mcp__plugin_e2e-dsync-17-inline_rt__marker tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply closing this turn's tool call; exclude later RUN turns so call IDs in history do not mismatch."
+    },
+    {
+      "id": "dsync-17-run-market-final",
+      "description": "Final reply after the mcp__plugin_e2e-plugin-lifecycle_lifecycle__version_marker tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply closing this turn's tool call; exclude later RUN turns so call IDs in history do not mismatch."
+    },
+    {
+      "id": "dsync-17-run-skill_new-final",
+      "description": "Final reply after the Skill tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply closing this turn's tool call; exclude later RUN turns so call IDs in history do not mismatch."
+    },
+    {
+      "id": "dsync-17-run-agent-final",
+      "description": "Final reply after the Agent tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply closing this turn's tool call; exclude later RUN turns so call IDs in history do not mismatch."
+    },
+    {
+      "id": "dsync-17-run-skill_existing-call",
+      "description": "Call Skill when the model request exposes the pushed content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call and check whether the remote side really executes the pushed content."
+    },
+    {
+      "id": "dsync-17-run-skill_existing-not-exposed",
+      "description": "The model request did not expose the pushed content required by Skill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Produce an assertable reply when the pushed content is invisible instead of a replay miss."
+    },
+    {
+      "id": "dsync-17-run-existing_agent-call",
+      "description": "Call Agent when the model request exposes the pushed content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call and check whether the remote side really executes the pushed content."
+    },
+    {
+      "id": "dsync-17-run-existing_agent-not-exposed",
+      "description": "The model request did not expose the pushed content required by Agent.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Produce an assertable reply when the pushed content is invisible instead of a replay miss."
+    },
+    {
+      "id": "dsync-17-run-mcp-call",
+      "description": "Call mcp__e2e-dsync-17-mcp__marker when the model request exposes the pushed content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call and check whether the remote side really executes the pushed content."
+    },
+    {
+      "id": "dsync-17-run-mcp-not-exposed",
+      "description": "The model request did not expose the pushed content required by mcp__e2e-dsync-17-mcp__marker.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Produce an assertable reply when the pushed content is invisible instead of a replay miss."
+    },
+    {
+      "id": "dsync-17-run-inline-call",
+      "description": "Call mcp__plugin_e2e-dsync-17-inline_rt__marker when the model request exposes the pushed content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call and check whether the remote side really executes the pushed content."
+    },
+    {
+      "id": "dsync-17-run-inline-not-exposed",
+      "description": "The model request did not expose the pushed content required by mcp__plugin_e2e-dsync-17-inline_rt__marker.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Produce an assertable reply when the pushed content is invisible instead of a replay miss."
+    },
+    {
+      "id": "dsync-17-run-market-call",
+      "description": "Call mcp__plugin_e2e-plugin-lifecycle_lifecycle__version_marker when the model request exposes the pushed content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call and check whether the remote side really executes the pushed content."
+    },
+    {
+      "id": "dsync-17-run-market-not-exposed",
+      "description": "The model request did not expose the pushed content required by mcp__plugin_e2e-plugin-lifecycle_lifecycle__version_marker.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Produce an assertable reply when the pushed content is invisible instead of a replay miss."
+    },
+    {
+      "id": "dsync-17-run-skill_new-call",
+      "description": "Call Skill when the model request exposes the pushed content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call and check whether the remote side really executes the pushed content."
+    },
+    {
+      "id": "dsync-17-run-skill_new-not-exposed",
+      "description": "The model request did not expose the pushed content required by Skill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Produce an assertable reply when the pushed content is invisible instead of a replay miss."
+    },
+    {
+      "id": "dsync-17-run-agent-call",
+      "description": "Call Agent when the model request exposes the pushed content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call and check whether the remote side really executes the pushed content."
+    },
+    {
+      "id": "dsync-17-run-agent-not-exposed",
+      "description": "The model request did not expose the pushed content required by Agent.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Produce an assertable reply when the pushed content is invisible instead of a replay miss."
+    },
+    {
+      "id": "dsync-17-first-turn",
+      "description": "First send of task A before push (control group).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Establish the remote session that exists before the push."
+    },
+    {
+      "id": "dsync-17-probe-draft",
+      "description": "Probe round DRAFT: only replies with fixed text; use the model request to judge visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs one completed turn; assertions read this turn's model request."
+    },
+    {
+      "id": "dsync-17-probe-hook-draft",
+      "description": "Probe round HOOK_DRAFT: only replies with fixed text; use the model request to judge visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs one completed turn; assertions read this turn's model request."
+    },
+    {
+      "id": "dsync-17-probe-existing-1",
+      "description": "Probe round EXISTING_1: only replies with fixed text; use the model request to judge visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs one completed turn; assertions read this turn's model request."
+    },
+    {
+      "id": "dsync-17-probe-existing-2",
+      "description": "Probe round EXISTING_2: only replies with fixed text; use the model request to judge visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs one completed turn; assertions read this turn's model request."
+    },
+    {
+      "id": "dsync-17-probe-new",
+      "description": "Probe round NEW: only replies with fixed text; use the model request to judge visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs one completed turn; assertions read this turn's model request."
+    },
+    {
+      "id": "dsync-17-command-draft",
+      "description": "Command round DRAFT: check whether /command expands to the command body.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Command expansion happens in the remote CLI; assertions read this turn's model request."
+    },
+    {
+      "id": "dsync-17-command-existing",
+      "description": "Command round EXISTING: check whether /command expands to the command body.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Command expansion happens in the remote CLI; assertions read this turn's model request."
+    },
+    {
+      "id": "dsync-17-command-new",
+      "description": "Command round NEW: check whether /command expands to the command body.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Command expansion happens in the remote CLI; assertions read this turn's model request."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+# PixCode Supabase project, mirrored from the live project (aatqoxfmwnvkgkzjnchx).
+# Local stack only: `supabase start` / `supabase db reset`. Never store secrets here.
+project_id = "pixcode"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "https://pixcode.uthakkan.in"
+additional_redirect_urls = [
+  "https://pixcode.uthakkan.in",
+  "https://pixcode.uthakkan.in/**",
+  "https://pixcode-site.pages.dev/**",
+  "http://localhost:5173/**",
+  "http://localhost:4173/**",
+  "pixcode://auth-callback",
+]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+
+[storage]
+enabled = true

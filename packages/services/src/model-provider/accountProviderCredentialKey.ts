@@ -1,0 +1,42 @@
+export type AccountProviderCredentialScope = {
+  readonly providerId: string;
+  readonly accountIdentity: string;
+} & (
+  | { readonly planKind: "start-plan" | "individual-coding-plan" }
+  | {
+      readonly planKind: "team-coding-plan";
+      readonly productId: string;
+      readonly organizationId: string;
+      readonly projectId: string;
+    }
+);
+
+/**
+ * Credential Store's private physical key.
+ *
+ * The old account identity assumes both the Config identity and the credential cache key, causing the account identity to spread to
+ * Provider, Protocol and UI. Physical keys now only remain within the Services credential boundary of the owning account identity.
+ */
+export function accountProviderCredentialKey(input: AccountProviderCredentialScope): string {
+  const providerId = required(input.providerId, "Provider ID");
+  const accountIdentity = required(input.accountIdentity, "account identity");
+  const scope =
+    input.planKind === "team-coding-plan"
+      ? [
+          "team",
+          providerId,
+          required(input.productId, "Team Product ID"),
+          required(input.organizationId, "Team Organization ID"),
+          required(input.projectId, "Team Project ID"),
+        ]
+          .map(encodeURIComponent)
+          .join(":")
+      : `${input.planKind === "start-plan" ? "start-plan" : "coding-plan"}:${providerId}`;
+  return `account-provider:${scope}:account:${encodeURIComponent(accountIdentity)}:api-key`;
+}
+
+function required(value: string, label: string): string {
+  const normalized = value.trim();
+  if (!normalized) throw new Error(`Account Provider missing ${label}`);
+  return normalized;
+}

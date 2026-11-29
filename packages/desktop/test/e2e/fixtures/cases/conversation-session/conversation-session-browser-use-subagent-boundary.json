@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-browser-use-subagent-boundary",
+  "spec": "./test/e2e/conversation-session/browser-use/conversation-session-browser-use-subagent-boundary.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-browser-use-subagent-boundary.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "browser-subagent-boundary-title",
+      "description": "Asynchronous title response for the Browser subagent boundary case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the runtime scope boundary; it only needs isolation from parent/child requests."
+    },
+    {
+      "id": "browser-subagent-parent-init",
+      "description": "The main Agent initializes the Browser runtime, opens its own Tab, and writes parent-before.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Create the main Agent's tab through the real Node REPL and IAB guest and return a stable ID so a later independent Worker can find the same page."
+    },
+    {
+      "id": "browser-subagent-parent-agent",
+      "description": "After the main Agent receives the initialization result, it starts a foreground general-purpose child.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Pass the page URL and main tab ID explicitly so the subagent can verify the current conversation's browser ownership in an independent Worker."
+    },
+    {
+      "id": "browser-subagent-child-browse",
+      "description": "The Child sees the existing conversation Tab, opens a new Tab, and completes one fill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify a real MCP call with runtime_scope=subagent keeps tab ownership in the current conversation: it can list the main Agent's tabs, and tabs it opens also belong to the same conversation."
+    },
+    {
+      "id": "browser-subagent-child-final",
+      "description": "The Child consumes the Browser check result and completes.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The child ends without closing its tab so the parent Agent can re-verify both tabs after receiving the Agent tool_result."
+    },
+    {
+      "id": "browser-subagent-parent-resume",
+      "description": "After the main Agent receives the child result, it reuses the original Tab and confirms the Tab opened by the child is still in the conversation.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the child did not modify the main Agent's tab and that the child's tab remains in the current conversation after the subagent ends."
+    },
+    {
+      "id": "browser-subagent-parent-final",
+      "description": "The main Agent consumes the reuse result and completes normally.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Form normal turn completion so E2E can re-verify the same guest at the final boundary."
+    }
+  ]
+}

@@ -1,0 +1,460 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-assistant-block-order",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-assistant-block-order.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-assistant-block-order.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "block-order-title",
+      "description": "I76 fixed title-generation response.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of this case's product semantics; the fixed response keeps title requests from accidentally matching the main request."
+    },
+    {
+      "id": "block-order-s1",
+      "description": "I76 S1 shape (A P B Q 1) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s1-done",
+      "description": "I76 closing reply after the S1 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s2",
+      "description": "I76 S2 shape (A P 1 Q) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s2-done",
+      "description": "I76 closing reply after the S2 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s3",
+      "description": "I76 S3 shape (A 1 B 2) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s3-done",
+      "description": "I76 closing reply after the S3 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s4",
+      "description": "I76 S4 shape (A P 1 B 2) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s4-done",
+      "description": "I76 closing reply after the S4 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s5",
+      "description": "I76 S5 shape (P 1 A 2 B) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s5-done",
+      "description": "I76 closing reply after the S5 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s6",
+      "description": "I76 S6 shape (A W B P 1) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s6-done",
+      "description": "I76 closing reply after the S6 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s7",
+      "description": "I76 S7 shape (P A W B 1) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s7-done",
+      "description": "I76 closing reply after the S7 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s8",
+      "description": "I76 S8 shape (A P W 1) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s8-done",
+      "description": "I76 closing reply after the S8 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s9",
+      "description": "I76 S9 shape (A E B P 1) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s9-done",
+      "description": "I76 closing reply after the S9 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s10",
+      "description": "I76 S10 shape (A E P 1) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s10-done",
+      "description": "I76 closing reply after the S10 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s11",
+      "description": "I76 S11 shape (W A P 1) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s11-done",
+      "description": "I76 closing reply after the S11 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s12",
+      "description": "I76 S12 shape (A P B Q) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s13",
+      "description": "I76 S13 shape (P A) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s14",
+      "description": "I76 S14 shape (1 A) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s14-done",
+      "description": "I76 closing reply after the S14 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s15",
+      "description": "I76 S15 shape (1 P 2) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s15-done",
+      "description": "I76 closing reply after the S15 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s16",
+      "description": "I76 S16 shape (A W) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix one reply containing only thinking and whitespace text; verify later requests no longer carry this reply, both before and after cold resume."
+    },
+    {
+      "id": "block-order-s17",
+      "description": "I76 S17 shape (P 1 Q 2 R) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s17-done",
+      "description": "I76 closing reply after the S17 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the arrangement of thinking, text, whitespace text, empty text, and Read in one response; compare request block order, pre/post cold-resume requests, and UI row order."
+    },
+    {
+      "id": "block-order-s18",
+      "description": "I76 S18 shape (A P 3 Q) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix one response containing a Write; Write executes and persists only after the stream ends, and UI row order, request block order, and pre/post cold-resume requests are compared."
+    },
+    {
+      "id": "block-order-s18-done",
+      "description": "I76 closing reply after the S18 shape's tool result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "S18's closing reply after the Write result returns; Write executes and persists only after the stream ends, and UI row order, request block order, and pre/post cold-resume requests are compared."
+    },
+    {
+      "id": "block-order-s19",
+      "description": "I76 S19 shape (A P B Q) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix one response with interleaved thinking and text that stops on max_tokens; compare the continuation request and the block order in later requests."
+    },
+    {
+      "id": "block-order-s20",
+      "description": "I76 S20 shape (A P 9 B Q) model response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix one response containing a server tool, with the reply split into two rounds; compare UI row order, request block order, and pre/post cold-resume requests."
+    },
+    {
+      "id": "block-order-s19-continue",
+      "description": "I76 automatic continuation reply after the S19 output limit.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response stops on max_tokens, triggering auto-continuation; compare the continuation request and the block order in later requests."
+    },
+    {
+      "id": "block-order-follow-live",
+      "description": "I76 follow-up before cold resume; the request must carry back all thinking signatures.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Capture redacts signatures; match all signatures on the raw request to prove the signature bytes are carried back unchanged with the thinking blocks."
+    },
+    {
+      "id": "block-order-follow-cold",
+      "description": "I76 follow-up after cold resume; the request must carry back all thinking signatures.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Capture redacts signatures; match all signatures on the raw request to prove the signature bytes are carried back unchanged with the thinking blocks."
+    },
+    {
+      "id": "block-order-s16-follow-live",
+      "description": "I76 follow-up before cold resume after a reply containing only thinking and whitespace.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A reply with only thinking and whitespace does not enter the request; compare the requests sent by live and cold resume."
+    },
+    {
+      "id": "block-order-s16-follow-cold",
+      "description": "I76 follow-up after cold resume after a reply containing only thinking and whitespace.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A reply with only thinking and whitespace does not enter the request; compare the requests sent by live and cold resume."
+    },
+    {
+      "id": "block-order-stop",
+      "description": "I76 stop: after thinking A, text P, thinking B, and text Q all complete, pause and wait for the user to stop.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix interleaved signed thinking and two text segments; the controlled stream pauses after all blocks complete, the test clicks stop, and live vs cold-resume rows and requests are compared after the stop."
+    },
+    {
+      "id": "block-order-fb",
+      "description": "I76 feedback: a reply without tools, thinking A, text P, thinking B, text Q.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "One message has two lines of text; verify feedback lands on the last line and survives cold resume, and that search can find the first segment."
+    },
+    {
+      "id": "block-order-sf-follow-live",
+      "description": "I76 stop-and-feedback follow-up before session cold resume; the request must carry back all thinking signatures.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Capture redacts signatures; match all signatures on the raw request to prove the signature bytes are carried back unchanged with the thinking blocks."
+    },
+    {
+      "id": "block-order-sf-follow-cold",
+      "description": "I76 stop-and-feedback follow-up after session cold resume; the request must carry back all thinking signatures.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Capture redacts signatures; match all signatures on the raw request to prove the signature bytes are carried back unchanged with the thinking blocks."
+    },
+    {
+      "id": "block-order-oa-title",
+      "description": "Fixed title-generation response for the I76 openai-compatible session.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of this case's product semantics; the fixed response keeps title requests from accidentally matching the main request."
+    },
+    {
+      "id": "block-order-oa",
+      "description": "I76 openai-compatible: text P, Read, text Q; text continues after the tool call.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "The chat-completions stream continues emitting content after tool_calls with an unchanged text block id; verify both live and cold resume split into two lines and the requests match."
+    },
+    {
+      "id": "block-order-oa-done",
+      "description": "I76 openai-compatible closing reply after the Read result is returned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The chat-completions stream continues emitting content after tool_calls with an unchanged text block id; verify both live and cold resume split into two lines and the requests match."
+    },
+    {
+      "id": "block-order-oa-follow-live",
+      "description": "I76 openai-compatible follow-up before session cold resume.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The chat-completions stream continues emitting content after tool_calls with an unchanged text block id; verify both live and cold resume split into two lines and the requests match."
+    },
+    {
+      "id": "block-order-oa-follow-cold",
+      "description": "I76 openai-compatible follow-up after session cold resume.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The chat-completions stream continues emitting content after tool_calls with an unchanged text block id; verify both live and cold resume split into two lines and the requests match."
+    },
+    {
+      "id": "block-order-leg",
+      "description": "I76 old-message session: thinking A, text P, thinking B, text Q, Read.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "While the app exits, rewrite completed messages into the pre-change storage format; verify old messages are sent in the old layout and new messages are appended only at the end."
+    },
+    {
+      "id": "block-order-leg-done",
+      "description": "I76 closing reply after the Read result returns in the old-message session.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "While the app exits, rewrite completed messages into the pre-change storage format; verify old messages are sent in the old layout and new messages are appended only at the end."
+    },
+    {
+      "id": "block-order-leg-follow-old",
+      "description": "I76 follow-up after rewriting to the old format and restarting; the request carries back the old messages' thinking signatures.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "While the app exits, rewrite completed messages into the pre-change storage format; verify old messages are sent in the old layout and new messages are appended only at the end."
+    },
+    {
+      "id": "block-order-legnew",
+      "description": "I76 new message appended after the old messages: thinking A, text P, thinking B, text Q.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "While the app exits, rewrite completed messages into the pre-change storage format; verify old messages are sent in the old layout and new messages are appended only at the end."
+    },
+    {
+      "id": "block-order-leg-follow-live",
+      "description": "I76 follow-up before cold resume of a session mixing old and new messages.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "While the app exits, rewrite completed messages into the pre-change storage format; verify old messages are sent in the old layout and new messages are appended only at the end."
+    },
+    {
+      "id": "block-order-leg-follow-cold",
+      "description": "I76 follow-up after cold resume of a session mixing old and new messages.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "While the app exits, rewrite completed messages into the pre-change storage format; verify old messages are sent in the old layout and new messages are appended only at the end."
+    }
+  ]
+}

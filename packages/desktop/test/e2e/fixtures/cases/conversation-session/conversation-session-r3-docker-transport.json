@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-docker-transport",
+  "spec": "./test/e2e/conversation-session/remote/connection/conversation-session-r3-docker-transport.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-docker-transport.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-docker-transport-title",
+      "description": "Title response for the first Docker transport send.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Only the real Docker connection and request path are verified; cloud model content is not part of this case's assertions."
+    },
+    {
+      "id": "r3-docker-transport-main",
+      "description": "Fixed response for the first Docker transport send.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Only the real Docker connection and request path are verified; cloud model content is not part of this case's assertions."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "caseName": "plugin-extension-plugin-project",
+  "spec": "./test/e2e/plugins/extensions/plugin-extension-plugin-project.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/plugin-management/plugin-extension-plugin-project.json"
+  ],
+  "fileFixtures": [
+    "fixtures/fs/plugins/plugin-extension-projects: plain JS extension plugin copied into the isolated HOME and loaded via plugins.dirs; grants.json is seeded with sessions.write"
+  ],
+  "requests": [
+    {
+      "id": "p3c2-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only returns reply text; the real commands issued by the extension via ctx.sessions.* run in Electron/Host/Agent, and project and session ownership are read only from the Host project tree. The AGENTS.md marker is matched against the request body: when the marker is absent from the request the first fixture does not match and no reply appears."
+    },
+    {
+      "id": "p3c2-first",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only returns reply text; the real commands issued by the extension via ctx.sessions.* run in Electron/Host/Agent, and project and session ownership are read only from the Host project tree. The AGENTS.md marker is matched against the request body: when the marker is absent from the request the first fixture does not match and no reply appears."
+    },
+    {
+      "id": "p3c2-second",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only returns reply text; the real commands issued by the extension via ctx.sessions.* run in Electron/Host/Agent, and project and session ownership are read only from the Host project tree. The AGENTS.md marker is matched against the request body: when the marker is absent from the request the first fixture does not match and no reply appears."
+    },
+    {
+      "id": "p3c2-later",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only returns reply text; the real commands issued by the extension via ctx.sessions.* run in Electron/Host/Agent, and project and session ownership are read only from the Host project tree. The AGENTS.md marker is matched against the request body: when the marker is absent from the request the first fixture does not match and no reply appears."
+    },
+    {
+      "id": "p3c2-recreated",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only returns reply text; the real commands issued by the extension via ctx.sessions.* run in Electron/Host/Agent, and project and session ownership are read only from the Host project tree. The AGENTS.md marker is matched against the request body: when the marker is absent from the request the first fixture does not match and no reply appears."
+    }
+  ]
+}

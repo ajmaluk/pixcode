@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-sendnow",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-v4-sendnow.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-sendnow.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-sendnow-title",
+      "description": "Case-local title-generation response for the E2E_V4_SENDNOW_SLOW first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_SENDNOW_SLOW's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-sendnow-slow-turn",
+      "description": "M4 sendQueuedNow gate: controllable slow-stream first round, staying running for enqueue + send now.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "sendQueuedNow needs the running window to queue, then stops the current turn and consumes the item."
+    },
+    {
+      "id": "v4-sendnow-item-reply",
+      "description": "M4 sendQueuedNow gate: reply of the queue item sent immediately.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "sendQueuedNow stops the current turn and resends the queue item as-is, and the model replies."
+    }
+  ]
+}

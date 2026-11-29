@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-video-preview",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-v4-video-preview.test.ts",
+  "fixtures": [
+    {
+      "id": "v4-video-preview-send",
+      "description": "VI06/VI07: empty body plus one image and four video AttachmentRefs reach the provider.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "All five media filenames appear together, constraining both images and videos in the shared-gallery scenario to enter the media capability projection."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "e2e-composer-preview.mp4",
+          "e2e-gallery-image.png",
+          "e2e-unsupported.mov",
+          "e2e-chunk-fallback.ogg",
+          "e2e-sent-large.mp4"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-video-preview-send",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "V4_VIDEO_PREVIEW_SEND_OK"
+        }
+      }
+    },
+    {
+      "id": "v4-video-preview-edit",
+      "description": "VI06: after edit removes the first video, the provider sees only the remaining image and three videos.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "bodyIncludes the remaining image and three videos and excludes the removed video, constraining the attachment projection after the branch cut."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "e2e-gallery-image.png",
+          "e2e-unsupported.mov",
+          "e2e-chunk-fallback.ogg",
+          "e2e-sent-large.mp4"
+        ],
+        "bodyExcludes": [
+          "e2e-composer-preview.mp4",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-video-preview-edit",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "V4_VIDEO_PREVIEW_EDIT_OK"
+        }
+      }
+    }
+  ]
+}

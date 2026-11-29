@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-plan-shortcut",
+  "spec": "./test/e2e/conversation-session/planning/conversation-session-v4-plan-shortcut.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-plan-shortcut.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-plan-shortcut-title",
+      "description": "Case-local title-generation response for the E2E_V4_PLAN_SHORTCUT_SEED first send.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Establish an existing session for list-operation tests with a fixed seed title response."
+    },
+    {
+      "id": "v4-plan-shortcut-seed",
+      "description": "Plan shortcut seed: establish an existing session that can send ordinary follow-ups.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Provide a stable existing session for click selection and narrow-screen original-text sending."
+    },
+    {
+      "id": "v4-plan-shortcut-task-one",
+      "description": "After selecting plan mode, the body and attachments use the standard Plan send.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Verify selecting does not send, and sending separately keeps attachments and carries the standard Plan directive."
+    },
+    {
+      "id": "v4-plan-shortcut-task-two",
+      "description": "After closing Plan, send the raw /plan text with no implicit mode switch.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Verify the send layer no longer strips /plan and no longer enables Plan."
+    }
+  ]
+}

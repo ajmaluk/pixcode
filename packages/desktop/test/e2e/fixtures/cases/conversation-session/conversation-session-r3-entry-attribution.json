@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-entry-attribution",
+  "spec": "./test/e2e/conversation-session/remote/navigation/conversation-session-r3-entry-attribution.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-entry-attribution.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-entry-reconnect-title",
+      "description": "Title helper response for the R3 entry attribution task.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the cold-resume assertion."
+    },
+    {
+      "id": "r3-entry-reconnect-main",
+      "description": "Generic first-send and follow-up response for R3 entry attribution.",
+      "kind": "main",
+      "timingPolicy": "slow-stream",
+      "source": "synthetic",
+      "syntheticReason": "Both the first send and cold-resume follow-up only need to complete stably; routing is asserted from task history."
+    }
+  ]
+}

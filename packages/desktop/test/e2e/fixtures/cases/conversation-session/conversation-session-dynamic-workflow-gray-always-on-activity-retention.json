@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-activity-retention",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-activity-retention.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-activity-retention.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "activity-workflow-clear",
+      "description": "Clear the completion summary.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed plain reply after real admission."
+    },
+    {
+      "id": "activity-mixed-child",
+      "description": "Another child is released by the test to finish after the target Stop.",
+      "kind": "subagent",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Keep the sibling running independently to prove stopping one does not stop the other child."
+    },
+    {
+      "id": "activity-mixed-launch",
+      "description": "Three activity types start mixed.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Start an independent terminal and Subagent during a real Workflow run to verify top-level mixed counts."
+    },
+    {
+      "id": "activity-mixed-final",
+      "description": "Mixed task startup and notification closing.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Start an independent terminal and Subagent during a real Workflow run to verify top-level mixed counts."
+    },
+    {
+      "id": "dwr-title",
+      "description": "dwr-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwr-agent-a",
+      "description": "dwr-agent-a",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwr-agent-b",
+      "description": "dwr-agent-b",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwr-agent-c",
+      "description": "dwr-agent-c",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The second-stage subagent's answer is suspended on a latch and released explicitly by the test after the running-state assertions, without relying on a fixed response delay."
+    },
+    {
+      "id": "dwr-skill",
+      "description": "dwr-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwr-create",
+      "description": "dwr-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwr-notified",
+      "description": "dwr-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwr-created",
+      "description": "dwr-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    }
+  ]
+}

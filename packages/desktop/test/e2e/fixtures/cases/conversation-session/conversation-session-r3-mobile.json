@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-mobile",
+  "spec": "./test/e2e/conversation-session/remote/mobile/conversation-session-r3-mobile.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-mobile.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-mob-title",
+      "description": "Title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the assertion"
+    },
+    {
+      "id": "r3-mob-slow",
+      "description": "Desktop continues independently while the phone is offline, and the phone replays after recovery.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The mobile stays offline for 15 seconds while the desktop stream continues; after explicit release the desktop completes, and only when the mobile recovers does it replay the final distinct marker."
+    },
+    {
+      "id": "r3-mob-from-mobile",
+      "description": "Desktop input is queued while the phone is running, and is consumed FIFO after the phone turn is released.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Use a gate to ensure desktop input occurs inside the mobile turn's running window, verifying the unified queue."
+    },
+    {
+      "id": "r3-mob-from-desktop",
+      "description": "Independent completion marker for the queued desktop turn",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Distinguish the actual replies for input from both ends so an old first-send reply does not make the assertion pass early."
+    },
+    {
+      "id": "r3-mob-main",
+      "description": "Other",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "First send/fork/edit/mobile ACK-loss recovery"
+    }
+  ]
+}

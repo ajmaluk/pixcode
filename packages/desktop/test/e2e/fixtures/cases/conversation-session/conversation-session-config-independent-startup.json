@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-config-independent-startup",
+  "spec": "./test/e2e/conversation-session/runtime/conversation-session-config-independent-startup.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-config-independent-startup.json"
+  ],
+  "requests": [
+    {
+      "id": "scb-cold",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify pre-send dependency isolation; the model reply only needs to end reliably, and inference latency is not measured."
+    },
+    {
+      "id": "scb-warm",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify pre-send dependency isolation; the model reply only needs to end reliably, and inference latency is not measured."
+    },
+    {
+      "id": "scb-resume",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify pre-send dependency isolation; the model reply only needs to end reliably, and inference latency is not measured."
+    }
+  ]
+}

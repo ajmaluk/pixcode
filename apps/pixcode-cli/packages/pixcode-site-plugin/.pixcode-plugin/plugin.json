@@ -1,0 +1,39 @@
+{
+  "name": "pixcode-site",
+  "version": "0.5.1",
+  "description": "Publish new or throwaway web projects to PixCode Sites for a quick preview or share link, and manage the site.",
+  "description_i18n": {
+    "en": "Publish new or throwaway web projects to PixCode Sites for a quick preview or share link. The Sites panel shows your sites, deployments, logs, visit analytics and usage."},
+  "author": {
+    "name": "PixCode"
+  },
+  "license": "MIT",
+  "skills": "skills",
+  "commands": "commands",
+  "mcpServers": {
+    "sites": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${PIXCODE_PLUGIN_ROOT}/dist/server.mjs"],
+      "auth": {
+        "type": "pixcode_official",
+        "provider": "jwt_token"
+      }
+    }
+  },
+  "ui": {
+    "surfaces": [
+      {
+        "id": "sites",
+        "title": {
+          
+          "en-US": "Sites"
+        },
+        "icon": "globe",
+        "server": "sites",
+        "resourceUri": "ui://pixcode-site/panel.html",
+        "availability": "session"
+      }
+    ]
+  }
+}

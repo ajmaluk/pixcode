@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plugin-resident-freeze-cold-resume",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-plugin-resident-freeze-cold-resume.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plugin-resident-freeze-cold-resume.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "resident-enabled-title",
+      "description": "Resident S1 title sidecar returns stably.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of Plugin lifecycle semantics; fix the response so background title retries do not disturb cold resume."
+    },
+    {
+      "id": "new-session-disabled-title",
+      "description": "New Session S2 title sidecar returns stably.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of Plugin lifecycle semantics; fix the response so background title retries do not disturb the Desktop restart."
+    },
+    {
+      "id": "resident-enabled-tool-call",
+      "description": "Resident S1 advertises the Workspace Plugin MCP tool and invokes it.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fixed resident tool_use verifying the App catalog is frozen."
+    },
+    {
+      "id": "resident-enabled-final",
+      "description": "Resident S1 tool call completes.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed resident final response."
+    },
+    {
+      "id": "new-session-disabled-final",
+      "description": "New Session S2 does not advertise the Plugin MCP tool.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed final response showing the new Session has no Plugin MCP tool."
+    },
+    {
+      "id": "cold-resume-disabled-final",
+      "description": "After S1 cold resume, the Plugin MCP tool is not advertised.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed final response showing cold resume has no Plugin MCP tool."
+    }
+  ]
+}

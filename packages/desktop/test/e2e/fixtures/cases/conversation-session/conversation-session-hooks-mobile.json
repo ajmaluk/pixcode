@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-hooks-mobile",
+  "spec": "./test/e2e/conversation-session/hooks/conversation-session-hooks-mobile.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "The UserPromptSubmit Hook blocks submission before the model call; the case asserts zero matching upstream requests.",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-hooks-mobile.json"
+  ],
+  "fileFixtures": [],
+  "requests": []
+}

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-deleted-task-restart",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-deleted-task-restart.test.ts",
+  "fixtures": [
+    {
+      "id": "deleted-task-restart-title",
+      "description": "TSL20 case-local title-generation response for the task pending deletion.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the title to locate the target row in the real archive-management UI; the title itself is not a product assertion."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_DELETED_TASK_RESTART"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"deleted-task-restart-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Deleted Task Restart E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "deleted-task-restart-turn",
+      "description": "TSL20 creates an interactive task that can be archived and permanently deleted.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is that CLI data and the Host index are physically deleted and do not come back after cold start; the provider only needs to submit a plain task reliably."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_DELETED_TASK_RESTART"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "deleted-task-restart-turn",
+          "inputTokens": 96,
+          "outputTokens": 12,
+          "text": "DELETED_TASK_RESTART_OK"
+        }
+      }
+    }
+  ]
+}

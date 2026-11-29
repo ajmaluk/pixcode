@@ -1,0 +1,609 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-run-permissions",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-run-permissions.test.ts",
+  "fixtures": [
+    {
+      "id": "dwm-title",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the session title so title requests do not fall into the generic replay; unrelated to the permission path."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_DWM_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"msg_upstream_e2e_text\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\": \\\"Workflow permissions E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":128,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":12,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "dwm-ask-notified",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "lastUserMessageIncludes": ["<task-notification>", "E2E_DWM_ASK_RESULT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWM_ASK_DONE Workflow finished."
+      }
+    },
+    {
+      "id": "dwm-yolo-notified",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "lastUserMessageIncludes": ["<task-notification>", "E2E_DWM_YOLO_RESULT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWM_YOLO_DONE Workflow finished."
+      }
+    },
+    {
+      "id": "dwm-keep-notified",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "lastUserMessageIncludes": ["<task-notification>", "E2E_DWM_KEEP_RESULT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWM_KEEP_DONE Workflow finished."
+      }
+    },
+    {
+      "id": "dwm-ask-agent-bash",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the workflow subagent's Bash call and subsequent answer; the subagent session, per-run permission mode decisions, parent-session permission window, and tool execution still go through the real product pipeline."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["You are a subagent inside a dynamic workflow run"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dwm_ask_agent_bash"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWM_ASK_TASK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwm_ask_agent_bash",
+          "name": "Bash",
+          "input": {
+            "command": "mkdir -p .pixcode-e2e && printf 'E2E_DWM_ASK_OUTPUT\\n' > .pixcode-e2e/dwm-ask.txt && cat .pixcode-e2e/dwm-ask.txt",
+            "description": "Write E2E_DWM_ASK_OUTPUT"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-ask-agent-final",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the workflow subagent's Bash call and subsequent answer; the subagent session, per-run permission mode decisions, parent-session permission window, and tool execution still go through the real product pipeline."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwm_ask_agent_bash"
+        ],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWM_ASK_ANSWER The subagent handled the Bash result."
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-yolo-agent-bash",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the workflow subagent's Bash call and subsequent answer; the subagent session, per-run permission mode decisions, parent-session permission window, and tool execution still go through the real product pipeline."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["You are a subagent inside a dynamic workflow run"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dwm_yolo_agent_bash"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWM_YOLO_TASK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwm_yolo_agent_bash",
+          "name": "Bash",
+          "input": {
+            "command": "mkdir -p .pixcode-e2e && printf 'E2E_DWM_YOLO_OUTPUT\\n' > .pixcode-e2e/dwm-yolo.txt && cat .pixcode-e2e/dwm-yolo.txt",
+            "description": "Write E2E_DWM_YOLO_OUTPUT"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-yolo-agent-final",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the workflow subagent's Bash call and subsequent answer; the subagent session, per-run permission mode decisions, parent-session permission window, and tool execution still go through the real product pipeline."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwm_yolo_agent_bash"
+        ],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWM_YOLO_ANSWER The subagent handled the Bash result."
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-keep-agent-bash",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the workflow subagent's Bash call and subsequent answer; the subagent session, per-run permission mode decisions, parent-session permission window, and tool execution still go through the real product pipeline."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["You are a subagent inside a dynamic workflow run"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dwm_keep_agent_bash"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWM_KEEP_TASK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwm_keep_agent_bash",
+          "name": "Bash",
+          "input": {
+            "command": "mkdir -p .pixcode-e2e && printf 'E2E_DWM_KEEP_OUTPUT\\n' > .pixcode-e2e/dwm-keep.txt && cat .pixcode-e2e/dwm-keep.txt",
+            "description": "Write E2E_DWM_KEEP_OUTPUT"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-keep-agent-final",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the workflow subagent's Bash call and subsequent answer; the subagent session, per-run permission mode decisions, parent-session permission window, and tool execution still go through the real product pipeline."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwm_keep_agent_bash"
+        ],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWM_KEEP_ANSWER The subagent handled the Bash result."
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-keep-switch-bash",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwm_keep_main_bash"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWM_KEEP_SWITCH"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwm_keep_main_bash",
+          "name": "Bash",
+          "input": {
+            "command": "mkdir -p .pixcode-e2e && printf 'E2E_DWM_KEEP_MAIN_OUTPUT\\n' > .pixcode-e2e/dwm-keep-main.txt && cat .pixcode-e2e/dwm-keep-main.txt",
+            "description": "Write E2E_DWM_KEEP_MAIN_OUTPUT"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-keep-switch-final",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["toolu_dwm_keep_main_bash"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWM_KEEP_MAIN_OUTPUT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWM_KEEP_SWITCHED Executed under full access."
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-ask-skill",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwm_ask_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWM_ASK_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwm_ask_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-ask-create",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWM_ASK_START", "toolu_dwm_ask_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwm_ask_create"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwm_ask_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E permission prompt workflow",
+            "script": "phase(\"Write\");\nconst answer = await agent(\"Writer A\").ask(\"E2E_DWM_ASK_TASK Use Bash to write E2E_DWM_ASK_OUTPUT into .pixcode-e2e/dwm-ask.txt, then explain the result in one sentence.\");\nreturn { verdict: \"E2E_DWM_ASK_RESULT\", answer };"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-ask-created",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWM_ASK_START", "toolu_dwm_ask_create"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWM_ASK_STARTED Workflow started; the result will be delivered as a notification."
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-yolo-skill",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwm_yolo_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWM_YOLO_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwm_yolo_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-yolo-create",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWM_YOLO_START", "toolu_dwm_yolo_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwm_yolo_create"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwm_yolo_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E full access workflow",
+            "script": "phase(\"Write\");\nconst answer = await agent(\"Writer B\").ask(\"E2E_DWM_YOLO_TASK Use Bash to write E2E_DWM_YOLO_OUTPUT into .pixcode-e2e/dwm-yolo.txt, then explain the result in one sentence.\");\nreturn { verdict: \"E2E_DWM_YOLO_RESULT\", answer };"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-yolo-created",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWM_YOLO_START", "toolu_dwm_yolo_create"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWM_YOLO_STARTED Workflow started; the result will be delivered as a notification."
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-keep-skill",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwm_keep_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWM_KEEP_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwm_keep_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-keep-create",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWM_KEEP_START", "toolu_dwm_keep_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwm_keep_create"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwm_keep_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E fixed mode workflow",
+            "script": "phase(\"Wait for release\");\nawait world.run(\"node\", [\"-e\", \"const fs = require(\\\"node:fs\\\"); const timer = setInterval(() => { if (fs.existsSync(\\\"{{e2eRuntimeRoot}}/dwm-gate-keep\\\")) clearInterval(timer); }, 100);\"], { output: \"discard\", timeoutMs: 600000 });\nphase(\"Write\");\nconst answer = await agent(\"Writer C\").ask(\"E2E_DWM_KEEP_TASK Use Bash to write E2E_DWM_KEEP_OUTPUT into .pixcode-e2e/dwm-keep.txt, then explain the result in one sentence.\");\nreturn { verdict: \"E2E_DWM_KEEP_RESULT\", answer };"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwm-keep-created",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWM_KEEP_START", "toolu_dwm_keep_create"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWM_KEEP_STARTED Workflow started; the result will be delivered as a notification."
+      },
+      "maxMatches": 1
+    }
+  ]
+}

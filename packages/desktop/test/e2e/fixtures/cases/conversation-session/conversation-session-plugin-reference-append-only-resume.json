@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plugin-reference-append-only-resume",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-plugin-reference-append-only-resume.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plugin-reference-append-only-resume.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "plugin-append-only-target-title",
+      "description": "Deterministic title response for the target session's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first send triggers the title sidecar asynchronously; isolate it with the target first-turn marker and fix the title response."
+    },
+    {
+      "id": "plugin-append-only-u1",
+      "description": "U1 must contain the plugin_reference reminder produced by the canonical Plugin reference.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Gate the provider wire on the first-turn marker, stable id, and reminder tag; fix A1 for later strict-prefix comparisons."
+    },
+    {
+      "id": "plugin-append-only-u2",
+      "description": "U2 response without references on the same hot runtime.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix A2 so Req2 serves as a stable prefix baseline for hot-resume Req3."
+    },
+    {
+      "id": "plugin-append-only-parking-title",
+      "description": "Deterministic title response for the parking session's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parking task also triggers the title sidecar; fix the response to avoid borrowing a shared fixture."
+    },
+    {
+      "id": "plugin-append-only-parking",
+      "description": "Independent completed parking task for hot switching and cold-start parking.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix a standalone parking task so hot resume goes through a task switch and cold start does not auto-open the target task."
+    },
+    {
+      "id": "plugin-append-only-u3-hot",
+      "description": "Hot-resume U3 response after switching away and reopening the target task in the same process.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix A3 so hot-resume Req3 serves as a stable prefix baseline for cold-resume Req4."
+    },
+    {
+      "id": "plugin-append-only-u4-cold",
+      "description": "Cold-resume U4 response after a full Desktop/Host/CLI restart and reopening the target task.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix A4 and gate on all history markers to ensure the request really comes from the target task after cold hydration."
+    }
+  ]
+}

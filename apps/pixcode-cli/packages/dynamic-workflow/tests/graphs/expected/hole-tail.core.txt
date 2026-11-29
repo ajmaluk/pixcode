@@ -1,0 +1,15 @@
+ask ask#1 "Reviewer" @6:42 order=0 type="string"
+actor actor#1 "Reviewer" @6:24 order=1
+hole hole#062accf6 "Verdict" @7:14 order=2 type="Verdict" tail
+fact ask-actor ask#1 <- actor#1 exact
+fact hole-data hole#062accf6 <- ask#1 exact
+fact return <- hole#062accf6 exact
+region seq#1 seq entered
+spawn actor#1 in=seq#1
+issue ask#1 in=seq#1 phase=unphased
+settle ask#1 in=seq#1
+issue hole#062accf6 in=seq#1 phase=unphased
+mark hole#062accf6 in=seq#1
+settle hole#062accf6 in=seq#1
+jump return seq#1 in=seq#1 phase=unphased
+phase hole#062accf6 "Verdict" @7:14

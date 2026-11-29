@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-web-remote-recovery",
+  "spec": "./test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-recovery.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-web-remote-recovery.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "mro04-title",
+      "description": "Recovery case title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed test session title; the title is not part of background-recovery or navigation decisions."
+    },
+    {
+      "id": "mro04-desktop-1440",
+      "description": "Wide-screen real downlink frame loss and invalidation-notification resend, desktop control stream",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the completion content; real Electron/Host/CLI execute. While Web is visible, drop old bridge downstream rpc-frames but keep ACKs and heartbeats, then drop the first real stale notification, verifying resend after the real 45-second deadline and recovery of the original task."
+    },
+    {
+      "id": "mro04-mobile-1440",
+      "description": "Wide-screen real downlink frame loss and invalidation-notification resend, Web task stream",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the completion content; real Electron/Host/CLI execute. While Web is visible, drop old bridge downstream rpc-frames but keep ACKs and heartbeats, then drop the first real stale notification, verifying resend after the real 45-second deadline and recovery of the original task."
+    },
+    {
+      "id": "mro04-desktop-390",
+      "description": "Narrow-screen recovery after a real 46-second background completion, desktop control stream",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the completion content; after native Chrome is really hidden, release the desktop and Web responses, and verify original-task recovery after 46 seconds in the background; either end may self-heal first, and visibility and the product clock are not simulated."
+    },
+    {
+      "id": "mro04-mobile-390",
+      "description": "Narrow-screen recovery after a real 46-second background completion, Web task stream",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the completion content; after native Chrome is really hidden, release the desktop and Web responses, and verify original-task recovery after 46 seconds in the background; either end may self-heal first, and visibility and the product clock are not simulated."
+    },
+    {
+      "id": "mro04-mobile-short-390",
+      "description": "Narrow screen running with a short background continues receiving frames; on returning to the foreground it reuses the original socket and bridge, Web task stream",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the completion content; after native Chrome is really hidden, release the first segment and keep sending streaming frames for 8 seconds in the background; after returning to the foreground, release the second segment, exposing the sequence gap caused by background frame loss. Only wire-level messages are observed; no frames are dropped and the clock or visibility is not changed."
+    },
+    {
+      "id": "mro04-mobile-internal-390",
+      "description": "On the narrow screen, multiple in-flight ACKs in the background each receive INTERNAL; on returning to the foreground, probe the original socket first without entering the failure page, Web task stream",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the completion content; after native Chrome is really hidden, release a batch of streaming increments 300ms apart so multiple ACKs are in flight; the mobile wire level simulates the desktop leaving per the hub contract (ACKs later return INTERNAL, paired replies change to waiting, downstream data is dropped), stays in the foreground for 50 seconds, then ends the simulation and releases the remaining content. The clock and visibility are not changed."
+    }
+  ]
+}

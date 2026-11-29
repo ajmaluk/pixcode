@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-mixed-media-path-strip",
+  "spec": "./test/e2e/conversation-session/attachments/conversation-session-mixed-media-path-strip.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-mixed-media-path-strip.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "mixed-media-path-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title content is not part of the media path/strip contract; it only needs isolation from the main request."
+    },
+    {
+      "id": "mixed-media-path-supported",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response only settles reliably; E2E asserts the count, order, and MCS boundaries of mixed-media blocks/paths on the really captured requestJson."
+    },
+    {
+      "id": "mixed-media-path-text-only",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response only settles reliably; the fixture and structured capture together require the request to have no media data/block and to keep double omitted + double path."
+    }
+  ]
+}

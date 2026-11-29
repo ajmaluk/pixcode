@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-deepseek-v4-reasoning-request-shape",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-deepseek-v4-reasoning-request-shape.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-v4-reasoning-request-shape-title",
+      "description": "Fixed title-generation response in the DeepSeek V4 OpenAI-compatible thinking-tier case so strict case-local replay does not depend on other cases.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match the high/max business fixture."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"chatcmpl-upstream-v4-reasoning-title\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"deepseek-v4-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"title\\\":\\\"DeepSeek V4 Reasoning\\\"}\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}"
+      }
+    },
+    {
+      "id": "upstream-v4-reasoning-high-main",
+      "description": "I15 fixed final reply for switching to high in-session after DeepSeek V4's default-max first send completes; with capture assertions for OpenAI-compatible request fields.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is provider/model identity, OpenAI-compatible transport, and the request body after switching to high in-session; the response only needs to complete reliably and contain the agreed text."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_UPSTREAM_V4_REASONING_HIGH"],
+        "bodyIncludes": ["E2E_UPSTREAM_V4_REASONING_HIGH", "upstream-e2e-ok", "deepseek-v4-flash"],
+        "bodyExcludes": ["Generate a concise title", "extra_body", "chat_template_kwargs"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-upstream-v4-reasoning-high\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-v4-flash\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-upstream-v4-reasoning-high\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-v4-flash\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"upstream-e2e-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-upstream-v4-reasoning-high\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-v4-flash\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":128,\"completion_tokens\":12,\"total_tokens\":140,\"completion_tokens_details\":{\"reasoning_tokens\":0}}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "upstream-v4-reasoning-max-main",
+      "description": "I15 fixed final reply for DeepSeek V4's first plain-text send using the Agent resolver's default max; with capture assertions for the default-tier request fields.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is the DeepSeek V4 request body with the Agent resolver's default max when the custom provider stores only the model ID; the response only needs to complete reliably and contain the agreed text."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_UPSTREAM_V4_REASONING_MAX"],
+        "bodyIncludes": ["E2E_UPSTREAM_V4_REASONING_MAX", "upstream-e2e-ok", "deepseek-v4-flash"],
+        "bodyExcludes": ["Generate a concise title", "extra_body", "chat_template_kwargs"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-upstream-v4-reasoning-max\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-v4-flash\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-upstream-v4-reasoning-max\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-v4-flash\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"upstream-e2e-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-upstream-v4-reasoning-max\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-v4-flash\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":132,\"completion_tokens\":12,\"total_tokens\":144,\"completion_tokens_details\":{\"reasoning_tokens\":0}}}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

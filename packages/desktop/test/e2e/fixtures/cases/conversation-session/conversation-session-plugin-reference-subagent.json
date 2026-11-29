@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plugin-reference-subagent",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-plugin-reference-subagent.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plugin-reference-subagent.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "isolated E2E profile/inline Plugin fixture",
+      "source": "created-by-spec",
+      "description": "The spec creates an inline Plugin with a Skill and agents/inline-reviewer.md via seedInlineLifecyclePlugin, restarts Desktop/Host/CLI, and then sends a reference."
+    }
+  ],
+  "requests": [
+    {
+      "id": "plugin-reference-subagent-title",
+      "description": "Case-local title-generation response for PLG16's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first send triggers the default title sidecar; fix the title response so title requests do not match business fixtures."
+    },
+    {
+      "id": "plugin-reference-subagent-reminder",
+      "description": "PLG16 wire gate: the provider request must carry the inline Plugin stable ID and the canonical Subagent identifier.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically verify the provider receives the Subagent identifier in the reminder, independent of whether a real model would choose the Agent."
+    }
+  ]
+}

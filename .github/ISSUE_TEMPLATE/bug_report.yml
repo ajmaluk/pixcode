@@ -1,0 +1,61 @@
+name: Bug report
+description: Something broke or behaves incorrectly.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please remove API keys, tokens, private paths, and personal data
+        before submitting. Security issues go to support@uthakkan.in instead — see SECURITY.md.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Actual behaviour, with the exact error text if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Run ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PixCode version
+      description: Shown in Settings → About, or the release tag.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS
+        - Windows
+        - Linux
+        - Web
+        - CLI
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Model provider (BYOK)
+      description: Provider and model id only — never paste the API key.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Attach files or paste redacted output.

@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-save-window",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-save-window.test.ts",
+  "fixtures": [
+    {
+      "id": "dwf-save-window-title",
+      "description": "Case-local title-generation response for E2E_DWF_SAVE_WINDOW_BOUNDS's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "E2E_DWF_SAVE_WINDOW_BOUNDS's first send triggers the default title sidecar; fix the case-local title response and use that first-send marker to isolate cross-case matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_DWF_SAVE_WINDOW_BOUNDS"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"dwf-save-window-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Save Window Bounds E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "dwf-save-window-skill",
+      "description": "Load the workflow Skill first to satisfy SaveWorkflow's real authorization prerequisite.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The old fixture skips Skill loading and is rejected by tool validation without showing the save dialog; a real Skill tool establishes the precondition."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_DWF_SAVE_WINDOW_BOUNDS"],
+        "bodyExcludes": [
+          "toolu_e2e_dwf_save_window_skill",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_dwf_save_window_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwf-save-window-save-call",
+      "description": "SaveWorkflow tool_use: 30 lines of description + 30 lines of whenToUse + 40 arguments + an 81-line script, exercising all three collapses (description, arguments, script) in the save confirmation dialog and making the only scroll area actually scroll.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The save confirmation dialog is opened only by the model calling SaveWorkflow; the oversized payload is the condition under test, and recorded replay cannot produce a deterministic length."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWF_SAVE_WINDOW_BOUNDS", "toolu_e2e_dwf_save_window_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "\"id\":\"toolu_e2e_dwf_save_window\""
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_dwf_save_window",
+          "name": "SaveWorkflow",
+          "input": {
+            "name": "release-check-overlong",
+            "description": "Line 1: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 2: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 3: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 4: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 5: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 6: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 7: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 8: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 9: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 10: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 11: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 12: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 13: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 14: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 15: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 16: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 17: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 18: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 19: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 20: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 21: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 22: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 23: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 24: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 25: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 26: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 27: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 28: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 29: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 30: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.",
+            "whenToUse": "Line 1: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 2: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 3: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 4: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 5: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 6: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 7: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 8: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 9: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 10: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 11: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 12: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 13: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 14: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 15: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 16: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 17: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 18: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 19: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 20: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 21: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 22: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 23: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 24: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 25: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 26: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 27: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 28: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 29: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.\nLine 30: This workflow runs a pre-release check on the repository, testing each package, compiling change notes, and verifying version numbers.",
+            "args": {
+              "arg01": {
+                "type": "string",
+                "description": "Argument 1: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg02": {
+                "type": "string",
+                "description": "Argument 2: controls a switch or path within the check scope.",
+                "default": "v1"
+              },
+              "arg03": {
+                "type": "string",
+                "description": "Argument 3: controls a switch or path within the check scope.",
+                "default": "v2"
+              },
+              "arg04": {
+                "type": "string",
+                "description": "Argument 4: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg05": {
+                "type": "string",
+                "description": "Argument 5: controls a switch or path within the check scope.",
+                "default": "v4"
+              },
+              "arg06": {
+                "type": "string",
+                "description": "Argument 6: controls a switch or path within the check scope.",
+                "default": "v5"
+              },
+              "arg07": {
+                "type": "string",
+                "description": "Argument 7: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg08": {
+                "type": "string",
+                "description": "Argument 8: controls a switch or path within the check scope.",
+                "default": "v7"
+              },
+              "arg09": {
+                "type": "string",
+                "description": "Argument 9: controls a switch or path within the check scope.",
+                "default": "v8"
+              },
+              "arg10": {
+                "type": "string",
+                "description": "Argument 10: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg11": {
+                "type": "string",
+                "description": "Argument 11: controls a switch or path within the check scope.",
+                "default": "v10"
+              },
+              "arg12": {
+                "type": "string",
+                "description": "Argument 12: controls a switch or path within the check scope.",
+                "default": "v11"
+              },
+              "arg13": {
+                "type": "string",
+                "description": "Argument 13: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg14": {
+                "type": "string",
+                "description": "Argument 14: controls a switch or path within the check scope.",
+                "default": "v13"
+              },
+              "arg15": {
+                "type": "string",
+                "description": "Argument 15: controls a switch or path within the check scope.",
+                "default": "v14"
+              },
+              "arg16": {
+                "type": "string",
+                "description": "Argument 16: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg17": {
+                "type": "string",
+                "description": "Argument 17: controls a switch or path within the check scope.",
+                "default": "v16"
+              },
+              "arg18": {
+                "type": "string",
+                "description": "Argument 18: controls a switch or path within the check scope.",
+                "default": "v17"
+              },
+              "arg19": {
+                "type": "string",
+                "description": "Argument 19: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg20": {
+                "type": "string",
+                "description": "Argument 20: controls a switch or path within the check scope.",
+                "default": "v19"
+              },
+              "arg21": {
+                "type": "string",
+                "description": "Argument 21: controls a switch or path within the check scope.",
+                "default": "v20"
+              },
+              "arg22": {
+                "type": "string",
+                "description": "Argument 22: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg23": {
+                "type": "string",
+                "description": "Argument 23: controls a switch or path within the check scope.",
+                "default": "v22"
+              },
+              "arg24": {
+                "type": "string",
+                "description": "Argument 24: controls a switch or path within the check scope.",
+                "default": "v23"
+              },
+              "arg25": {
+                "type": "string",
+                "description": "Argument 25: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg26": {
+                "type": "string",
+                "description": "Argument 26: controls a switch or path within the check scope.",
+                "default": "v25"
+              },
+              "arg27": {
+                "type": "string",
+                "description": "Argument 27: controls a switch or path within the check scope.",
+                "default": "v26"
+              },
+              "arg28": {
+                "type": "string",
+                "description": "Argument 28: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg29": {
+                "type": "string",
+                "description": "Argument 29: controls a switch or path within the check scope.",
+                "default": "v28"
+              },
+              "arg30": {
+                "type": "string",
+                "description": "Argument 30: controls a switch or path within the check scope.",
+                "default": "v29"
+              },
+              "arg31": {
+                "type": "string",
+                "description": "Argument 31: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg32": {
+                "type": "string",
+                "description": "Argument 32: controls a switch or path within the check scope.",
+                "default": "v31"
+              },
+              "arg33": {
+                "type": "string",
+                "description": "Argument 33: controls a switch or path within the check scope.",
+                "default": "v32"
+              },
+              "arg34": {
+                "type": "string",
+                "description": "Argument 34: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg35": {
+                "type": "string",
+                "description": "Argument 35: controls a switch or path within the check scope.",
+                "default": "v34"
+              },
+              "arg36": {
+                "type": "string",
+                "description": "Argument 36: controls a switch or path within the check scope.",
+                "default": "v35"
+              },
+              "arg37": {
+                "type": "string",
+                "description": "Argument 37: controls a switch or path within the check scope.",
+                "required": true
+              },
+              "arg38": {
+                "type": "string",
+                "description": "Argument 38: controls a switch or path within the check scope.",
+                "default": "v37"
+              },
+              "arg39": {
+                "type": "string",
+                "description": "Argument 39: controls a switch or path within the check scope.",
+                "default": "v38"
+              },
+              "arg40": {
+                "type": "string",
+                "description": "Argument 40: controls a switch or path within the check scope.",
+                "required": true
+              }
+            },
+            "script": "// Line 1 comment: long script to stretch the script box.\n// Line 2 comment: long script to stretch the script box.\n// Line 3 comment: long script to stretch the script box.\n// Line 4 comment: long script to stretch the script box.\n// Line 5 comment: long script to stretch the script box.\n// Line 6 comment: long script to stretch the script box.\n// Line 7 comment: long script to stretch the script box.\n// Line 8 comment: long script to stretch the script box.\n// Line 9 comment: long script to stretch the script box.\n// Line 10 comment: long script to stretch the script box.\n// Line 11 comment: long script to stretch the script box.\n// Line 12 comment: long script to stretch the script box.\n// Line 13 comment: long script to stretch the script box.\n// Line 14 comment: long script to stretch the script box.\n// Line 15 comment: long script to stretch the script box.\n// Line 16 comment: long script to stretch the script box.\n// Line 17 comment: long script to stretch the script box.\n// Line 18 comment: long script to stretch the script box.\n// Line 19 comment: long script to stretch the script box.\n// Line 20 comment: long script to stretch the script box.\n// Line 21 comment: long script to stretch the script box.\n// Line 22 comment: long script to stretch the script box.\n// Line 23 comment: long script to stretch the script box.\n// Line 24 comment: long script to stretch the script box.\n// Line 25 comment: long script to stretch the script box.\n// Line 26 comment: long script to stretch the script box.\n// Line 27 comment: long script to stretch the script box.\n// Line 28 comment: long script to stretch the script box.\n// Line 29 comment: long script to stretch the script box.\n// Line 30 comment: long script to stretch the script box.\n// Line 31 comment: long script to stretch the script box.\n// Line 32 comment: long script to stretch the script box.\n// Line 33 comment: long script to stretch the script box.\n// Line 34 comment: long script to stretch the script box.\n// Line 35 comment: long script to stretch the script box.\n// Line 36 comment: long script to stretch the script box.\n// Line 37 comment: long script to stretch the script box.\n// Line 38 comment: long script to stretch the script box.\n// Line 39 comment: long script to stretch the script box.\n// Line 40 comment: long script to stretch the script box.\n// Line 41 comment: long script to stretch the script box.\n// Line 42 comment: long script to stretch the script box.\n// Line 43 comment: long script to stretch the script box.\n// Line 44 comment: long script to stretch the script box.\n// Line 45 comment: long script to stretch the script box.\n// Line 46 comment: long script to stretch the script box.\n// Line 47 comment: long script to stretch the script box.\n// Line 48 comment: long script to stretch the script box.\n// Line 49 comment: long script to stretch the script box.\n// Line 50 comment: long script to stretch the script box.\n// Line 51 comment: long script to stretch the script box.\n// Line 52 comment: long script to stretch the script box.\n// Line 53 comment: long script to stretch the script box.\n// Line 54 comment: long script to stretch the script box.\n// Line 55 comment: long script to stretch the script box.\n// Line 56 comment: long script to stretch the script box.\n// Line 57 comment: long script to stretch the script box.\n// Line 58 comment: long script to stretch the script box.\n// Line 59 comment: long script to stretch the script box.\n// Line 60 comment: long script to stretch the script box.\n// Line 61 comment: long script to stretch the script box.\n// Line 62 comment: long script to stretch the script box.\n// Line 63 comment: long script to stretch the script box.\n// Line 64 comment: long script to stretch the script box.\n// Line 65 comment: long script to stretch the script box.\n// Line 66 comment: long script to stretch the script box.\n// Line 67 comment: long script to stretch the script box.\n// Line 68 comment: long script to stretch the script box.\n// Line 69 comment: long script to stretch the script box.\n// Line 70 comment: long script to stretch the script box.\n// Line 71 comment: long script to stretch the script box.\n// Line 72 comment: long script to stretch the script box.\n// Line 73 comment: long script to stretch the script box.\n// Line 74 comment: long script to stretch the script box.\n// Line 75 comment: long script to stretch the script box.\n// Line 76 comment: long script to stretch the script box.\n// Line 77 comment: long script to stretch the script box.\n// Line 78 comment: long script to stretch the script box.\n// Line 79 comment: long script to stretch the script box.\n// Line 80 comment: long script to stretch the script box.\nreturn { ok: true };\n",
+            "scope": "project"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwf-save-window-final",
+      "description": "After the user rejects saving, feed back the tool_result -> final text.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Nothing is written to disk after rejection; the model returns final text based on the tool_result, and the spec uses this to confirm the turn settled."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWF_SAVE_WINDOW_BOUNDS", "toolu_e2e_dwf_save_window"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "dwf-save-window-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_DWF_SAVE_WINDOW_BOUNDS_DONE"
+        }
+      }
+    }
+  ]
+}

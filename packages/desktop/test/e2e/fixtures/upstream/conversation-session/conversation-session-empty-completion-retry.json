@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-empty-completion-retry",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-empty-completion-retry.test.ts",
+  "fixtures": [
+    {
+      "id": "empty-completion-retry-title",
+      "description": "Fixed title sidecar response for the empty completion retry case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of the empty completion retry's product semantics; the fixed response keeps the title sidecar from depending on the shared legacy fixture."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_EMPTY_COMPLETION_RETRY_STREAM"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "empty-completion-retry-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"Empty Completion Retry E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "empty-completion-retry-stream-first-empty",
+      "description": "The first main request settles with a normal EOF, but finish=other and text/reasoning/tool/usage are all empty.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably create a zero-output completion with a normal provider EOF and finish=other to verify the adapter hides the first attempt and retries only once."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_EMPTY_COMPLETION_RETRY_STREAM"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"empty-completion-retry-first-empty\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0}}}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"other\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":0,\"output_tokens\":0}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+      }
+    },
+    {
+      "id": "empty-completion-retry-stream-second-success",
+      "description": "The second main request returns normal text as the successful result of the single retry.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the successful text after retry to prove the first empty attempt did not leak into the UI and the logical turn settled normally."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_EMPTY_COMPLETION_RETRY_STREAM"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "text": {
+          "id": "empty-completion-retry-stream-second-success",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "EMPTY_COMPLETION_RETRY_OK"
+        }
+      }
+    },
+    {
+      "id": "empty-context-finish-title",
+      "description": "Fixed title sidecar response for the empty completion retry case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of the empty completion retry's product semantics; the fixed response keeps the title sidecar from depending on the shared legacy fixture."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_EMPTY_COMPLETION_CONTEXT_SEED"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "empty-context-finish-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"Empty Completion Retry E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "empty-context-finish-seed",
+      "description": "Two completed rounds create compactable history.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reactive Compact needs full history; prepare two rounds with real main requests instead of injecting runtime state directly."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_EMPTY_COMPLETION_CONTEXT_SEED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "empty-context-finish-seed",
+          "inputTokens": 96,
+          "outputTokens": 16,
+          "text": "EMPTY_CONTEXT_SEED_OK"
+        }
+      }
+    },
+    {
+      "id": "empty-context-finish-first-empty",
+      "description": "First request returns zero output with an explicit context-limit raw finish, handing off to Reactive Compact.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Construct an explicit context limit with zero text/reasoning/tool and non-zero usage (80 input / 5 output); verify no empty-response retry is added and the usage already incurred is kept before recovery."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_EMPTY_COMPLETION_CONTEXT_FINISH"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"empty-context-finish-first-empty\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":80,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0}}}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"model_context_window_exceeded\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":80,\"output_tokens\":5}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+      }
+    },
+    {
+      "id": "empty-context-finish-compact",
+      "description": "Generate a Reactive Compact summary after an explicit context limit.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify compaction happens immediately after the first empty response, with no extra empty-response retry or Continue."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["CRITICAL: Respond with TEXT ONLY", "E2E_EMPTY_COMPLETION_CONTEXT_SEED"],
+        "bodyExcludes": ["Generate a concise title", "Output token limit hit. Resume directly"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "empty-context-finish-compact",
+          "inputTokens": 96,
+          "outputTokens": 16,
+          "text": "<summary>EMPTY_CONTEXT_COMPACT_SUMMARY. Earlier setup turns completed with EMPTY_CONTEXT_SEED_OK.</summary>"
+        }
+      }
+    },
+    {
+      "id": "empty-context-finish-retry-success",
+      "description": "Accept only a retry of the original request that carries the compact summary and no Continue.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Strictly match the compacted request to distinguish Reactive Compact recovery from an uncompressed resend or Continue."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["EMPTY_CONTEXT_COMPACT_SUMMARY", "E2E_EMPTY_COMPLETION_CONTEXT_FINISH"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Output token limit hit. Resume directly"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "text": {
+          "id": "empty-context-finish-retry-success",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "EMPTY_CONTEXT_FINISH_OK"
+        }
+      }
+    },
+    {
+      "id": "empty-context-finish-unexpected-retry",
+      "description": "Diagnostic response for an uncompressed resend or a wrong Continue that immediately fails the recovery assertion.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Turn the uncompressed duplicate main request into a deterministic assertion failure so a fixture miss does not trigger unrelated network retries."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "bodyIncludes": ["E2E_EMPTY_COMPLETION_CONTEXT_FINISH"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "text": {
+          "id": "empty-context-finish-unexpected-retry",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "UNEXPECTED_EMPTY_CONTEXT_RETRY"
+        }
+      }
+    }
+  ]
+}

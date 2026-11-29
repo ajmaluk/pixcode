@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-fork-cold-start-membership",
+  "spec": "./test/e2e/conversation-session/branching/conversation-session-fork-cold-start-membership.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-fork-cold-start-membership.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "fork-cold-start-project-row-title",
+      "description": "Case-local title-generation response for TSL19 parent's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of this case's product semantics; the fixed response only gives the cold-start list a stable readable title."
+    },
+    {
+      "id": "fork-cold-start-project-row-parent",
+      "description": "TSL19 parent completed assistant, providing a stable fork target.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is cold-start membership of the parented fork; the provider only needs to produce a completed assistant reliably."
+    }
+  ]
+}

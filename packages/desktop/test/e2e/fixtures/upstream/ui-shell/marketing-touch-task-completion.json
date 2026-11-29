@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "caseName": "marketing-touch-task-completion",
+  "spec": "./test/e2e/ui-shell/marketing/marketing-touch-task-completion.test.ts",
+  "fixtures": [
+    {
+      "id": "marketing-touch-task-completion-title-sidecar",
+      "description": "Title side-path response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the title side path has no response; register a fixed title explicitly in this case to avoid depending on the legacy fixture or triggering background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "marketing-touch-task-completion",
+      "description": "Triggers a marketing API refresh after the task completes successfully",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "Delays the text response to observe the running state and reset the polling timer before the task ends, ruling out a periodic-refresh false positive."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_MARKETING_TASK_COMPLETE"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 6000,
+        "text": {
+          "id": "marketing-task-complete",
+          "text": "E2E_MARKETING_TASK_DONE"
+        }
+      }
+    }
+  ]
+}

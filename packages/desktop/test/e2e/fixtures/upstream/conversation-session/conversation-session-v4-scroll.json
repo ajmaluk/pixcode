@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-scroll",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-v4-scroll.test.ts",
+  "fixtures": [
+    {
+      "id": "v4-scroll-title",
+      "description": "Case-local title-generation response for E2E_V4_SCROLL_HISTORY_001's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "E2E_V4_SCROLL_HISTORY_001's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_V4_SCROLL_HISTORY_001"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-scroll-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"V4 Scroll E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "v4-scroll-turn1-long-history",
+      "description": "M5④ long-session scroll gate: 14 completed turns form stable turn render units and produce scrollable history far beyond the viewport.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The virtual-scroll assertion needs deterministic completed turn count and scrollable height; a real provider cannot reliably reproduce that window boundary."
+      },
+      "maxMatches": 14,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_V4_SCROLL_HISTORY_"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "chunks": [
+          {
+            "offsetMs": 0,
+            "text": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"v4-scroll-turn1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"deepseek-v4-flash\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 64, \"cache_creation_input_tokens\": 0, \"cache_read_input_tokens\": 0, \"output_tokens\": 0, \"service_tier\": \"standard\"}}}\n\n"
+          },
+          {
+            "offsetMs": 5,
+            "text": "event: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\n"
+          },
+          {
+            "offsetMs": 10,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"V4 scroll completed turn response: this passage is kept long enough to produce a stable turn height, verifying dynamic height measurement, the virtual window, top-history reachability, no pull-back during streaming, and returning to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 15,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"
+          },
+          {
+            "offsetMs": 20,
+            "text": "event: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 900}}\n\n"
+          },
+          {
+            "offsetMs": 25,
+            "text": "event: message_stop\ndata: {\"type\": \"message_stop\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v4-scroll-turn2-controlled-stream",
+      "description": "M5④ long-session scroll gate turn2: controlled slow stream (first delta 0.4s, completion ~11.5s), creating the \"streaming increments while scrolling up to read\" window.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "The \"scroll-up is not pulled back by streaming\" assertion needs a stable streaming window."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_V4_SCROLL_TURN2"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "chunks": [
+          {
+            "offsetMs": 0,
+            "text": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"v4-scroll-turn2\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"deepseek-v4-flash\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 64, \"cache_creation_input_tokens\": 0, \"cache_read_input_tokens\": 0, \"output_tokens\": 0, \"service_tier\": \"standard\"}}}\n\n"
+          },
+          {
+            "offsetMs": 200,
+            "text": "event: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\n"
+          },
+          {
+            "offsetMs": 400,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"V4_SCROLL_TURN2_STREAMING \"}}\n\n"
+          },
+          {
+            "offsetMs": 900,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 1: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 1400,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 2: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 1900,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 3: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 2400,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 4: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 2900,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 5: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 3400,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 6: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 3900,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 7: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 4400,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 8: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 4900,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 9: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 5400,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 10: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 5900,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 11: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 6400,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 12: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 6900,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 13: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 7400,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 14: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 7900,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 15: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 8400,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 16: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 8900,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 17: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 9400,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 18: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 9900,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 19: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 10400,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"turn2 streaming fragment 20: scrolling up to read history should not pull the view back to the bottom.\"}}\n\n"
+          },
+          {
+            "offsetMs": 11200,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \" V4_SCROLL_TURN2_DONE\"}}\n\n"
+          },
+          {
+            "offsetMs": 11300,
+            "text": "event: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\n"
+          },
+          {
+            "offsetMs": 11400,
+            "text": "event: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\", \"stop_sequence\": null}, \"usage\": {\"output_tokens\": 260}}\n\n"
+          },
+          {
+            "offsetMs": 11500,
+            "text": "event: message_stop\ndata: {\"type\": \"message_stop\"}\n\n"
+          }
+        ]
+      }
+    }
+  ]
+}

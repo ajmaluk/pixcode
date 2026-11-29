@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-share-popover",
+  "spec": "./test/e2e/conversation-session/sharing/conversation-session-share-popover.test.ts",
+  "fixtures": [
+    {
+      "id": "share-popover-one",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Two completed turns with long text provide a real scroll distance for independent locate, selection rollback and select-all checks; no public link is published."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SHARE_POPOVER_one"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "share-popover-one",
+          "inputTokens": 64,
+          "outputTokens": 1200,
+          "text": "share-popover-one\n\nPositioning paragraph 0: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 1: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 2: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 3: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 4: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 5: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 6: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 7: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 8: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 9: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 10: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 11: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 12: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 13: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 14: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 15: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 16: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 17: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 18: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 19: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 20: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 21: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 22: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 23: adds real scroll distance to verify the standalone locate button scrolls to the user message."
+        }
+      }
+    },
+    {
+      "id": "share-popover-two",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Two completed turns with long text provide a real scroll distance for independent locate, selection rollback and select-all checks; no public link is published."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SHARE_POPOVER_two"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "share-popover-two",
+          "inputTokens": 64,
+          "outputTokens": 1200,
+          "text": "share-popover-two\n\nPositioning paragraph 0: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 1: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 2: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 3: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 4: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 5: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 6: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 7: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 8: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 9: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 10: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 11: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 12: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 13: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 14: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 15: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 16: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 17: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 18: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 19: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 20: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 21: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 22: adds real scroll distance to verify the standalone locate button scrolls to the user message.\n\nPositioning paragraph 23: adds real scroll distance to verify the standalone locate button scrolls to the user message."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-config-and-multisession",
+  "spec": "./test/e2e/conversation-session/runtime/conversation-session-config-and-multisession.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-config-and-multisession.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "title-e2e_multi_session_",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix upstream replies and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    },
+    {
+      "id": "slow-e2e_multi_session_",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix upstream replies and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    }
+  ]
+}

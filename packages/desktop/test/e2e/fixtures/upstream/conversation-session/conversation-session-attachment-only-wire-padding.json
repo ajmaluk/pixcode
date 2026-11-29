@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-attachment-only-wire-padding",
+  "spec": "./test/e2e/conversation-session/attachments/conversation-session-attachment-only-wire-padding.test.ts",
+  "fixtures": [
+    {
+      "id": "attachment-only-wire-padding",
+      "description": "T06W: after the text attachment is split into a prompt reminder, the session fact keeps an empty body, and the Anthropic provider wire user content is padded exactly with (no content).",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The matcher locates the unique main request by the text attachment content; the spec then structurally asserts on the network capture that user content parts contain the exact (no content)."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["e2e-attachment-wire-padding.txt", "E2E_ATTACHMENT_WIRE_CONTEXT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "attachment-only-wire-padding",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "ATTACHMENT_WIRE_PADDING_OK"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "caseName": "app-control-cross-project-search",
+  "spec": "./test/e2e/conversation-session/session-control/app-control-cross-project-search.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/app-control-cross-project-search.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "sct07-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the App tools and Host queries of a project-less caller; full session/project refs come only from real tool results, and UI and unread facts are not injected."
+    },
+    {
+      "id": "sct07-target-read",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the App tools and Host queries of a project-less caller; full session/project refs come only from real tool results, and UI and unread facts are not injected."
+    },
+    {
+      "id": "sct07-target-ready",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the App tools and Host queries of a project-less caller; full session/project refs come only from real tool results, and UI and unread facts are not injected."
+    },
+    {
+      "id": "sct07-archived-read",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the same-Host cross-project search, body reads, and desktop navigation; full refs come only from real tool results, and permission and two-sided view facts are not injected."
+    },
+    {
+      "id": "sct07-archived-ready",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the same-Host cross-project search, body reads, and desktop navigation; full refs come only from real tool results, and permission and two-sided view facts are not injected."
+    },
+    {
+      "id": "sct07-mobile-read",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the App tools and Host queries of a project-less caller; full session/project refs come only from real tool results, and UI and unread facts are not injected."
+    },
+    {
+      "id": "sct07-mobile-ready",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the App tools and Host queries of a project-less caller; full session/project refs come only from real tool results, and UI and unread facts are not injected."
+    },
+    {
+      "id": "sct07-caller-read",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the App tools and Host queries of a project-less caller; full session/project refs come only from real tool results, and UI and unread facts are not injected."
+    },
+    {
+      "id": "sct07-caller-ready",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the App tools and Host queries of a project-less caller; full session/project refs come only from real tool results, and UI and unread facts are not injected."
+    },
+    {
+      "id": "sct07-discover",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the App tools and Host queries of a project-less caller; full session/project refs come only from real tool results, and UI and unread facts are not injected."
+    },
+    {
+      "id": "sct07-discovery-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the App tools and Host queries of a project-less caller; full session/project refs come only from real tool results, and UI and unread facts are not injected."
+    },
+    {
+      "id": "sct07-filter",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the App tools and Host queries of a project-less caller; full session/project refs come only from real tool results, and UI and unread facts are not injected."
+    },
+    {
+      "id": "sct07-filter-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the App tools and Host queries of a project-less caller; full session/project refs come only from real tool results, and UI and unread facts are not injected."
+    },
+    {
+      "id": "sct07-read",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the same-Host cross-project search, body reads, and desktop navigation; full refs come only from real tool results, and permission and two-sided view facts are not injected."
+    },
+    {
+      "id": "sct07-read-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the same-Host cross-project search, body reads, and desktop navigation; full refs come only from real tool results, and permission and two-sided view facts are not injected."
+    },
+    {
+      "id": "sct07-open",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the same-Host cross-project search, body reads, and desktop navigation; full refs come only from real tool results, and permission and two-sided view facts are not injected."
+    },
+    {
+      "id": "sct07-open-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool choices; really execute the same-Host cross-project search, body reads, and desktop navigation; full refs come only from real tool results, and permission and two-sided view facts are not injected."
+    }
+  ]
+}

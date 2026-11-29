@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-config",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-config.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-config.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "title-e2e_model_config_",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix upstream completion markers and action windows; model selection, thinking tier, queue, Edit/Fork, and the real Read tool are still executed by the app and checked through request captures."
+    },
+    {
+      "id": "upstream-model-config-auto-drain-running",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix upstream completion markers and action windows; model selection, thinking tier, queue, Edit/Fork, and the real Read tool are still executed by the app and checked through request captures."
+    },
+    {
+      "id": "reply-e2e_model_config_",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix upstream completion markers and action windows; model selection, thinking tier, queue, Edit/Fork, and the real Read tool are still executed by the app and checked through request captures."
+    }
+  ]
+}

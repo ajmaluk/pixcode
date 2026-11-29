@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-team-scope",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-team-scope.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-team-scope.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-subagent-team-scope-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+    },
+    {
+      "id": "subagent-team-scope-parent-agent",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parent tool_use is handled by the real runtime's child-provider eligibility check."
+    },
+    {
+      "id": "subagent-team-scope-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify a child failure does not drag down the parent session."
+    }
+  ]
+}

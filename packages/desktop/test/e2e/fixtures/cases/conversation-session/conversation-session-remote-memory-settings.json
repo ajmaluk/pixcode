@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-remote-memory-settings",
+  "spec": "./test/e2e/conversation-session/remote/configuration/conversation-session-remote-memory-settings.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-remote-memory-settings.json"
+  ],
+  "fileFixtures": [],
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "Memory toggles and device isolation are read and written only through settings RPC; no model request.",
+  "requests": []
+}

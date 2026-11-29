@@ -1,0 +1,384 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-activity-retention",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-activity-retention.test.ts",
+  "fixtures": [
+    {
+      "id": "activity-workflow-clear",
+      "description": "Clear the completion summary",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fixed plain reply after real admission."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ACTIVITY_WORKFLOW_CLEAR"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "workflow-clear",
+          "text": "E2E_ACTIVITY_WORKFLOW_CLEARED",
+          "inputTokens": 32
+        }
+      }
+    },
+    {
+      "id": "activity-mixed-child",
+      "description": "The other child is released by the test and completes after the target Stop.",
+      "metadata": {
+        "kind": "subagent",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "Keep the sibling running independently to prove stopping one does not stop the other child."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ACTIVITY_MIXED_CHILD_CHILD"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "releaseAfterChunks": 3,
+        "chunks": [
+          {
+            "text": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"upstream-e2e-capsule-keep\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":32,\"output_tokens\":0}}}\n\n"
+          },
+          {
+            "text": "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"
+          },
+          {
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_ACTIVITY_MIXED_CHILD_RUNNING\"}}\n\n"
+          },
+          {
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_ACTIVITY_MIXED_CHILD_DONE\"}}\n\n"
+          },
+          {
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"
+          },
+          {
+            "text": "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"output_tokens\":12}}\n\n"
+          },
+          {
+            "text": "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "activity-mixed-launch",
+      "description": "Launch a mix of three activity types",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Start an independent terminal and Subagent during a real Workflow run to verify top-level mixed counts."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "lastUserMessageIncludes": ["E2E_ACTIVITY_MIXED_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUses": [
+          {
+            "id": "toolu_activity_mixed_bash",
+            "name": "Bash",
+            "input": {
+              "command": "sleep 300",
+              "run_in_background": true,
+              "description": "E2E_ACTIVITY_MIXED_BASH"
+            }
+          },
+          {
+            "id": "toolu_activity_mixed_agent",
+            "name": "Agent",
+            "input": {
+              "description": "Independent mixed agent",
+              "prompt": "E2E_ACTIVITY_MIXED_CHILD_CHILD: finish after release.",
+              "subagent_type": "general-purpose",
+              "run_in_background": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "activity-mixed-final",
+      "description": "Mixed task launch and notification closing",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Start an independent terminal and Subagent during a real Workflow run to verify top-level mixed counts."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "bodyIncludes": ["E2E_ACTIVITY_MIXED_START", "toolu_activity_mixed_agent"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_ACTIVITY_MIXED_ACK"
+      }
+    },
+    {
+      "id": "dwr-title",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [],
+        "bodyIncludes": ["Generate a concise title", "E2E_DWR_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"msg_upstream_e2e_text\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Workflow run E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":128,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":12,\"service_tier\":\"standard\"}}"
+      },
+      "description": "dwr-title"
+    },
+    {
+      "id": "dwr-agent-a",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, and result return still go through the real run engine."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["You are a subagent inside a dynamic workflow run"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWR_TASK_A"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWR_ANSWER_A The first material's conclusion holds."
+      },
+      "description": "dwr-agent-a"
+    },
+    {
+      "id": "dwr-agent-b",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, and result return still go through the real run engine."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["You are a subagent inside a dynamic workflow run"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWR_TASK_B"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWR_ANSWER_B The second material's conclusion holds."
+      },
+      "description": "dwr-agent-b"
+    },
+    {
+      "id": "dwr-agent-c",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "controlled-stream",
+        "syntheticReason": "The second-stage subagent's answer is suspended on a latch and released explicitly by the test after the running-state assertions, without relying on a fixed response delay."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["You are a subagent inside a dynamic workflow run"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWR_TASK_C"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_e2e_dwr_agent_c\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"usage\":{\"input_tokens\":256,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_DWR_ANSWER_C Both conclusions agree and can be merged.\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"},\"usage\":{\"output_tokens\":32}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n",
+        "chunks": [
+          {
+            "text": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_e2e_dwr_agent_c\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"usage\":{\"input_tokens\":256,\"output_tokens\":0}}}\n\n",
+            "delayMs": 0
+          },
+          {
+            "text": "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n",
+            "delayMs": 0
+          },
+          {
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_DWR_ANSWER_C Both conclusions agree and can be merged.\"}}\n\n",
+            "delayMs": 0
+          },
+          {
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n",
+            "delayMs": 0
+          },
+          {
+            "text": "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"},\"usage\":{\"output_tokens\":32}}\n\n",
+            "delayMs": 0
+          },
+          {
+            "text": "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n",
+            "delayMs": 0
+          }
+        ],
+        "releaseAfterChunks": 2
+      },
+      "maxMatches": 1,
+      "description": "dwr-agent-c"
+    },
+    {
+      "id": "dwr-skill",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwr_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWR_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwr_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      },
+      "description": "dwr-skill"
+    },
+    {
+      "id": "dwr-create",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwr_create"
+        ],
+        "bodyIncludes": ["E2E_DWR_START", "toolu_dwr_skill"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwr_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E research summary",
+            "script": "phase(\"Research\");\nconst first = agent(\"Researcher A\").ask(\"E2E_DWR_TASK_A Research the first material and give a one-sentence conclusion.\");\nconst second = agent(\"Researcher B\").ask(\"E2E_DWR_TASK_B Research the second material and give a one-sentence conclusion.\");\n// The two research tasks run in parallel; the summary needs both conclusions: this is the only join point.\nconst [a, b] = await Promise.all([first, second]);\nphase(\"Summarize\");\nconst summary = await agent(\"Summarizer\").ask(`E2E_DWR_TASK_C Summarize the two conclusions: ${a} / ${b}`);\nreturn { summary, parts: [a, b] };"
+          }
+        }
+      },
+      "description": "dwr-create"
+    },
+    {
+      "id": "dwr-notified",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["E2E_DWR_START"],
+        "lastUserMessageIncludes": ["<task-notification>", "<status>completed</status>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWR_DONE Workflow completed: both materials' conclusions agree."
+      },
+      "description": "dwr-notified"
+    },
+    {
+      "id": "dwr-created",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["E2E_DWR_START", "toolu_dwr_create"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWR_STARTED Workflow started; the result will be delivered as a notification."
+      },
+      "description": "dwr-created"
+    }
+  ]
+}

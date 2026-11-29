@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-runtime-restart",
+  "spec": "./test/e2e/conversation-session/runtime/conversation-session-runtime-restart.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-runtime-restart.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-stop-empty-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Delay the title sidecar response; confirm from the actual pending request that the restart happens during title generation, verifying shutdown cancels the sidecar instead of waiting for natural completion."
+    },
+    {
+      "id": "session-runtime-restart-next",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Only runtime-instance rebuild and history recovery are verified; fixed text excludes model variation."
+    },
+    {
+      "id": "session-runtime-restart-running",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The restart must occur within the generation window; a fixed stream keeps model speed from changing state ordering."
+    },
+    {
+      "id": "session-runtime-restart-text",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Only runtime-instance rebuild and history recovery are verified; fixed text excludes model variation."
+    },
+    {
+      "id": "owned-restart-desktop-launch",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Use a real background Agent and a controlled stream to verify restarting the parent session closes its owned work."
+    },
+    {
+      "id": "owned-restart-desktop-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Use a real background Agent and a controlled stream to verify restarting the parent session closes its owned work."
+    },
+    {
+      "id": "owned-restart-desktop-child",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The child keeps a real in-flight request; the user's restart cancels it after the parent turn ends."
+    },
+    {
+      "id": "owned-restart-mobile-launch",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Use a real background Agent and a controlled stream to verify restarting the parent session closes its owned work."
+    },
+    {
+      "id": "owned-restart-mobile-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Use a real background Agent and a controlled stream to verify restarting the parent session closes its owned work."
+    },
+    {
+      "id": "owned-restart-mobile-child",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The child keeps a real in-flight request; the user's restart cancels it after the parent turn ends."
+    },
+    {
+      "id": "browser-restart-desktop-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Real BrowserControl and Electron pages persist across desktop/mobile restarts; fixed model output verifies the same page is reused."
+    },
+    {
+      "id": "browser-restart-desktop-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Real BrowserControl and Electron pages persist across desktop/mobile restarts; fixed model output verifies the same page is reused."
+    },
+    {
+      "id": "browser-restart-mobile-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Real BrowserControl and Electron pages persist across desktop/mobile restarts; fixed model output verifies the same page is reused."
+    },
+    {
+      "id": "browser-restart-mobile-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Real BrowserControl and Electron pages persist across desktop/mobile restarts; fixed model output verifies the same page is reused."
+    },
+    {
+      "id": "browser-restart-after-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Real BrowserControl and Electron pages persist across desktop/mobile restarts; fixed model output verifies the same page is reused."
+    },
+    {
+      "id": "browser-restart-after-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Real BrowserControl and Electron pages persist across desktop/mobile restarts; fixed model output verifies the same page is reused."
+    },
+    {
+      "id": "browser-ambient-next",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify an unreleased Agent page has ambient page count and URL in the next real provider request, independent of model judgement."
+    }
+  ]
+}

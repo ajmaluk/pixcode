@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@pixcode/pixcode-guide-plugin",
+  "version": "0.3.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Official PixCode built-in plugin: usage and self-diagnostic guide skill set."
+}

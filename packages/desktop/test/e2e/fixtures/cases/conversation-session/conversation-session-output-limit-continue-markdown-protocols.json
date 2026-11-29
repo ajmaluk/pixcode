@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-output-limit-continue-markdown-protocols",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-output-limit-continue-markdown-protocols.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-output-limit-continue-markdown-protocols.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/continue-markdown-protocols/cross-seam.svg",
+      "source": "created-by-spec",
+      "description": "OTC11 writes fixed SVGs so the Chat Completions and Responses API subcases reuse OTC09's workspace-relative image splice seam."
+    }
+  ],
+  "requests": [
+    {
+      "id": "otc11-chat-title",
+      "description": "Fixed title sidecar response for the Chat Completions subcase.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the Continue protocol normalization probe; the fixed response avoids occupying the four-main-request fixture."
+    },
+    {
+      "id": "otc11-chat-partial-p1",
+      "description": "Chat Completions first main request returns OTC09 p1 with finish_reason=length.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically prove the standard Chat Completions length triggers the first Continue and preserves the Markdown splice seam."
+    },
+    {
+      "id": "otc11-chat-partial-p2",
+      "description": "Chat Completions second main request returns OTC09 p2 with finish_reason=length.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically prove the standard Chat Completions length triggers the second Continue."
+    },
+    {
+      "id": "otc11-chat-partial-p3",
+      "description": "Chat Completions third main request returns OTC09 p3 with finish_reason=length.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically prove the standard Chat Completions length triggers the third Continue."
+    },
+    {
+      "id": "otc11-chat-final-p4",
+      "description": "Chat Completions fourth main request returns OTC09 p4 with finish_reason=stop.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "End the Chat Completions Continue chain normally and provide the final accumulated Markdown DOM."
+    },
+    {
+      "id": "otc11-responses-title",
+      "description": "Fixed title sidecar response for the Responses API subcase.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the Continue protocol normalization probe; the fixed response avoids occupying the four-main-request fixture."
+    },
+    {
+      "id": "otc11-responses-partial-p1",
+      "description": "Responses API first main request returns OTC09 p1 with response.incomplete/max_output_tokens.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically prove the standard Responses incomplete reason is normalized to length and triggers the first Continue."
+    },
+    {
+      "id": "otc11-responses-partial-p2",
+      "description": "Responses API second main request returns OTC09 p2 with response.incomplete/max_output_tokens.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically prove the standard Responses incomplete reason triggers the second Continue."
+    },
+    {
+      "id": "otc11-responses-partial-p3",
+      "description": "Responses API third main request returns OTC09 p3 with response.incomplete/max_output_tokens.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically prove the standard Responses incomplete reason triggers the third Continue."
+    },
+    {
+      "id": "otc11-responses-final-p4",
+      "description": "Responses API fourth main request returns OTC09 p4 with response.completed.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "End the Responses Continue chain normally and provide the final accumulated Markdown DOM."
+    }
+  ]
+}

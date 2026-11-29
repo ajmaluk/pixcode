@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plugin-remote-identity-workspace",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-plugin-remote-identity-workspace.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plugin-remote-identity-workspace.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "wpl-010-title",
+      "description": "Fixed title-generation responses for the two remote tasks.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the remote Plugin identity contract; it only needs to keep the task row stable."
+    },
+    {
+      "id": "wpl-010-target-a",
+      "description": "Model reply for the new Session under target A.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Stably establish target A's session-owned Plugin catalog."
+    },
+    {
+      "id": "wpl-010-target-b",
+      "description": "Model reply for the new Session under target B.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Stably establish target B's session-owned Plugin catalog."
+    }
+  ]
+}

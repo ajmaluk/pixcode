@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-fork-merged-assistant",
+  "spec": "./test/e2e/conversation-session/branching/conversation-session-fork-merged-assistant.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-fork-merged-assistant.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "tmp/handoff/e2e-fork-merged-assistant.md",
+      "source": "created-by-provider-tool",
+      "description": "The fixture drives the Write tool to create a handoff file under DEFAULT_WORKSPACE; the spec reads and reconciles its content before and after the fork."
+    }
+  ],
+  "requests": [
+    {
+      "id": "upstream-conversation-fork-merged-assistant-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of fork history boundary semantics; it only needs a stable reply so title requests do not accidentally match business fixtures."
+    },
+    {
+      "id": "upstream-conversation-fork-merged-assistant-write-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real provider does not reliably choose Write; this response reliably generates a workspace handoff file, specifically reproducing the boundary where the fork target falls to an early raw assistant."
+    },
+    {
+      "id": "upstream-conversation-fork-merged-assistant-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final marker must come after the tool_result to expose the bug where forking only copies the early raw assistant and loses the last reply."
+    }
+  ]
+}

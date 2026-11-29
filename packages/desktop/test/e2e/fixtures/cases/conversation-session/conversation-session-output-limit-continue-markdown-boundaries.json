@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-output-limit-continue-markdown-boundaries",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-output-limit-continue-markdown-boundaries.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-output-limit-continue-markdown-boundaries.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/continue-markdown/cross-seam.svg",
+      "source": "created-by-spec",
+      "description": "OTC09 writes fixed SVGs to verify that workspace-relative images split by Continue in the middle of Markdown tokens are still loaded by fileService."
+    }
+  ],
+  "requests": [
+    {
+      "id": "output-limit-continue-markdown-title",
+      "description": "OTC09 fixed title sidecar response.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the Continue Markdown boundary probe's product semantics; the fixed response avoids disturbing the four main requests."
+    },
+    {
+      "id": "output-limit-continue-markdown-partial-p1",
+      "description": "The first main request truncates by max_tokens in the middle of the strong external-link label of the task bullet.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically make the task bullet, strong, and external-link tokens all cross the first Continue splice seam."
+    },
+    {
+      "id": "output-limit-continue-markdown-partial-p2",
+      "description": "The second main request closes the strong external link, includes multiple newlines, and truncates again inside the emphasis/strikethrough image alt of the ordered item.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically cover multiple newlines inside the Continue partial and make the ordered item, emphasis, strikethrough, and local image tokens all cross the second splice seam."
+    },
+    {
+      "id": "output-limit-continue-markdown-partial-p3",
+      "description": "The third main request closes the local image, writes the table and separator, and truncates for the third time after the end-of-line newline in the fenced code block.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically place the third splice seam exactly at the end-of-line newline of an unclosed TypeScript fenced code block."
+    },
+    {
+      "id": "output-limit-continue-markdown-final-p4",
+      "description": "The fourth main request continues and closes the fenced code, appends references, hard breaks, math formulas, Mermaid, and autolink, then ends normally.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "End up to three Continue rounds normally and provide the accumulated Markdown plus final DOM evidence for the other supported structures."
+    }
+  ]
+}

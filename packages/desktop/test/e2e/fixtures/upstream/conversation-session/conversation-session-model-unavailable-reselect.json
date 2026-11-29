@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-unavailable-reselect",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-unavailable-reselect.test.ts",
+  "fixtures": [
+    {
+      "id": "model-unavailable-reselect-title",
+      "description": "Fixed title-generation response in the model-unavailable reselection case so strict case-local replay does not depend on other cases.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match business fixtures."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\": \"chatcmpl-model-unavailable-reselect-title\", \"object\": \"chat.completion\", \"created\": 0, \"model\": \"glm-5.2\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"title\\\":\\\"Model Unavailable\\\"}\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 64, \"completion_tokens\": 8, \"total_tokens\": 72}}"
+      }
+    },
+    {
+      "id": "model-unavailable-reselect-primary-main",
+      "description": "MUR01 first creates an active session with a Provider that is about to be taken down, providing the precondition for the invalid-selection banner after Provider deletion.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is the banner and send gate after the Provider takedown, not the first-send reply content; the seed response only needs to complete reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_MODEL_UNAVAILABLE_PRIMARY"],
+        "bodyIncludes": ["E2E_MODEL_UNAVAILABLE_PRIMARY", "upstream-e2e-ok", "glm-5.2"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-model-unavailable-reselect-primary-main\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"glm-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-model-unavailable-reselect-primary-main\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"glm-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"upstream-e2e-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-model-unavailable-reselect-primary-main\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"glm-5.2\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":128,\"completion_tokens\":12,\"total_tokens\":140}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "model-unavailable-reselect-prior-error-main",
+      "description": "MUR01 creates one non-retryable 400 terminal state before the Provider takedown, leaving a historical projection error, to verify the display order and individual dismissal of the model-invalid banner and the projection-error banner.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fault-stream",
+        "source": "synthetic",
+        "syntheticReason": "A 400 from the real provider cannot be reproduced reliably; a deterministic non-retryable failure is needed to verify that the two banners do not overlap and that dismissals do not cross wires."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_MODEL_UNAVAILABLE_PRIOR_ERROR"],
+        "bodyIncludes": ["E2E_MODEL_UNAVAILABLE_PRIOR_ERROR"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 400,
+        "statusMessage": "Bad Request",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"error\": {\"message\": \"synthetic prior failure before provider removal\", \"type\": \"invalid_request_error\", \"code\": \"e2e_model_unavailable_prior_error\"}}"
+      }
+    },
+    {
+      "id": "model-unavailable-reselect-recovered-main",
+      "description": "MUR01 sends again after reselecting an available Provider; verifies the session can continue once the banner disappears.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is that sending resumes into a new round after reselection; the response only needs to complete reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_MODEL_UNAVAILABLE_RECOVERED"],
+        "bodyIncludes": ["E2E_MODEL_UNAVAILABLE_RECOVERED", "upstream-e2e-ok", "glm-5.2"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-model-unavailable-reselect-recovered-main\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"glm-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-model-unavailable-reselect-recovered-main\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"glm-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"upstream-e2e-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-model-unavailable-reselect-recovered-main\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"glm-5.2\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":128,\"completion_tokens\":12,\"total_tokens\":140}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "model-unavailable-reselect-final-main",
+      "description": "MUR01 reselects an available Provider and sends again after the second takedown; verifies the dismissal record binds only to the dismissed selection and the session can continue after reselection.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is that the banner reappears after the second Provider takedown and sending resumes after reselection; the response only needs to complete reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_MODEL_UNAVAILABLE_FINAL"],
+        "bodyIncludes": ["E2E_MODEL_UNAVAILABLE_FINAL", "upstream-e2e-ok", "glm-5.2"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-model-unavailable-reselect-final-main\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"glm-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-model-unavailable-reselect-final-main\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"glm-5.2\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"upstream-e2e-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-model-unavailable-reselect-final-main\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"glm-5.2\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":128,\"completion_tokens\":12,\"total_tokens\":140}}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

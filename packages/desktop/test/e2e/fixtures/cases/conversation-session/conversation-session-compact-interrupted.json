@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-compact-interrupted",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-compact-interrupted.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-compact-interrupted.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "Read-only tool input file written by prepareConversationE2E, used to build completed assistant + tool_result history."
+    }
+  ],
+  "requests": [
+    {
+      "id": "conversation-session-compact-interrupted-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-compact-interrupted-prep-one-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first round only needs to form completed history; the actual text does not affect compact semantics."
+    },
+    {
+      "id": "upstream-compact-interrupted-readonly-tool-call",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A readonly Read tool_use covers the projection with tool history before the interrupted compact."
+    },
+    {
+      "id": "upstream-compact-interrupted-readonly-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The second round only needs to form completed tool history; the actual text does not affect compact semantics."
+    },
+    {
+      "id": "upstream-compact-interrupted-running-slow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Need to stop the current running round to get the interrupted state; the real model may finish too quickly."
+    },
+    {
+      "id": "upstream-compact-interrupted-manual-compact-success",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion of manual compact is that it runs with interrupted and queue=0 and completes the marker."
+    },
+    {
+      "id": "upstream-compact-interrupted-slow-marker-contract",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Used so the fixture check explicitly covers the generic E2E_SLOW_STREAM marker in the spec."
+    }
+  ]
+}

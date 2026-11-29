@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-file-tools-atomic-write",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-file-tools-atomic-write.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-file-tools-atomic-write.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "file-tools-atomic-write-e2e/write.sh",
+      "source": "created-by-spec",
+      "description": "0755 script written by the spec in the default workspace; overwritten by Write after Read, asserting the execute bit is preserved."
+    },
+    {
+      "path": "file-tools-atomic-write-e2e/edit.sh",
+      "source": "created-by-spec",
+      "description": "0755 script written by the spec in the default workspace; edited after Read, asserting the execute bit is preserved."
+    }
+  ],
+  "requests": [
+    {
+      "id": "upstream-conversation-file-tools-atomic-write-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of file tools permission semantics; it only needs a stable reply so title requests do not accidentally match business fixtures."
+    },
+    {
+      "id": "upstream-conversation-file-tools-atomic-write-read-write",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real provider does not reliably Read before Write; this response reliably triggers the overwrite path for an already-read existing executable."
+    },
+    {
+      "id": "upstream-conversation-file-tools-atomic-write-write",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real provider does not reliably choose Write; this response reliably triggers a full overwrite write to an existing script."
+    },
+    {
+      "id": "upstream-conversation-file-tools-atomic-write-read-edit",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real provider does not reliably read the target before Edit; this response reliably triggers the edit path for an already-read existing executable."
+    },
+    {
+      "id": "upstream-conversation-file-tools-atomic-write-edit",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real provider does not reliably choose Edit; this response reliably triggers a partial edit write to an existing script."
+    },
+    {
+      "id": "upstream-conversation-file-tools-atomic-write-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final marker only ends the window-level replay reliably; the real provider reply content does not affect file permission semantics."
+    }
+  ]
+}

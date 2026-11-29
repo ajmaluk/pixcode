@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-output-token-budget",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-output-token-budget.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-output-token-budget.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "model-output-token-budget-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs to avoid disturbing budget request matching."
+    },
+    {
+      "id": "otb01-default-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core evidence is request.body.max_completion_tokens from a successful model-io; the response only needs to end reliably."
+    },
+    {
+      "id": "otb02-16k-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core evidence is the request body of a successful model-io; the response only needs to end reliably."
+    },
+    {
+      "id": "otb02-16k-history",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The second round only satisfies the existing Compact's two-round history precondition and must still stay at 16K."
+    },
+    {
+      "id": "otb02-16k-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core evidence is the successful model-io request body with querySource=compact."
+    },
+    {
+      "id": "otb03-64k-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response only completes the request; the model-io request body is the acceptance evidence."
+    },
+    {
+      "id": "otb06-64k-history",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Auto Compact keeps the latest round; low-usage history must be created first so the later high-usage seed triggers a real summary request."
+    },
+    {
+      "id": "otb06-64k-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Controlled usage reliably triggers the Auto Compact decision for 128K context and 21K reserve."
+    },
+    {
+      "id": "otb06-64k-auto-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Auto Compact's successful request body and decision log together prove the reserve/summary budgets are consistent."
+    },
+    {
+      "id": "otb06-64k-post-compact-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the main request does not fall back to the old 32K cap after Auto Compact."
+    },
+    {
+      "id": "otb07-before-refresh-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "First establish the old runtime budget for the same active session; the core evidence is the successful model-io request body."
+    },
+    {
+      "id": "otb07-after-refresh-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response only needs to end reliably; session identity and the successful model-io request body together prove the active runtime was refreshed."
+    },
+    {
+      "id": "otb07-after-refresh-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core evidence is the successful model-io request body with querySource=compact in the same session."
+    }
+  ]
+}

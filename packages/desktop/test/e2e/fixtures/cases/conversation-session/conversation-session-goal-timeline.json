@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-goal-timeline",
+  "spec": "./test/e2e/conversation-session/goals/conversation-session-goal-timeline.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-goal-timeline.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-goal-timeline-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-goal-timeline-new-target-continuation",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Real automatic continuation exists after the new goal is incomplete; keep the stream open after sending the body prefix, check the timeline, then cancel through the real Stop. A Missing Fixture 500 must not replace normal continuation."
+    },
+    {
+      "id": "upstream-goal-timeline-first-reply",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response reliably reproduces the timeline anchor after the first goal round is incomplete; the actual text does not affect product semantics."
+    },
+    {
+      "id": "upstream-goal-timeline-first-verifier-failed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This verifier response fixes the first attempt's incomplete state for the goal, driving automatic continuation and the timeline separator."
+    },
+    {
+      "id": "upstream-goal-timeline-second-reply",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response fixes the same target's second-iteration output to verify the later verifier divider still anchors to this round's assistant."
+    },
+    {
+      "id": "upstream-goal-timeline-second-verifier-passed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This verifier response fixes the completion state of the same target's second iteration to verify the completion divider's position."
+    },
+    {
+      "id": "upstream-goal-timeline-new-target-reply",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response creates the new target's assistant anchor to verify the new target's timeline does not leak into the previous target."
+    },
+    {
+      "id": "upstream-goal-timeline-new-target-verifier-failed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This verifier response fixes the new target's first incomplete divider, covering timeline ownership after a target switch."
+    }
+  ]
+}

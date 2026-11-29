@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-automation-run-title-stable",
+  "spec": "./test/e2e/conversation-session/automations/conversation-session-automation-run-title-stable.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-conversation-automation-run-title-stable-main",
+      "description": "Run immediately after changing the prompt on the automation edit page; the main reply intentionally introduces Lin Daiyu to ensure dispatch uses the current form and the run-session title keeps that prompt.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix a match on the edit page's current prompt and reply with a different entity to reliably verify Run now saves the current form first and the run session does not regenerate the title from the reply content."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_AUTOMATION_TITLE_STABLE",
+          "randomly introduce a character from Dream of the Red Chamber"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-automation-run-title-stable-main",
+          "inputTokens": 120,
+          "outputTokens": 24,
+          "text": "Lin Daiyu is a perceptive and emotionally nuanced character in Dream of the Red Chamber.automation-title-stable-done"
+        }
+      }
+    }
+  ]
+}

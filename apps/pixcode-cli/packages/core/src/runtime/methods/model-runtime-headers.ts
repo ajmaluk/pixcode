@@ -1,0 +1,72 @@
+import type { RequestVerificationReason } from "@pixcode/shared";
+import { traceContextToLogContext } from "../deps.js";
+import type { ModelRequestAuth } from "@pixcode/contracts";
+import type { PixCodeProviderAccountAccess } from "@pixcode/shared";
+import type { Model, TraceContext } from "../deps.js";
+import type { AgentRuntimeInternal } from "../internal.js";
+
+export function createRefreshRuntimeHeadersBeforeModelAttempt(
+  runtime: AgentRuntimeInternal,
+  input: {
+    abortSignal?: AbortSignal;
+    model: Model;
+    traceContext: TraceContext;
+  },
+):
+  | ((attemptInput: {
+      accountAccess?: PixCodeProviderAccountAccess;
+      expectedAccountScope?: string;
+      rejectedProjectTokenFingerprint?: string;
+      attempt: number;
+      reason?: RequestVerificationReason;
+      abortSignal?: AbortSignal;
+    }) => Promise<{
+      headersApplied: boolean;
+      requestAuth?: ModelRequestAuth;
+    }>)
+  | undefined {
+  const runtimeHeadersPort = runtime.providerRuntimeHeadersPort;
+  if (
+    !runtimeHeadersPort ||
+    !(
+      runtimeHeadersPort.shouldRefreshBeforeModelRequest?.({
+        providerId: String(input.model.providerId),
+        modelId: String(input.model.modelId),
+      }) ?? true
+    )
+  ) {
+    return undefined;
+  }
+
+  return async (attemptInput) => {
+    // Start Plan's account authentication materials are refreshed on request, and the adapter's internal retry and WebSearch/native tools
+    // Both requests and individual model requests such as headers/compact must be flushed before each real request attempt is sent,
+    // Old material before entering the adapter cannot be reused.
+    // Routing identity: The main runtime reports its own session; the port obtained by the child runtime is derived from the parent runtime
+    // (helpers/child-client-ports.ts), rewrite sessionId to the root session recognized by the client.
+    const refreshResult = await runtimeHeadersPort.refreshBeforeModelRequest({
+      accountAccess: attemptInput.accountAccess,
+      expectedAccountScope: attemptInput.expectedAccountScope,
+      rejectedProjectTokenFingerprint: attemptInput.rejectedProjectTokenFingerprint,
+      abortSignal: attemptInput.abortSignal ?? input.abortSignal,
+      modelId: String(input.model.modelId),
+      providerId: String(input.model.providerId),
+      reason: attemptInput.reason ?? "model-request",
+      sessionId: runtime.sessionId,
+      traceContext: input.traceContext,
+      turnId: input.traceContext.turnId,
+    });
+    if (!refreshResult.headersApplied) {
+      throw new Error("Provider runtime headers were not applied before model request attempt.");
+    }
+    runtime.logger?.debug("Provider runtime headers refreshed before model request attempt", {
+      ...traceContextToLogContext(input.traceContext),
+      attempt: attemptInput.attempt,
+      event: "model.request.runtime_headers_refreshed",
+      headersApplied: refreshResult.headersApplied,
+      module: "core.runtime",
+      providerId: String(input.model.providerId),
+    });
+    return refreshResult;
+  };
+}

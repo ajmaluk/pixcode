@@ -1,0 +1,19 @@
+phase unphased
+phase hole#b3b7c005 "Decide the fix"
+hole hole#b3b7c005 "Decide the fix" type="Fix" phase=unphased
+node world-read#1@1 issue site=world-read#1 phase=unphased
+node ask#1@1 issue site=ask#1 phase=unphased
+node hole#b3b7c005@1 issue site=hole#b3b7c005 phase=unphased
+node hole#b3b7c005@2 mark phase=hole#b3b7c005
+edge entry -> world-read#1@1 next
+edge world-read#1@1 -> ask#1@1 next
+edge world-read#1@1 -> sink exit
+edge ask#1@1 -> hole#b3b7c005@1 next
+edge hole#b3b7c005@1 -> hole#b3b7c005@2 next
+edge hole#b3b7c005@2 -> ask#1@1 loop
+edge hole#b3b7c005@2 -> sink exit
+phase-edge entry -> unphased next
+phase-edge unphased -> hole#b3b7c005 next
+phase-edge unphased -> sink exit
+phase-edge hole#b3b7c005 -> unphased loop
+phase-edge hole#b3b7c005 -> sink exit

@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-prompt-assembly",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-prompt-assembly.test.ts",
+  "fixtures": [
+    {
+      "id": "subagent-prompt-assembly-title",
+      "description": "Fixed title-generation response inside the Subagent prompt assembly case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not this case's product semantics; it only needs a stable response so title requests do not wrongly match business fixtures."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-subagent-prompt-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Subagent Prompt Assembly\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "subagent-prompt-assembly-builtin-parent-tool",
+      "description": "The parent agent's first-turn request returns a built-in general-purpose Agent tool_use.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core point is child provider-visible prompt assembly; the parent request only needs to trigger the Agent tool_use reliably."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROMPT_ASSEMBLY_BUILTIN_PARENT"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_BUILTIN_PARENT",
+          "general-purpose",
+          "Available agent types for the Agent tool:",
+          "Available agent types are listed in <system-reminder> messages in the conversation.",
+          "Use SendMessage with the agent's ID to continue a previously spawned agent with its context intact; a new Agent call starts fresh.",
+          "Each agent type's model, reasoning effort, and tools come from its definition (`.pixcode/agents/*.md` frontmatter)."
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_subagent_prompt_assembly_builtin",
+          "name": "Agent",
+          "input": {
+            "description": "Verify built-in subagent prompt assembly",
+            "prompt": "E2E_SUBAGENT_PROMPT_ASSEMBLY_BUILTIN_CHILD: Reply with exactly \"E2E_SUBAGENT_PROMPT_ASSEMBLY_BUILTIN_CHILD_OK\" and no other text.",
+            "subagent_type": "general-purpose"
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-prompt-assembly-builtin-child",
+      "description": "Fixed reply for the general-purpose child subagent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The child request itself is this case's evidence; the response only needs to complete stably and return the child result token."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROMPT_ASSEMBLY_BUILTIN_CHILD"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_BUILTIN_CHILD",
+          "E2E_SUBAGENT_USER_AGENTS_INSTRUCTION",
+          "E2E_SUBAGENT_WORKSPACE_AGENTS_INSTRUCTION"
+        ],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Available agent types for the Agent tool:"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-subagent-prompt-assembly-builtin-child",
+          "inputTokens": 128,
+          "outputTokens": 16,
+          "text": "E2E_SUBAGENT_PROMPT_ASSEMBLY_BUILTIN_CHILD_OK"
+        }
+      }
+    },
+    {
+      "id": "subagent-prompt-assembly-builtin-parent-final",
+      "description": "Fixed final reply after the parent agent receives the built-in child tool_result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The final reply proves the Agent tool_result is consumed by the parent session continuation and returns to idle."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_BUILTIN_PARENT",
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_BUILTIN_CHILD_OK",
+          "Available agent types for the Agent tool:",
+          "Available agent types are listed in <system-reminder> messages in the conversation.",
+          "Use SendMessage with the agent's ID to continue a previously spawned agent with its context intact; a new Agent call starts fresh.",
+          "Each agent type's model, reasoning effort, and tools come from its definition (`.pixcode/agents/*.md` frontmatter)."
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-subagent-prompt-assembly-builtin-parent-final",
+          "inputTokens": 160,
+          "outputTokens": 12,
+          "text": "subagent-prompt-assembly-builtin-done"
+        }
+      }
+    },
+    {
+      "id": "subagent-prompt-assembly-explore-parent-tool",
+      "description": "The parent agent's second-turn request returns a built-in Explore Agent tool_use.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core point is that the Explore child omits the parent's AGENTS.md; the parent request only needs to trigger the Agent tool_use reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROMPT_ASSEMBLY_EXPLORE_PARENT"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_EXPLORE_PARENT",
+          "Explore",
+          "Available agent types for the Agent tool:",
+          "Available agent types are listed in <system-reminder> messages in the conversation.",
+          "Use SendMessage with the agent's ID to continue a previously spawned agent with its context intact; a new Agent call starts fresh.",
+          "Each agent type's model, reasoning effort, and tools come from its definition (`.pixcode/agents/*.md` frontmatter)."
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_subagent_prompt_assembly_explore",
+          "name": "Agent",
+          "input": {
+            "description": "Verify Explore omits inherited instructions",
+            "prompt": "E2E_SUBAGENT_PROMPT_ASSEMBLY_EXPLORE_CHILD: Reply with exactly \"E2E_SUBAGENT_PROMPT_ASSEMBLY_EXPLORE_CHILD_OK\" and no other text.",
+            "subagent_type": "Explore"
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-prompt-assembly-explore-child",
+      "description": "Fixed reply for the Explore child subagent, refusing requests that carry the AGENTS marker.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The Explore child request itself is trajectory evidence that AGENTS.md was omitted; the response only needs to complete stably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROMPT_ASSEMBLY_EXPLORE_CHILD"],
+        "bodyIncludes": ["E2E_SUBAGENT_PROMPT_ASSEMBLY_EXPLORE_CHILD", "You are PixCode Explore"],
+        "bodyExcludes": [
+          "E2E_SUBAGENT_USER_AGENTS_INSTRUCTION",
+          "E2E_SUBAGENT_WORKSPACE_AGENTS_INSTRUCTION",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Available agent types for the Agent tool:"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-subagent-prompt-assembly-explore-child",
+          "inputTokens": 128,
+          "outputTokens": 16,
+          "text": "E2E_SUBAGENT_PROMPT_ASSEMBLY_EXPLORE_CHILD_OK"
+        }
+      }
+    },
+    {
+      "id": "subagent-prompt-assembly-explore-parent-final",
+      "description": "Fixed final reply after the parent agent receives the Explore child tool_result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The Explore final reply proves the Agent tool_result is consumed by the parent session continuation and returns to idle."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_EXPLORE_PARENT",
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_EXPLORE_CHILD_OK",
+          "Available agent types for the Agent tool:",
+          "Available agent types are listed in <system-reminder> messages in the conversation.",
+          "Use SendMessage with the agent's ID to continue a previously spawned agent with its context intact; a new Agent call starts fresh.",
+          "Each agent type's model, reasoning effort, and tools come from its definition (`.pixcode/agents/*.md` frontmatter)."
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-subagent-prompt-assembly-explore-parent-final",
+          "inputTokens": 160,
+          "outputTokens": 12,
+          "text": "subagent-prompt-assembly-explore-done"
+        }
+      }
+    },
+    {
+      "id": "subagent-prompt-assembly-custom-parent-tool",
+      "description": "The parent agent's third-turn request returns a custom Agent tool_use with inherited defaults.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core point is custom child provider-visible prompt assembly; the parent request only needs to trigger the Agent tool_use reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROMPT_ASSEMBLY_CUSTOM_PARENT"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_CUSTOM_PARENT",
+          "e2e-prompt-assembly-reviewer",
+          "Available agent types for the Agent tool:",
+          "Available agent types are listed in <system-reminder> messages in the conversation.",
+          "Use SendMessage with the agent's ID to continue a previously spawned agent with its context intact; a new Agent call starts fresh.",
+          "Each agent type's model, reasoning effort, and tools come from its definition (`.pixcode/agents/*.md` frontmatter)."
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_subagent_prompt_assembly_custom",
+          "name": "Agent",
+          "input": {
+            "description": "Verify custom subagent prompt assembly",
+            "prompt": "E2E_SUBAGENT_PROMPT_ASSEMBLY_CUSTOM_CHILD: Reply with exactly \"E2E_SUBAGENT_PROMPT_ASSEMBLY_CUSTOM_CHILD_OK\" and no other text.",
+            "subagent_type": "e2e-prompt-assembly-reviewer"
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-prompt-assembly-custom-child",
+      "description": "Fixed reply for the custom child subagent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The custom child request itself is this case's evidence; the response only needs to complete stably and return the child result token."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROMPT_ASSEMBLY_CUSTOM_CHILD"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_CUSTOM_CHILD",
+          "E2E_CUSTOM_PROMPT_ASSEMBLY_AGENT_BODY",
+          "E2E_SUBAGENT_USER_AGENTS_INSTRUCTION",
+          "E2E_SUBAGENT_WORKSPACE_AGENTS_INSTRUCTION"
+        ],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Available agent types for the Agent tool:"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-subagent-prompt-assembly-custom-child",
+          "inputTokens": 128,
+          "outputTokens": 16,
+          "text": "E2E_SUBAGENT_PROMPT_ASSEMBLY_CUSTOM_CHILD_OK"
+        }
+      }
+    },
+    {
+      "id": "subagent-prompt-assembly-custom-parent-final",
+      "description": "Fixed final reply after the parent agent receives the custom child tool_result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The custom final reply proves the Agent tool_result is consumed by the parent session continuation and returns to idle."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_CUSTOM_PARENT",
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_CUSTOM_CHILD_OK",
+          "Available agent types for the Agent tool:",
+          "Available agent types are listed in <system-reminder> messages in the conversation.",
+          "Use SendMessage with the agent's ID to continue a previously spawned agent with its context intact; a new Agent call starts fresh.",
+          "Each agent type's model, reasoning effort, and tools come from its definition (`.pixcode/agents/*.md` frontmatter)."
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-subagent-prompt-assembly-custom-parent-final",
+          "inputTokens": 160,
+          "outputTokens": 12,
+          "text": "subagent-prompt-assembly-custom-done"
+        }
+      }
+    },
+    {
+      "id": "subagent-prompt-assembly-isolated-parent-tool",
+      "description": "The parent agent's fourth-turn request returns a custom Agent tool_use that explicitly disables AGENTS inheritance.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core point is that the custom false child omits the parent's AGENTS.md; the parent request only needs to trigger the Agent tool_use reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROMPT_ASSEMBLY_ISOLATED_PARENT"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_ISOLATED_PARENT",
+          "e2e-prompt-assembly-isolated",
+          "Available agent types for the Agent tool:",
+          "Available agent types are listed in <system-reminder> messages in the conversation.",
+          "Use SendMessage with the agent's ID to continue a previously spawned agent with its context intact; a new Agent call starts fresh.",
+          "Each agent type's model, reasoning effort, and tools come from its definition (`.pixcode/agents/*.md` frontmatter)."
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_subagent_prompt_assembly_isolated",
+          "name": "Agent",
+          "input": {
+            "description": "Verify custom subagent omits inherited instructions",
+            "prompt": "E2E_SUBAGENT_PROMPT_ASSEMBLY_ISOLATED_CHILD: Reply with exactly \"E2E_SUBAGENT_PROMPT_ASSEMBLY_ISOLATED_CHILD_OK\" and no other text.",
+            "subagent_type": "e2e-prompt-assembly-isolated"
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-prompt-assembly-isolated-child",
+      "description": "Fixed reply for the custom child with inheritance explicitly disabled, refusing requests carrying the AGENTS marker.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The custom false child request itself is trajectory evidence that AGENTS.md was omitted; the response only needs to complete stably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROMPT_ASSEMBLY_ISOLATED_CHILD"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_ISOLATED_CHILD",
+          "E2E_ISOLATED_CUSTOM_PROMPT_ASSEMBLY_AGENT_BODY"
+        ],
+        "bodyExcludes": [
+          "E2E_SUBAGENT_USER_AGENTS_INSTRUCTION",
+          "E2E_SUBAGENT_WORKSPACE_AGENTS_INSTRUCTION",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Available agent types for the Agent tool:"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-subagent-prompt-assembly-isolated-child",
+          "inputTokens": 128,
+          "outputTokens": 16,
+          "text": "E2E_SUBAGENT_PROMPT_ASSEMBLY_ISOLATED_CHILD_OK"
+        }
+      }
+    },
+    {
+      "id": "subagent-prompt-assembly-isolated-parent-final",
+      "description": "Fixed final reply after the parent agent receives the tool_result of the custom child with inheritance explicitly disabled.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The custom false final reply proves the Agent tool_result is consumed by the parent session continuation and returns to idle."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_ISOLATED_PARENT",
+          "E2E_SUBAGENT_PROMPT_ASSEMBLY_ISOLATED_CHILD_OK",
+          "Available agent types for the Agent tool:",
+          "Available agent types are listed in <system-reminder> messages in the conversation.",
+          "Use SendMessage with the agent's ID to continue a previously spawned agent with its context intact; a new Agent call starts fresh.",
+          "Each agent type's model, reasoning effort, and tools come from its definition (`.pixcode/agents/*.md` frontmatter)."
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-subagent-prompt-assembly-isolated-parent-final",
+          "inputTokens": 160,
+          "outputTokens": 12,
+          "text": "subagent-prompt-assembly-isolated-done"
+        }
+      }
+    }
+  ]
+}

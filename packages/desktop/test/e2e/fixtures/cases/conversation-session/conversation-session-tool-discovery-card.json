@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-tool-discovery-card",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-tool-discovery-card.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-tool-discovery-card.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "tool-discovery-card-title",
+      "description": "Card test title response",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the ToolSearch model output to verify card display after real tool execution; the controlled stream is released explicitly by the test, independent of model response speed."
+    },
+    {
+      "id": "tool-discovery-card-done",
+      "description": "Complete the round after tool execution",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the ToolSearch model output to verify card display after real tool execution; the controlled stream is released explicitly by the test, independent of model response speed."
+    },
+    {
+      "id": "tool-discovery-card-summary",
+      "description": "Empty-input streaming placeholder and various complete search cards",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix the ToolSearch model output to verify card display after real tool execution; the controlled stream is released explicitly by the test, independent of model response speed."
+    },
+    {
+      "id": "tool-discovery-card-stop",
+      "description": "Stopped by the user while parameters are incomplete",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix the ToolSearch model output to verify card display after real tool execution; the controlled stream is released explicitly by the test, independent of model response speed."
+    },
+    {
+      "id": "tool-discovery-card-deferred",
+      "description": "Hide the temporary card during wrapped parameter generation",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The controlled argument stream verifies wrapper-card visibility; the real Runtime executes TodoRead and rejects the always-on target wrapper call."
+    },
+    {
+      "id": "tool-discovery-card-deferred-done",
+      "description": "End the round after the wrapped call result returns",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The controlled argument stream verifies wrapper-card visibility; the real Runtime executes TodoRead and rejects the always-on target wrapper call."
+    }
+  ]
+}

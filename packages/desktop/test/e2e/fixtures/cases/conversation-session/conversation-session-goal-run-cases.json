@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-goal-run-cases",
+  "spec": "./test/e2e/conversation-session/goals/conversation-session-goal-run-cases.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-goal-run-cases.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-goal-run-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply isolated from goal/main requests."
+    },
+    {
+      "id": "upstream-goal-run-high-usage-slow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Real provider token usage and response speed are uncontrollable and cannot reliably create the queue window before auto compact."
+    },
+    {
+      "id": "upstream-goal-run-auto-compact-summary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix a valid summary so the real model cannot return text that fails compact validation."
+    },
+    {
+      "id": "upstream-goal-run-fast-goal-context-summary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The Goal Run spec uses a small context to verify auto compact; the verifier prompt may also really exceed the threshold, so the fast goal marker must remain for post-summary queue continuation."
+    },
+    {
+      "id": "upstream-goal-run-slow-goal-context-summary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the slow goal marker so the post-summary goal continuation still hits the controlled-stream fixture."
+    },
+    {
+      "id": "upstream-goal-run-verifier-goal-context-summary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the verifier goal marker so the post-summary verifier/queue timing stays under the dedicated fixture."
+    },
+    {
+      "id": "upstream-goal-run-manual-compact-history",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Provide repeatable two-round compactable history."
+    },
+    {
+      "id": "upstream-goal-run-manual-compact-summary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "A three-second window lets the GUI submit a future goal while compact is running."
+    },
+    {
+      "id": "upstream-goal-run-verifier-slow-continuation",
+      "kind": "goal-continuation",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably advance to the verifier admission boundary."
+    },
+    {
+      "id": "upstream-goal-run-verifier-slow",
+      "kind": "goal-verifier",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The real verifier may complete before the future input is enqueued."
+    },
+    {
+      "id": "upstream-goal-run-slow-goal-continuation",
+      "kind": "goal-continuation",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The real continuation may complete before the Stop, queue, or send-now action."
+    },
+    {
+      "id": "upstream-goal-run-fast-goal-continuation",
+      "kind": "goal-continuation",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "A brief active window both allows UI assertions and quickly enters the verifier."
+    },
+    {
+      "id": "upstream-goal-run-fast-goal-verifier",
+      "kind": "goal-verifier",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the passed result to reliably create a completed goal."
+    },
+    {
+      "id": "upstream-goal-run-ordinary-slow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The real plain reply may complete before goal enqueueing, editing, or send-now."
+    },
+    {
+      "id": "upstream-goal-run-ordinary-fast",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the plain reply content so real model text does not affect GUI assertions."
+    }
+  ]
+}

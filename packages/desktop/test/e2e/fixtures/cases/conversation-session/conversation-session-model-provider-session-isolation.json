@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-provider-session-isolation",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-provider-session-isolation.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-provider-session-isolation.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "model-provider-session-isolation-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match business fixtures."
+    },
+    {
+      "id": "model-provider-session-isolation-a",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the Session A primary request body/model/thought; the response only needs to complete reliably and contain the agreed text."
+    },
+    {
+      "id": "model-provider-session-isolation-b",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the Session B secondary request body/model/thought; the response only needs to complete reliably and contain the agreed text."
+    },
+    {
+      "id": "model-provider-session-isolation-a-follow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that B's config does not pollute A's follow-up request; the response only needs to complete reliably and contain the agreed text."
+    },
+    {
+      "id": "model-provider-session-isolation-b-follow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that restoring A does not pollute B's follow-up request; the response only needs to complete reliably and contain the agreed text."
+    }
+  ]
+}

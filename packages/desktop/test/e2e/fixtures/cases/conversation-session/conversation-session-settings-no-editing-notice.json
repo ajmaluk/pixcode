@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-settings-no-editing-notice",
+  "spec": "./test/e2e/conversation-session/remote/configuration/conversation-session-settings-no-editing-notice.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-settings-no-editing-notice.json"
+  ],
+  "fileFixtures": [],
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "Verify the local settings section's help text and machine label; no model request.",
+  "requests": []
+}

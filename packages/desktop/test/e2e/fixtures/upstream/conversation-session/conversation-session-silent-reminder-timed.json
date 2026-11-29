@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-silent-reminder-timed",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-silent-reminder-timed.test.ts",
+  "fixtures": [
+    {
+      "id": "silent-reminder-slow-title",
+      "description": "Provide a fixed helper response for this case's session title generation.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is unrelated to silent reminders but must close independently so it does not preempt or block main-path fixtures."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SILENT_REMINDER_SLOW"],
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"e2e-silent-reminder-slow-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"e2e-model\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\": \\\"Silent Reminder E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":32,\"output_tokens\":8}}"
+      }
+    },
+    {
+      "id": "silent-reminder-slow-1",
+      "description": "The first response returns a silent Bash call after 31 seconds.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "delayed-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Each response is delayed 31 seconds; after the second tool batch, 60 seconds have passed since this turn's prompt; real model response times are unpredictable."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SILENT_REMINDER_SLOW"],
+        "bodyExcludes": [
+          "toolu_e2e_silent_slow_1",
+          "E2E_SILENT_REMINDER_COLD_REPLAY",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 31000,
+        "toolUse": {
+          "id": "toolu_e2e_silent_slow_1",
+          "name": "Bash",
+          "input": {
+            "command": "true",
+            "description": "E2E silent step 1"
+          }
+        }
+      }
+    },
+    {
+      "id": "silent-reminder-slow-2",
+      "description": "The second response returns a silent Bash call another 31 seconds later; this request has no reminder yet.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "delayed-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Each response is delayed 31 seconds; after the second tool batch, 60 seconds have passed since this turn's prompt; real model response times are unpredictable."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SILENT_REMINDER_SLOW", "toolu_e2e_silent_slow_1"],
+        "bodyExcludes": [
+          "toolu_e2e_silent_slow_2",
+          "E2E_SILENT_REMINDER_COLD_REPLAY",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 31000,
+        "toolUse": {
+          "id": "toolu_e2e_silent_slow_2",
+          "name": "Bash",
+          "input": {
+            "command": "true",
+            "description": "E2E silent step 2"
+          }
+        }
+      }
+    },
+    {
+      "id": "silent-reminder-slow-3",
+      "description": "The request after 60 seconds carries the silent reminder and closes with fixed text.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The response body only ends this turn stably; the core evidence is the silent reminder in the request."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SILENT_REMINDER_SLOW", "toolu_e2e_silent_slow_2"],
+        "bodyExcludes": [
+          "E2E_SILENT_REMINDER_COLD_REPLAY",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "e2e-silent-reminder-slow-done",
+          "inputTokens": 128,
+          "outputTokens": 12,
+          "text": "E2E_SILENT_REMINDER_SLOW_DONE"
+        }
+      }
+    },
+    {
+      "id": "silent-reminder-cold-followup",
+      "description": "Send the next turn after a full CLI cold restart, capturing the provider history after hydration.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The response body only ends the cold follow-up stably; the core evidence is the reminder replayed at its original position and bytes."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SILENT_REMINDER_COLD_REPLAY"],
+        "bodyIncludes": ["toolu_e2e_silent_slow_2"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "e2e-silent-reminder-cold",
+          "inputTokens": 128,
+          "outputTokens": 12,
+          "text": "E2E_SILENT_REMINDER_COLD_OK"
+        }
+      }
+    },
+    {
+      "id": "silent-reminder-fast-title",
+      "description": "Provide a fixed helper response for this case's session title generation.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is unrelated to silent reminders but must close independently so it does not preempt or block main-path fixtures."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SILENT_REMINDER_FAST"],
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"e2e-silent-reminder-fast-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"e2e-model\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\": \\\"Silent Reminder E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":32,\"output_tokens\":8}}"
+      }
+    },
+    {
+      "id": "silent-reminder-fast-1",
+      "description": "Fast silent response 1.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Six fast silent responses: count-based timing would remind after the 5th, time-based timing would not; a real model may not call tools consecutively."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SILENT_REMINDER_FAST"],
+        "bodyExcludes": [
+          "toolu_e2e_silent_fast_1",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_silent_fast_1",
+          "name": "Bash",
+          "input": {
+            "command": "true",
+            "description": "E2E silent step 1"
+          }
+        }
+      }
+    },
+    {
+      "id": "silent-reminder-fast-2",
+      "description": "Fast silent response 2.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Six fast silent responses: count-based timing would remind after the 5th, time-based timing would not; a real model may not call tools consecutively."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SILENT_REMINDER_FAST", "toolu_e2e_silent_fast_1"],
+        "bodyExcludes": [
+          "toolu_e2e_silent_fast_2",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_silent_fast_2",
+          "name": "Bash",
+          "input": {
+            "command": "true",
+            "description": "E2E silent step 2"
+          }
+        }
+      }
+    },
+    {
+      "id": "silent-reminder-fast-3",
+      "description": "Fast silent response 3.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Six fast silent responses: count-based timing would remind after the 5th, time-based timing would not; a real model may not call tools consecutively."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SILENT_REMINDER_FAST", "toolu_e2e_silent_fast_2"],
+        "bodyExcludes": [
+          "toolu_e2e_silent_fast_3",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_silent_fast_3",
+          "name": "Bash",
+          "input": {
+            "command": "true",
+            "description": "E2E silent step 3"
+          }
+        }
+      }
+    },
+    {
+      "id": "silent-reminder-fast-4",
+      "description": "Fast silent response 4.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Six fast silent responses: count-based timing would remind after the 5th, time-based timing would not; a real model may not call tools consecutively."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SILENT_REMINDER_FAST", "toolu_e2e_silent_fast_3"],
+        "bodyExcludes": [
+          "toolu_e2e_silent_fast_4",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_silent_fast_4",
+          "name": "Bash",
+          "input": {
+            "command": "true",
+            "description": "E2E silent step 4"
+          }
+        }
+      }
+    },
+    {
+      "id": "silent-reminder-fast-5",
+      "description": "Fast silent response 5.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Six fast silent responses: count-based timing would remind after the 5th, time-based timing would not; a real model may not call tools consecutively."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SILENT_REMINDER_FAST", "toolu_e2e_silent_fast_4"],
+        "bodyExcludes": [
+          "toolu_e2e_silent_fast_5",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_silent_fast_5",
+          "name": "Bash",
+          "input": {
+            "command": "true",
+            "description": "E2E silent step 5"
+          }
+        }
+      }
+    },
+    {
+      "id": "silent-reminder-fast-6",
+      "description": "Fast silent response 6.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Six fast silent responses: count-based timing would remind after the 5th, time-based timing would not; a real model may not call tools consecutively."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SILENT_REMINDER_FAST", "toolu_e2e_silent_fast_5"],
+        "bodyExcludes": [
+          "toolu_e2e_silent_fast_6",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_silent_fast_6",
+          "name": "Bash",
+          "input": {
+            "command": "true",
+            "description": "E2E silent step 6"
+          }
+        }
+      }
+    },
+    {
+      "id": "silent-reminder-fast-7",
+      "description": "Fixed text closes after the six fast silent responses.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The response body only ends this turn stably; the core evidence is that none of the seven requests carries a silent reminder."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SILENT_REMINDER_FAST", "toolu_e2e_silent_fast_6"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "e2e-silent-reminder-fast-done",
+          "inputTokens": 128,
+          "outputTokens": 12,
+          "text": "E2E_SILENT_REMINDER_FAST_DONE"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-worker-effective-selection",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-worker-effective-selection.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-worker-effective-selection.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-worker-effective-selection-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+    },
+    {
+      "id": "w99-explicit-parent-tool",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Deterministically trigger child execution; verify real Worker parsing and requests, without testing model autonomy."
+    },
+    {
+      "id": "w99-explicit-parent-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The Account child request returns fixed text from the existing isolated Coding Plan data plane; the parent result only proves the tool completed."
+    }
+  ]
+}

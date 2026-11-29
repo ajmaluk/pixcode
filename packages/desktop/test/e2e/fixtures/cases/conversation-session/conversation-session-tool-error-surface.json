@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-tool-error-surface",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-tool-error-surface.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-tool-error-surface.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "tool-error-surface-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not this case's product semantics; it only needs a stable response so title requests do not wrongly match business fixtures."
+    },
+    {
+      "id": "tool-error-surface-parent-agent-tools",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Stably produce two Agent tool_uses in the same turn, where the stale profile fails before the runtime starts the child."
+    },
+    {
+      "id": "tool-error-surface-healthy-child-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response proves the stale Agent failure does not block the healthy Agent child request in the same turn."
+    },
+    {
+      "id": "tool-error-surface-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final reply proves the failed tool_result seen by the parent continuation already carries the specific provider root cause rather than a generic Turn failure."
+    }
+  ]
+}

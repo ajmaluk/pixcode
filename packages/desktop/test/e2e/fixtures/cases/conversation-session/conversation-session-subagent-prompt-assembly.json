@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-prompt-assembly",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-prompt-assembly.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-prompt-assembly.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "~/.pixcode/agents/e2e-prompt-assembly-reviewer.md",
+      "source": "created-by-spec",
+      "description": "Covers custom subagent prompt assembly and verifies the markdown body enters the child provider-visible system[1]."
+    },
+    {
+      "path": "~/.pixcode/cli/agents/e2e-prompt-assembly-reviewer.md",
+      "source": "created-by-spec",
+      "description": "Compatible with the CLI legacy agents root to prevent path differences from leaving custom subagent parsing at not found."
+    },
+    {
+      "path": "~/.pixcode/agents/e2e-prompt-assembly-isolated.md",
+      "source": "created-by-spec",
+      "description": "Covers a custom subagent with explicit injectAgentsMd=false."
+    },
+    {
+      "path": "~/.pixcode/cli/agents/e2e-prompt-assembly-isolated.md",
+      "source": "created-by-spec",
+      "description": "Compatible with the CLI legacy agents root to ensure the custom profile with inheritance explicitly disabled can load."
+    },
+    {
+      "path": "~/.pixcode/AGENTS.md",
+      "source": "created-by-spec",
+      "description": "Provide a unique user AGENTS marker to verify the inheritance count and order in the child trajectory."
+    },
+    {
+      "path": "AGENTS.md",
+      "source": "created-by-spec",
+      "description": "Provide a unique workspace AGENTS marker to verify the inheritance count and order in the child trajectory."
+    }
+  ],
+  "requests": [
+    {
+      "id": "subagent-prompt-assembly-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not this case's product semantics; it only needs a stable response so title requests do not wrongly match business fixtures."
+    },
+    {
+      "id": "subagent-prompt-assembly-builtin-parent-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core point is child provider-visible prompt assembly; the parent request only needs to trigger the Agent tool_use reliably."
+    },
+    {
+      "id": "subagent-prompt-assembly-builtin-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The child request itself is this case's evidence; the response only needs to complete stably and return the child result token."
+    },
+    {
+      "id": "subagent-prompt-assembly-builtin-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final reply proves the Agent tool_result is consumed by the parent session continuation and returns to idle."
+    },
+    {
+      "id": "subagent-prompt-assembly-explore-parent-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core point is that the Explore child omits the parent's AGENTS.md; the parent request only needs to trigger the Agent tool_use reliably."
+    },
+    {
+      "id": "subagent-prompt-assembly-explore-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The Explore child request itself is trajectory evidence that AGENTS.md was omitted; the response only needs to complete stably."
+    },
+    {
+      "id": "subagent-prompt-assembly-explore-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The Explore final reply proves the Agent tool_result is consumed by the parent session continuation and returns to idle."
+    },
+    {
+      "id": "subagent-prompt-assembly-custom-parent-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core point is custom child provider-visible prompt assembly; the parent request only needs to trigger the Agent tool_use reliably."
+    },
+    {
+      "id": "subagent-prompt-assembly-custom-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The custom child request itself is this case's evidence; the response only needs to complete stably and return the child result token."
+    },
+    {
+      "id": "subagent-prompt-assembly-custom-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The custom final reply proves the Agent tool_result is consumed by the parent session continuation and returns to idle."
+    },
+    {
+      "id": "subagent-prompt-assembly-isolated-parent-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core point is that the custom false child omits the parent's AGENTS.md; the parent request only needs to trigger the Agent tool_use reliably."
+    },
+    {
+      "id": "subagent-prompt-assembly-isolated-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The custom false child request itself is trajectory evidence that AGENTS.md was omitted; the response only needs to complete stably."
+    },
+    {
+      "id": "subagent-prompt-assembly-isolated-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The custom false final reply proves the Agent tool_result is consumed by the parent session continuation and returns to idle."
+    }
+  ]
+}

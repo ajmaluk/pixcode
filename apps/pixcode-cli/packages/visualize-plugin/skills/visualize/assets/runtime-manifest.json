@@ -1,0 +1,16 @@
+{
+  "files": {
+    "visualize.css": {
+      "sha256": "ac134331a91898a3cf6c8b608c450fd6d31c7258b4980b4d07984ff80caa0457"
+    },
+    "visualize.html": {
+      "sha256": "0c4062c41470e01ceb57896f17fd5203b537b46bd4442caa5195d0c23e11fd36"
+    },
+    "tweak.js": {
+      "sha256": "6c393867a31272060d54aca2f1130c6a60b0ddb142088fdd7ab9a539154f25a2"
+    },
+    "calendar.js": {
+      "sha256": "19f40e0a15ae7a9b9a4e17bc53c5bb47c5b21e6d32317d80cf030f9e012c221b"
+    }
+  }
+}

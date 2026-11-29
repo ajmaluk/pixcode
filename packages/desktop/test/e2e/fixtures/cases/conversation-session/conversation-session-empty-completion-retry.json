@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-empty-completion-retry",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-empty-completion-retry.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-empty-completion-retry.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "empty-completion-retry-title",
+      "description": "Fixed title sidecar response for the empty completion retry case.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the empty completion retry's product semantics; the fixed response keeps the title sidecar from depending on the shared legacy fixture."
+    },
+    {
+      "id": "empty-completion-retry-stream-first-empty",
+      "description": "The first main request ends with normal EOF, but finish=other and text/reasoning/tool/usage are all empty.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Reliably create a zero-output completion with a normal provider EOF and finish=other to verify the adapter hides the first attempt and retries only once."
+    },
+    {
+      "id": "empty-completion-retry-stream-second-success",
+      "description": "The second main request returns normal text as the success result of the only retry.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the successful text after retry to prove the first empty attempt did not leak into the UI and the logical turn settled normally."
+    },
+    {
+      "id": "empty-context-finish-title",
+      "description": "Fixed title sidecar response for the empty completion retry case.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the empty completion retry's product semantics; the fixed response keeps the title sidecar from depending on the shared legacy fixture."
+    },
+    {
+      "id": "empty-context-finish-seed",
+      "description": "Two completed turns establish compressible history.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Reactive Compact needs full history; prepare two rounds with real main requests instead of injecting runtime state directly."
+    },
+    {
+      "id": "empty-context-finish-first-empty",
+      "description": "The first request has zero output and raw finish is an explicit context limit, handed to Reactive Compact.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Construct an explicit context limit with zero text/reasoning/tool and non-zero usage (80 input / 5 output); verify no empty-response retry is added and the usage already incurred is kept before recovery."
+    },
+    {
+      "id": "empty-context-finish-compact",
+      "description": "Generate a Reactive Compact summary after an explicit context limit.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Verify compaction happens immediately after the first empty response, with no extra empty-response retry or Continue."
+    },
+    {
+      "id": "empty-context-finish-retry-success",
+      "description": "Only accept a retry of the original request that carries the compact summary and no Continue.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Strictly match the compacted request to distinguish Reactive Compact recovery from an uncompressed resend or Continue."
+    },
+    {
+      "id": "empty-context-finish-unexpected-retry",
+      "description": "Diagnostic response for uncompressed resend or an incorrect Continue, immediately failing the resume assertion.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Turn the uncompressed duplicate main request into a deterministic assertion failure so a fixture miss does not trigger unrelated network retries."
+    }
+  ]
+}

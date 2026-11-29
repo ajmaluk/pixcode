@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-markdown-table-enhanced-scroll",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-markdown-table-enhanced-scroll.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-markdown-table-enhanced-scroll.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "markdown-table-enhanced-scroll-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply."
+    },
+    {
+      "id": "markdown-table-enhanced-scroll-status-panel-goal",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "W15 needs target objective and status panel created reliably so real model output does not affect layout assertions."
+    },
+    {
+      "id": "markdown-table-enhanced-scroll-tables",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The enhanced-scroll case needs reliably constructed Markdown tables of different widths and heights so real model output cannot drift in shape."
+    }
+  ]
+}

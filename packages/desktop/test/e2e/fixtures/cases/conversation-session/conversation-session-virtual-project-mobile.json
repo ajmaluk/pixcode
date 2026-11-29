@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-virtual-project-mobile",
+  "spec": "./test/e2e/conversation-session/projects/conversation-session-virtual-project-mobile.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-virtual-project-mobile.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-virtual-project-mobile-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+    },
+    {
+      "id": "vp13-existing-task",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A fixed reply creates one real persisted task for mobile navigation; model generation quality is outside this case."
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-send-message-resume-stop",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-send-message-resume-stop.test.ts",
+  "fixtures": [
+    {
+      "id": "send-message-resume-stop-title",
+      "description": "Fix this case's session title generation.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of SAT12 semantics; fix the response so hidden request retries do not block the main turn."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_SEND_MESSAGE_RESUME_STOP_PARENT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-send-message-resume-stop-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"SendMessage Resume Stop E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":32,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":12,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "send-message-resume-stop-parent-agent",
+      "description": "The parent model launches a foreground Agent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix the foreground Agent launch so a live model cannot alter SAT12 preconditions."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SEND_MESSAGE_RESUME_STOP_PARENT"],
+        "bodyIncludes": ["E2E_SEND_MESSAGE_RESUME_STOP_PARENT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_send_message_resume_stop_agent",
+          "name": "Agent",
+          "inputTokens": 32,
+          "input": {
+            "description": "E2E foreground agent for resume stop",
+            "prompt": "Reply with exactly E2E_SEND_MESSAGE_RESUME_STOP_FOREGROUND_DONE.",
+            "run_in_background": false,
+            "subagent_type": "general-purpose"
+          }
+        }
+      }
+    },
+    {
+      "id": "send-message-resume-stop-foreground-child",
+      "description": "The foreground child completes and becomes terminal.",
+      "metadata": {
+        "kind": "subagent",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Stably form a terminal local agent that SendMessage can resume."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SEND_MESSAGE_RESUME_STOP_FOREGROUND_DONE"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-send-message-resume-stop-foreground-done",
+          "inputTokens": 32,
+          "text": "E2E_SEND_MESSAGE_RESUME_STOP_FOREGROUND_DONE"
+        }
+      }
+    },
+    {
+      "id": "send-message-resume-stop-parent-foreground-idle",
+      "description": "After the foreground Agent completes, the parent model ends the first turn.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Form a stable idle boundary before SendMessage so E2E can pin the original foreground identity."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SEND_MESSAGE_RESUME_STOP_PARENT",
+          "E2E_SEND_MESSAGE_RESUME_STOP_FOREGROUND_DONE",
+          "agentId: agent_"
+        ],
+        "bodyExcludes": [
+          "E2E_SEND_MESSAGE_RESUME_STOP_RESUME",
+          "resumed it in the background",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-send-message-resume-stop-foreground-parent-idle",
+          "inputTokens": 32,
+          "text": "E2E_SEND_MESSAGE_RESUME_STOP_FOREGROUND_PARENT_IDLE"
+        }
+      }
+    },
+    {
+      "id": "send-message-resume-stop-parent-send-message",
+      "description": "The second user turn has the parent model send SendMessage to the same completed agent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Use the real agentId injected by replay to trigger terminal resume deterministically."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SEND_MESSAGE_RESUME_STOP_RESUME", "agentId: agent_"],
+        "bodyExcludes": [
+          "resumed it in the background",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_send_message_resume_stop_send_message",
+          "name": "SendMessage",
+          "inputTokens": 32,
+          "input": {
+            "to": "{{latestAgentId}}",
+            "message": "You MUST invoke the Bash tool with command \"sh -c 'sleep 120'\". Do not send any text before the Bash tool finishes. After it finishes, reply with exactly E2E_SEND_MESSAGE_RESUME_STOP_CHILD_DONE."
+          }
+        }
+      }
+    },
+    {
+      "id": "send-message-resume-stop-parent-idle",
+      "description": "After a successful SendMessage, the parent model ends the resume turn.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the parent idle boundary after a successful SendMessage so a live model does not call TaskOutput extra."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SEND_MESSAGE_RESUME_STOP_RESUME", "resumed it in the background"],
+        "bodyExcludes": [
+          "<status>killed</status>",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-send-message-resume-stop-parent-idle",
+          "inputTokens": 32,
+          "text": "E2E_SEND_MESSAGE_RESUME_STOP_PARENT_IDLE"
+        }
+      }
+    },
+    {
+      "id": "send-message-resume-stop-stop-notification",
+      "description": "The Stop completion notification is consumed by the parent model, ending the turn.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Provide the single completion barrier for the background completion-notification turn after Stop."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["<task-notification>", "<status>killed</status>"],
+        "bodyIncludes": [
+          "E2E_SEND_MESSAGE_RESUME_STOP_PARENT",
+          "<task-notification>",
+          "<tool-use-id>toolu_e2e_send_message_resume_stop_send_message</tool-use-id>",
+          "<status>killed</status>"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-send-message-resume-stop-notification-done",
+          "inputTokens": 32,
+          "text": "E2E_SEND_MESSAGE_RESUME_STOP_NOTIFICATION_DONE"
+        }
+      }
+    },
+    {
+      "id": "send-message-resume-stop-foreground-compact",
+      "description": "Automatic compact after the foreground Agent completes preserves the original agent identity.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The E2E default model window compacts after the foreground tool result; a fixed summary preserves the identity needed by the second turn."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_SEND_MESSAGE_RESUME_STOP_PARENT",
+          "E2E_SEND_MESSAGE_RESUME_STOP_FOREGROUND_DONE",
+          "agentId: agent_"
+        ],
+        "bodyExcludes": [
+          "E2E_SEND_MESSAGE_RESUME_STOP_RESUME",
+          "resumed it in the background",
+          "<status>killed</status>"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-send-message-resume-stop-foreground-compact",
+          "inputTokens": 32,
+          "text": "<summary>E2E_SEND_MESSAGE_RESUME_STOP_PARENT: foreground Agent returned E2E_SEND_MESSAGE_RESUME_STOP_FOREGROUND_DONE and completed. agentId: {{latestAgentId}}. Finish this foreground-only turn without another tool call.</summary>"
+        }
+      }
+    },
+    {
+      "id": "send-message-resume-stop-resume-pending-compact",
+      "description": "Automatic compact before the SendMessage tool result enters context preserves the target agent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The SendMessage tool call/result sits in the compact preserved segment; the summary keeps only the current user request and the original agent identity."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_SEND_MESSAGE_RESUME_STOP_RESUME",
+          "agentId: agent_"
+        ],
+        "bodyExcludes": ["<status>killed</status>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-send-message-resume-stop-resume-pending-compact",
+          "inputTokens": 32,
+          "text": "<summary>E2E_SEND_MESSAGE_RESUME_STOP_PARENT E2E_SEND_MESSAGE_RESUME_STOP_RESUME: the user requested one SendMessage call to agentId: {{latestAgentId}}. Preserve the in-flight tool call and result outside this summary, then finish the parent turn without another tool call.</summary>"
+        }
+      }
+    },
+    {
+      "id": "send-message-resume-stop-resumed-compact",
+      "description": "Automatic compact after a successful SendMessage preserves the resume state.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The compact after the parent turn ends must preserve the real SendMessage success result so the Stop notification turn can continue."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_SEND_MESSAGE_RESUME_STOP_RESUME",
+          "toolu_e2e_send_message_resume_stop_send_message",
+          "resumed it in the background",
+          "agentId: agent_"
+        ],
+        "bodyExcludes": ["<status>killed</status>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-send-message-resume-stop-resumed-compact",
+          "inputTokens": 32,
+          "text": "<summary>E2E_SEND_MESSAGE_RESUME_STOP_PARENT E2E_SEND_MESSAGE_RESUME_STOP_RESUME: SendMessage toolu_e2e_send_message_resume_stop_send_message resumed agentId: {{latestAgentId}} in the background. Wait for its task notification.</summary>"
+        }
+      }
+    },
+    {
+      "id": "send-message-resume-stop-child-bash",
+      "description": "The resumed child starts a cancellable long-running Bash. Wrapped in sh -c: a foreground command whose first subcommand is sleep for 25 seconds or more is rejected before execution.",
+      "metadata": {
+        "kind": "subagent",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "Fix the resumed child's running window to verify Stop is visible and cancellation is accepted."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SEND_MESSAGE_RESUME_STOP_CHILD_DONE"],
+        "bodyIncludes": ["sh -c 'sleep 120'"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_send_message_resume_stop_bash",
+          "name": "Bash",
+          "inputTokens": 32,
+          "input": {
+            "command": "sh -c 'sleep 120'",
+            "description": "Keep resumed child running for Stop"
+          }
+        }
+      }
+    }
+  ]
+}

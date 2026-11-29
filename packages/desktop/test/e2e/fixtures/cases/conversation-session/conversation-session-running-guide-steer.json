@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-running-guide-steer",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-running-guide-steer.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-running-guide-steer.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-running-guide-timeline-restored",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Switch endpoint capability after a real Electron/CLI cold resume, checking the original guide is reprojected without duplicate wrapping."
+    },
+    {
+      "id": "upstream-running-guide-timeline-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of P06 steer timing; it only needs a stable response so background retries do not add noise to provider records and run logs."
+    },
+    {
+      "id": "upstream-running-guide-timeline-initial-read",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "guide-1 must reliably enter the first-turn active request and wait for the Read tool result batch to commit fully before draining."
+    },
+    {
+      "id": "upstream-running-guide-timeline-middle-text",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "guide-2 must reliably enter the text-only active request after guide-1 and wait for the assistant to close normally before draining. Verify source hints and the non-user-authorization boundary."
+    },
+    {
+      "id": "upstream-running-guide-timeline-final-text",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the final body marker to directly assert the full live-DOM order of the two guides, three work segments, and the final assistant. Verify source hints and the non-user-authorization boundary."
+    },
+    {
+      "id": "upstream-running-guide-batch-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of M06f guide timing; it only needs a stable response so background retries do not add noise to provider records."
+    },
+    {
+      "id": "upstream-running-guide-batch-initial-read",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Both guides must enter waiting within the first-turn active request, then drain together after the same Read tool result batch."
+    },
+    {
+      "id": "upstream-running-guide-batch-final-text",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Return the final answer only when one request carries both guides and the Read result; draining one at a time will not match."
+    },
+    {
+      "id": "upstream-running-guide-steer-base-slow-stream",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Guide steer needs a stable running window; a real provider may finish too quickly."
+    },
+    {
+      "id": "upstream-running-guide-goal-seed-active",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The goal guide case only verifies the goal path on an established session, keeping draft-prewarm admission out of the state window."
+    },
+    {
+      "id": "upstream-running-guide-goal-seed-verify",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The goal verifier guide case only verifies the goal path on an established session, keeping draft-prewarm admission out of the state window."
+    },
+    {
+      "id": "upstream-running-guide-goal-active-continuation-slow",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Active goal guide steer needs a stable active-target running window."
+    },
+    {
+      "id": "upstream-running-guide-goal-verify-continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Reliably get the guide text into the future queue during the goal verifier running window."
+    },
+    {
+      "id": "upstream-running-guide-goal-verify-delayed",
+      "kind": "goal-verifier",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The goal verifier queue needs a stable verifier running window; a real verifier may finish too quickly."
+    },
+    {
+      "id": "upstream-running-guide-steer-followup-drain",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Reliably observe the guide draining from the steer queue into a real user row while preserving the following running window."
+    },
+    {
+      "id": "upstream-running-guide-goal-steer-drain",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Reliably observe the active goal guide draining into a real user row while keeping the active target and running path."
+    },
+    {
+      "id": "upstream-running-guide-goal-verify-queue-no-standalone-request",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The goal verifier is not a normal active turn; guide text should stay in the future queue and must not go through an immediate provider request."
+    }
+  ]
+}

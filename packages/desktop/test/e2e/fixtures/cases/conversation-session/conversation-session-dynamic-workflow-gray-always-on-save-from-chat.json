@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-save-from-chat",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-save-from-chat.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-save-from-chat.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dws-title",
+      "description": "Case-local title response for E2E_DWS_'s first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-c-notified",
+      "description": "The popover uses the run's completion notification, then closing text.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-d-notified",
+      "description": "Completion notification for the run from the saved source (the payload proves the second overwritten version ran and both arguments and defaults arrived), then closing text.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-a-skill",
+      "description": "DWS-02 loads the workflow Skill first (SaveWorkflow always passes the Skill gate).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-a-save",
+      "description": "DWS-02 model saves to the project: with description, when-to-use, and two arguments.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-a-final",
+      "description": "DWS-02 closing after save.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-b-skill",
+      "description": "DWS-03 new session reloads the Skill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-b-save1",
+      "description": "DWS-03 first save with the same name (user denies).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-b-save2",
+      "description": "DWS-03 second save with the same name (user allows; the file is replaced).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-b-final",
+      "description": "DWS-03 closing after overwrite.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-c-skill",
+      "description": "DWS-04 loads the Skill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-c-create",
+      "description": "DWS-04 runs an inline workflow whose run name is Chinese, for the completion card's save popover.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-c-started",
+      "description": "DWS-04 text after startup.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-d-list",
+      "description": "DWS-05 lists saved workflows (read-only, no confirmation window).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-d-missing",
+      "description": "DWS-05 runs a nonexistent name.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-d-badargs",
+      "description": "DWS-05 argument error: an extra undeclared key and a wrong target type.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-d-create",
+      "description": "DWS-05 runs a saved workflow with valid arguments, without loading the Skill at all.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    },
+    {
+      "id": "dws-d-started",
+      "description": "DWS-05 text after startup.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+    }
+  ]
+}

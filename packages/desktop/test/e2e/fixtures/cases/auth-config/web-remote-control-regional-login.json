@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "web-remote-control-regional-login",
+  "spec": "./test/e2e/remote-control/authentication/web-remote-control-regional-login.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "app-config-seed",
+      "path": "~/.pixcode/v2/credentials.json",
+      "purpose": "Isolates the China-region desktop primary identity; the browser keeps an independent legacy-channel login for the same PixCode principal, and a local relay verifies 390px page pairing, refresh, and sign-out without performing a new authorization."
+    }
+  ],
+  "requests": []
+}

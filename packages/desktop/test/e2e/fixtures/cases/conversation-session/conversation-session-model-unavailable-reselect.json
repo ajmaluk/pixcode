@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-unavailable-reselect",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-unavailable-reselect.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-unavailable-reselect.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "model-unavailable-reselect-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match business fixtures."
+    },
+    {
+      "id": "model-unavailable-reselect-primary-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the banner and send gate after the Provider takedown, not the first-send reply content; the seed response only needs to complete reliably."
+    },
+    {
+      "id": "model-unavailable-reselect-prior-error-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fault-stream",
+      "syntheticReason": "A 400 from the real provider cannot be reproduced reliably; a deterministic non-retryable failure is needed to verify that the two banners do not overlap and that dismissals do not cross wires."
+    },
+    {
+      "id": "model-unavailable-reselect-recovered-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that sending resumes into a new round after reselection; the response only needs to complete reliably."
+    },
+    {
+      "id": "model-unavailable-reselect-final-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that the banner reappears after the second Provider takedown and sending resumes after reselection; the response only needs to complete reliably."
+    }
+  ]
+}

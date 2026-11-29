@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-sidebar-unread-clear",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-sidebar-unread-clear.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-sidebar-unread-clear.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "sidebar-unread-clear-title",
+      "description": "Case-local title-generation response for the unread-clear first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first send triggers the default title sidecar; the fixed marker response avoids falling back to a shared provider fixture."
+    },
+    {
+      "id": "sidebar-unread-clear-seed",
+      "description": "Establish a formal V4 session that can be marked unread from the sidebar context menu.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This case verifies the local interaction loop between the task list and tasks-index; the model reply only establishes a formal session deterministically."
+    }
+  ]
+}

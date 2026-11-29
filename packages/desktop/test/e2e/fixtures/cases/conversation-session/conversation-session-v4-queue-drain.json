@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-queue-drain",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-v4-queue-drain.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-queue-drain.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-queue-drain-title",
+      "description": "Case-local title-generation response for the E2E_V4_DRAIN_SLOW first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_DRAIN_SLOW's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-queue-drain-q1",
+      "description": "C02: second roundtrip reply after the head queued item is drained.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Drain consumption needs an assertable reply sentinel."
+    },
+    {
+      "id": "v4-queue-drain-slow-turn",
+      "description": "C02: 8s slow-stream first round - leaves an enqueue window, and the runtime automatically drains the queue head after the stream ends.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Auto-consumption needs the queue-admission running window plus a predictable stream end."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-attachment-only-wire-padding",
+  "spec": "./test/e2e/conversation-session/attachments/conversation-session-attachment-only-wire-padding.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-attachment-only-wire-padding.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "attachment-only-wire-padding",
+      "description": "T06W: empty user content padding on the attachment-only provider wire.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The matcher locates the unique main request by the text attachment content; the spec then structurally asserts on the network capture that user content parts contain the exact (no content)."
+    }
+  ]
+}

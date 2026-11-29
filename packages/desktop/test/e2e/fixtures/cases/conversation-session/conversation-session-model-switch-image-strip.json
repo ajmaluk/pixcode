@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-switch-image-strip",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-switch-image-strip.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-switch-image-strip.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "model-switch-image-strip-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match the image-history or GLM follow-up business fixture."
+    },
+    {
+      "id": "model-switch-image-strip-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion happens in the later provider-visible request switching to third-party GLM; the first-round response only needs to complete reliably while keeping the user history containing image + local path."
+    },
+    {
+      "id": "model-switch-image-strip-glm-followup",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that the third-party GLM provider-visible request no longer contains historical image blocks/data URLs but instead contains omitted text and plain path text for unsupported image input; the response only needs to complete reliably and contain the agreed text."
+    }
+  ]
+}

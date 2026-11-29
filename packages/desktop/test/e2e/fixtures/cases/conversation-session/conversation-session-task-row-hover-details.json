@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-task-row-hover-details",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-task-row-hover-details.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-task-row-hover-details.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "tsl43-title",
+      "description": "Case-local title-generation response for the E2E_TSL43_HOVER_SEED first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_TSL43_HOVER_SEED's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "tsl43-seed",
+      "description": "TSL43 session-row hover card: the first round uses a fixed reply to establish a session that can be hovered.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The hover card only needs an existing session; the first-turn text is fixed."
+    }
+  ]
+}

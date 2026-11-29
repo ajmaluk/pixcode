@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-offpeak-create",
+  "spec": "./test/e2e/conversation-session/automations/conversation-session-offpeak-create.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-conversation-offpeak-create-title",
+      "description": "Fixed title-generation response for the off-peak task in-session creation case so title requests do not accidentally match the main-flow fixture.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of off-peak task product semantics; it only needs a stable reply so title requests do not accidentally match the main-flow fixture."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_OFFPEAK_CHAT_CREATE"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-offpeak-create-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"OffPeak Chat Create E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":120,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":20,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-conversation-offpeak-create-tool",
+      "description": "First segment response: return an OffPeakCreate tool_use with title/prompt only, leaving permissionMode/model/thoughtLevel to D49-4 defaults (yolo / last allowlist entry / highest tier).",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The real provider does not reliably choose OffPeakCreate; this response reliably triggers the tool, specifically to verify in-session creation -> turn-end card -> direct off-peak edit form via offPeakTaskId."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_OFFPEAK_CHAT_CREATE"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_OFFPEAK_DIGEST"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_offpeak_create",
+          "messageId": "msg_e2e_offpeak_create",
+          "name": "OffPeakCreate",
+          "input": {
+            "title": "E2E_OFFPEAK_DIGEST",
+            "prompt": "Summarize today's changed files in this workspace and write a short digest to DIGEST.md."
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-offpeak-create-final",
+      "description": "Closing response: return a short confirmation after the OffPeakCreate tool_result enters history to settle the case.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "End the case after the OffPeakCreate tool_result enters history; the real provider reply content does not affect product semantics."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_OFFPEAK_CHAT_CREATE", "E2E_OFFPEAK_DIGEST"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-offpeak-create-final",
+          "inputTokens": 200,
+          "outputTokens": 12,
+          "text": "upstream-e2e-ok"
+        }
+      }
+    }
+  ]
+}

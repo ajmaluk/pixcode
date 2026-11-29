@@ -1,0 +1,234 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": null,
+  "categories": {},
+  "rules": {
+    "max-lines": ["error", { "max": 800, "skipBlankLines": true, "skipComments": true }]
+  },
+  "overrides": [
+    {
+      // Only add Hooks rules in override, retain the original plug-in, and avoid turning on all React default rules.
+      "files": ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+      "plugins": ["unicorn", "typescript", "oxc", "react"],
+      "rules": {
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "warn"
+      }
+    },
+    {
+      // The 20 stock call location diagnoses scanned for the first time still show alarms; exceptions are deleted after file-by-file repair and are not expanded to directories.
+      // Dependency diagnostics and other rules are not downgraded, see docs/testing/react-hooks-lint.md for details.
+      "files": [
+        "**/packages/desktop/test/e2e/helpers/web-remote-visibility-browser.ts",
+        "**/packages/ui/src/ToolCallBlocks/renderers/resume-workflow-run.tsx",
+        "**/packages/ui/src/hooks/useOnboardingRecordService.ts",
+        "**/packages/ui/src/hooks/usePixCodeAgentService.ts",
+        "**/packages/ui/src/hooks/usePixCodeSessionService.ts",
+        "**/packages/ui/src/hooks/usePixCodeTaskService.ts",
+        "**/packages/ui/src/project-sidebar/grouped/task-row.tsx"
+      ],
+      "plugins": ["unicorn", "typescript", "oxc", "react"],
+      "rules": {
+        "react/rules-of-hooks": "warn"
+      }
+    },
+    {
+      // The session control core relies only on contracts and injection ports, prohibiting recoupling the runtime environment into use cases.
+      "files": ["packages/session-control/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "node:*",
+                  "node:*/**",
+                  "fs",
+                  "fs/**",
+                  "child_process",
+                  "worker_threads",
+                  "net",
+                  "http",
+                  "https",
+                  "http2",
+                  "dgram",
+                  "dns",
+                  "dns/**",
+                  "tls",
+                  "os",
+                  "path",
+                  "path/**",
+                  "crypto",
+                  "stream",
+                  "stream/**",
+                  "timers",
+                  "timers/**",
+                  "process",
+                  "module",
+                  "vm",
+                  "electron",
+                  "react",
+                  "react/**",
+                  "react-dom",
+                  "react-dom/**",
+                  "zustand",
+                  "zustand/**",
+                  "@pixcode/services",
+                  "@pixcode/services/**",
+                  "@pixcode/shared",
+                  "@pixcode/shared/**",
+                  "@pixcode/core",
+                  "@pixcode/core/**",
+                  "@pixcode/bootstrap",
+                  "@pixcode/bootstrap/**",
+                  "@pixcode/adapters",
+                  "@pixcode/adapters/**",
+                  "**/services/src/**",
+                  "**/apps/pixcode-cli/**"
+                ],
+                "message": "Session control uses injected ports; environment and host implementations belong in adapters."
+              },
+              {
+                "group": [
+                  "../cli/**",
+                  "../app/**",
+                  "../../cli/**",
+                  "../../app/**",
+                  "@pixcode/session-control/cli",
+                  "@pixcode/session-control/app",
+                  "#src/application/cli/**",
+                  "#src/application/app/**",
+                  "#session-control/application/cli/**",
+                  "#session-control/application/app/**"
+                ],
+                "message": "CLI and App use cases are independent; share contracts or pure domain rules instead."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          "process",
+          "window",
+          "fetch",
+          "setTimeout",
+          "setInterval",
+          "Date"
+        ]
+      }
+    },
+    {
+      // This upstream integration retains the complete implementation of existing responsibilities; if these files exceed 800 lines, only an alarm will be issued and no mechanical splitting will be performed.
+      "files": [
+        // The plug-in market follows the upstream existing large files and only adds directory field projection; the installation process is not mechanically split based on the number of lines.
+        "**/apps/pixcode-cli/packages/adapters/src/plugins/marketplace.ts",
+        // The MCP connection entry continues to be implemented using the upstream stock; connection barrier repair and asynchronous startup only supplement snapshots and per-service waiting.
+        // Do not rearrange the entire adapter for the number of rows.
+        "**/apps/pixcode-cli/packages/adapters/src/mcp/index.ts",
+        // The streaming runner follows the upstream inventory of large files; the workflow unknown business code retry upper limit only passes the number of attempts to the policy table.
+        // Do not split the attempt loop for the number of rows.
+        "**/apps/pixcode-cli/packages/adapters/src/model/runner-stream.ts",
+        "**/apps/pixcode-cli/packages/bootstrap/src/plugins.ts",
+        "**/apps/pixcode-cli/packages/adapters/src/storage/session-store/migrations.ts",
+        "**/apps/pixcode-cli/packages/adapters/src/storage/session-store/sqlite-session-store.ts",
+        "**/apps/pixcode-cli/packages/bootstrap/src/app/create-app.ts",
+        "**/apps/pixcode-cli/packages/bootstrap/src/app/session-facade.ts",
+        // v4 authoritative projection inherits the upstream inventory of large files; queue identity fix does not mechanically split the projector for the number of rows.
+        "**/apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol-v4/product-projection.ts",
+        "**/apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol-v4/v4-gateway.ts",
+        // The final state of the background Agent is changed to originMeta structured delivery, and only transparent transmission and cold recovery readback are supplemented; the projection is not mechanically split for the number of rows.
+        "**/apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol-v4/product-projection.ts",
+        "**/apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol-v4/transcript-hydration.ts",
+        "**/apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol/server.ts",
+        "**/apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol/session-mapper.ts",
+        "**/apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol/v4-bridge.ts",
+        "**/apps/pixcode-cli/packages/contracts/src/interfaces/session-store.port.ts",
+        // The model contract inherits the 901 lines from the upstream stock; this time only the configuration network error code is added, and the public contract is not split for this purpose.
+        "**/apps/pixcode-cli/packages/contracts/src/model/index.ts",
+        // The fork selection rollback only adds one line to hide the reminder judgment; the fork process is not mechanically split based on the number of lines.
+        "**/apps/pixcode-cli/packages/core/src/runtime/methods/session-fork.ts",
+        "**/apps/pixcode-cli/packages/core/src/runtime/methods/steering.ts",
+        "**/apps/pixcode-cli/packages/core/src/runtime/methods/turn.ts",
+        "**/apps/pixcode-cli/packages/core/src/runtime/methods/turn-model-step.ts",
+        // After the dynamic MCP branch is rebased to staging, the sum of the number of new rows on both sides exceeds 800 (each side alone does not exceed):
+        // Existing responsibilities for runtime construction, tool execution, and compact are unchanged, and there is no mechanical splitting for line counts.
+        "**/apps/pixcode-cli/packages/core/src/runtime/agent-runtime.ts",
+        "**/apps/pixcode-cli/packages/core/src/tool/executor/call-runner.ts",
+        "**/apps/pixcode-cli/packages/core/src/runtime/methods/compact-active.ts",
+        // When running with --no-ignore in the core package, oxlint matches the same set of stock files based on cwd relative paths.
+        "src/runtime/methods/session-fork.ts",
+        "src/runtime/methods/steering.ts",
+        "src/runtime/methods/turn.ts",
+        "src/runtime/methods/turn-model-step.ts",
+        "src/runtime/agent-runtime.ts",
+        "src/tool/executor/call-runner.ts",
+        "src/runtime/methods/compact-active.ts",
+        "**/packages/ui/src/remote-connection-flow/index.ts"
+      ],
+      "rules": {
+        "max-lines": ["warn", { "max": 800, "skipBlankLines": true, "skipComments": true }]
+      }
+    },
+    {
+      // Test files naturally stack a large number of scenarios and assertions, and continuing to reuse the upper limit of lines of production code will cause false positives.
+      // Therefore, max-lines is only turned off for the test/spec file to avoid relaxing business code constraints.
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx"],
+      "rules": {
+        "max-lines": "off"
+      }
+    },
+    {
+      "files": ["**/i18n/locales/*.ts"],
+      "rules": {
+        "max-lines": "off"
+      }
+    }
+  ],
+  "settings": {
+    "jsx-a11y": {
+      "polymorphicPropName": null,
+      "components": {},
+      "attributes": {}
+    },
+    "next": {
+      "rootDir": []
+    },
+    "react": {
+      "formComponents": [],
+      "linkComponents": [],
+      "version": null,
+      "componentWrapperFunctions": []
+    },
+    "jsdoc": {
+      "ignorePrivate": false,
+      "ignoreInternal": false,
+      "ignoreReplacesDocs": true,
+      "overrideReplacesDocs": true,
+      "augmentsExtendsReplacesDocs": false,
+      "implementsReplacesDocs": false,
+      "exemptDestructuredRootsFromChecks": false,
+      "tagNamePreference": {}
+    },
+    "vitest": {
+      "typecheck": false
+    }
+  },
+  "env": {
+    "builtin": true
+  },
+  "globals": {},
+  "ignorePatterns": [
+    "dist-release",
+    "packages/ui/src/components/ui",
+    "packages/ui/src/components/ai-elements",
+    ".claude/skills",
+    ".agents/skills",
+    "packages/formal-proof",
+    "apps/pixcode-cli",
+    "packages/pixcode-cua",
+    "docs/electron",
+    "site/dist",
+    "site/dist-ssr"
+  ]
+}

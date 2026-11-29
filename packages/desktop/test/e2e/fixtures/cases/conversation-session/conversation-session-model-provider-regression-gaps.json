@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-provider-regression-gaps",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-provider-regression-gaps.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-provider-regression-gaps.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-model-provider-regression-gaps-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "In real replay the title contains the original prompt's E2E marker and is taken over by the body matcher, returning SSE; the explicit title matcher takes precedence and returns non-streaming JSON."
+    },
+    {
+      "id": "model-provider-regression-gaps-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The request model and session state are asserted by E2E; the response only needs to complete reliably."
+    },
+    {
+      "id": "model-provider-regression-gaps-slow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Exit and Queue actions are only possible while the request is still in flight."
+    }
+  ]
+}

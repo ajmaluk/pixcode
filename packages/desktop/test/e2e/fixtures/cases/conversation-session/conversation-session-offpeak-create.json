@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-offpeak-create",
+  "spec": "./test/e2e/conversation-session/automations/conversation-session-offpeak-create.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-offpeak-create.json"
+  ],
+  "requests": [
+    {
+      "id": "upstream-conversation-offpeak-create-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of off-peak task product semantics; it only needs a stable reply so title requests do not accidentally match the main-flow fixture."
+    },
+    {
+      "id": "upstream-conversation-offpeak-create-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real provider does not reliably choose OffPeakCreate; this response reliably triggers the tool, specifically to verify in-session creation -> turn-end card -> direct off-peak edit form via offPeakTaskId."
+    },
+    {
+      "id": "upstream-conversation-offpeak-create-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "End the case after the OffPeakCreate tool_result enters history; the real provider reply content does not affect product semantics."
+    }
+  ]
+}

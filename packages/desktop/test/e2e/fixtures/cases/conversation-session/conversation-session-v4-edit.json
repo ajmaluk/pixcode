@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-edit",
+  "spec": "./test/e2e/conversation-session/editing/conversation-session-v4-edit.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-edit.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-edit-title",
+      "description": "Case-local title-generation response for the E2E_V4_EDIT_ORIGINAL first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_EDIT_ORIGINAL's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-edit-original",
+      "description": "M4 editUserQuery gate: reply to the original turn.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The original reply before edit, which the new query's reply should replace after editing."
+    },
+    {
+      "id": "v4-edit-compact",
+      "description": "PV4-11: stable manual compact summary covering the original turn.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Establish compact coverage first, then verify edit uses the same-session branch cut."
+    },
+    {
+      "id": "v4-edit-new",
+      "description": "M4 editUserQuery gate: reply to newText after editing.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "editUserQuery reruns with newText and produces a new reply."
+    }
+  ]
+}

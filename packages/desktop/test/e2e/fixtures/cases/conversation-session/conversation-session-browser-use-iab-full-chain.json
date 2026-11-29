@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-browser-use-iab-full-chain",
+  "spec": "./test/e2e/conversation-session/browser-use/conversation-session-browser-use-iab-full-chain.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-browser-use-iab-full-chain.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-browser-use-iab-title",
+      "description": "Pin the title response inside the Browser Use case so asynchronous title requests do not pollute the main-chain matcher.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of this case's product semantics; it only needs a stable reply isolated from the Browser tool continuation."
+    },
+    {
+      "id": "upstream-browser-use-iab-bootstrap",
+      "description": "Initialize the Browser client on a fresh kernel, create a real IAB tab, and return the stable id and snapshot to the model.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably drive the real BrowserControl path and let the next model response recover the stable tab id only from the real tool result."
+    },
+    {
+      "id": "upstream-browser-use-iab-action",
+      "description": "Reinitialize the Browser client on a new fresh kernel, restore the tab by the dynamic stable id from the previous tool result, then cover locator, CUA, click, and screenshot.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify tab/page continuity independent of cross-cell bindings while reliably covering actionability, trusted guest input, page side effects, explicit images, and viewport readback."
+    },
+    {
+      "id": "upstream-browser-use-iab-final",
+      "description": "Complete the turn normally to trigger the independent end-of-turn automatic screenshot.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably form normal completion to verify explicit emitImage does not suppress the Browser turn-end screenshot."
+    },
+    {
+      "id": "upstream-browser-use-iab-shot-title",
+      "description": "Fixed title-generation response for the end-of-turn screenshot case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of this case's product semantics; the fixed response keeps title requests from accidentally matching the main request."
+    },
+    {
+      "id": "upstream-browser-use-iab-shot-open",
+      "description": "End-of-turn screenshot case: one Node REPL call opens the test page.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "One round opens the page once and completes normally, producing a turn-end screenshot; one continuation before and one after cold resume compare the tool calls and sent messages in the requests."
+    },
+    {
+      "id": "upstream-browser-use-iab-shot-final",
+      "description": "End-of-turn screenshot case: completes normally after the page opens, triggering the end-of-turn screenshot.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "One round opens the page once and completes normally, producing a turn-end screenshot; one continuation before and one after cold resume compare the tool calls and sent messages in the requests."
+    },
+    {
+      "id": "upstream-browser-use-iab-shot-follow-live",
+      "description": "End-of-turn screenshot case follow-up before cold resume.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "One round opens the page once and completes normally, producing a turn-end screenshot; one continuation before and one after cold resume compare the tool calls and sent messages in the requests."
+    },
+    {
+      "id": "upstream-browser-use-iab-shot-follow-cold",
+      "description": "End-of-turn screenshot case follow-up after cold resume.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "One round opens the page once and completes normally, producing a turn-end screenshot; one continuation before and one after cold resume compare the tool calls and sent messages in the requests."
+    }
+  ]
+}

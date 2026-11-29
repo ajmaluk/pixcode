@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-background-work",
+  "spec": "./test/e2e/conversation-session/background/conversation-session-v4-background-work.test.ts",
+  "fixtures": [
+    {
+      "id": "v4-background-work-title",
+      "description": "Case-local title-generation response for E2E_V4_BGWORK's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "E2E_V4_BGWORK's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_V4_BGWORK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-background-work-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"V4 Background Work E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "v4-bgwork-toolcall",
+      "description": "M4 cancelBackgroundWork gate: the first turn returns a run_in_background Bash tool_use (long sleep), forming cancellable background work.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Need to reliably produce a run_in_background background bash task to assert the background-work panel and cancellation."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_V4_BGWORK"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Command running in background"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"v4-bgwork-toolcall\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":96,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"service_tier\":\"standard\"}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"tool_use\",\"id\":\"toolu_v4_bgwork\",\"name\":\"Bash\",\"input\":{}}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"{\\\"command\\\":\\\"sleep 300\\\",\\\"run_in_background\\\":true,\\\"description\\\":\\\"E2E_V4_BGWORK sleep\\\"}\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"tool_use\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":96,\"output_tokens\":24,\"service_tier\":\"standard\"}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+      }
+    },
+    {
+      "id": "v4-bgwork-final",
+      "description": "M4 follow-up reply after the background task is backgrounded (fixed text).",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The background task is already detached, so the main turn only needs fixed closing text; the core assertion covers the background-work panel + cancellation."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_V4_BGWORK", "Command running in background"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "SYSTEM NOTIFICATION"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-bgwork-final",
+          "inputTokens": 120,
+          "outputTokens": 6,
+          "text": "V4_BGWORK_STARTED_OK"
+        }
+      }
+    },
+    {
+      "id": "v4-bgwork-cancel-notification",
+      "description": "Fixed response for the background-task completion-notification request that the CLI auto-delivers after cancelling the background Bash, so strict replay does not record a normal notification as a gap.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Cancellation is the case's last action; the notification request is not a product assertion, only needs a stable close, and must not reach the real provider."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_V4_BGWORK",
+          "<task-notification>",
+          "<tool-use-id>toolu_v4_bgwork</tool-use-id>",
+          "<status>killed</status>"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-bgwork-cancel-notification",
+          "inputTokens": 120,
+          "outputTokens": 6,
+          "text": "V4_BGWORK_CANCEL_NOTED"
+        }
+      }
+    }
+  ]
+}

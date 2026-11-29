@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-remote-draft-prewarm",
+  "spec": "./test/e2e/conversation-session/remote/connection/conversation-session-remote-draft-prewarm.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-remote-draft-prewarm.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "remote-draft-prewarm-title",
+      "description": "Title helper response for the remote draft prewarm task.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the cold-resume assertion."
+    },
+    {
+      "id": "remote-draft-prewarm-main",
+      "description": "First-send and follow-up responses for remote draft prewarm.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This case verifies the creation gate and project ownership; the model only provides a deterministic completion receipt."
+    }
+  ]
+}

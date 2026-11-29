@@ -1,0 +1,457 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-memory",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-memory.test.ts",
+  "fixtures": [
+    {
+      "id": "memory-window-title",
+      "description": "Stable title response for the five Memory WDIO sessions.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of Memory acceptance; it only keeps the title sidecar from disturbing case-local replay."
+      },
+      "maxMatches": 5,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_MEMORY_WDIO_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": { "content-type": "application/json; charset=utf-8" },
+        "body": "{\"id\":\"msg_memory_window_title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Memory WDIO E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":32,\"output_tokens\":8}}"
+      }
+    },
+    {
+      "id": "memory-window-default-branch-boundary",
+      "description": "The Main first request of the default Memory branch returns a readonly Bash call, forming a continuation.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix the real tool boundary to verify the default branch still keeps Main Memory in the continuation and does not start the Selector."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_MEMORY_WDIO_DEFAULT_BRANCH"],
+        "bodyIncludes": [
+          "# Memory\n",
+          "After writing the file, add a one-line pointer in `MEMORY.md` (`- [Title](file.md) — hook`).",
+          "MEMORY.md (user's auto-memory, persists across conversations):",
+          "- [Database test policy](database-test-policy.md) — integration tests use isolated databases",
+          "E2E_MEMORY_WDIO_DEFAULT_BRANCH"
+        ],
+        "bodyExcludes": [
+          "You are selecting memories that will be useful",
+          "Retrieved for possible relevance",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 100,
+        "toolUse": {
+          "id": "memory_default_branch_boundary",
+          "name": "Bash",
+          "input": { "command": "pwd", "description": "Confirm workspace" }
+        }
+      }
+    },
+    {
+      "id": "memory-window-default-branch-final",
+      "description": "Foreground-visible reply of the default Memory branch tool continuation.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably end the default branch tool round and provide the UI terminal marker."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "# Memory\n",
+          "MEMORY.md (user's auto-memory, persists across conversations):",
+          "- [Database test policy](database-test-policy.md) — integration tests use isolated databases",
+          "E2E_MEMORY_WDIO_DEFAULT_BRANCH",
+          "memory_default_branch_boundary"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "msg_memory_window_default_branch_done",
+          "text": "E2E_MEMORY_WDIO_DEFAULT_BRANCH_DONE"
+        }
+      }
+    },
+    {
+      "id": "memory-window-extraction-main",
+      "description": "The second Main turn ends normally, then triggers background Extraction.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "This turn does not write Memory directly; it reliably triggers the existing Extraction scheduler."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_MEMORY_WDIO_EXTRACTION"],
+        "bodyIncludes": [
+          "E2E_MEMORY_WDIO_EXTRACTION",
+          "# Memory\n",
+          "MEMORY.md (user's auto-memory, persists across conversations):",
+          "- [Database test policy](database-test-policy.md) — integration tests use isolated databases"
+        ],
+        "bodyExcludes": [
+          "You are now acting as the memory extraction subagent",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "msg_memory_window_extraction_main",
+          "text": "E2E_MEMORY_WDIO_EXTRACTION_DONE"
+        }
+      }
+    },
+    {
+      "id": "memory-window-extraction-write",
+      "description": "The background Memory Agent writes the deployment policy and reads the existing MEMORY.md.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "The non-streaming generateText response fixes a real Write and an index Read to verify the scheduler, restricted execution surface, and persistence."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "You are now acting as the memory extraction subagent",
+          "E2E_MEMORY_WDIO_EXTRACTION"
+        ],
+        "bodyExcludes": ["E2E_MEMORY_WDIO_EXTRACTION_FILE"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": { "content-type": "application/json; charset=utf-8" },
+        "body": "{\"id\":\"msg_memory_window_extraction_write\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_e2e_memory_extraction_write\",\"name\":\"Write\",\"input\":{\"file_path\":\"{{memoryRoot}}/deployment-approval-policy.md\",\"content\":\"---\\nname: deployment-approval-policy\\ndescription: Deployment requires staging approval for an audit trail.\\nmetadata:\\n  type: project\\n---\\n\\nDeployment requires staging approval. E2E_MEMORY_WDIO_EXTRACTION_FILE\\n\\n**Why:** Release managers need an audit trail.\\n\\n**How to apply:** Require staging approval before deployment.\\n\"}},{\"type\":\"tool_use\",\"id\":\"toolu_e2e_memory_extraction_index_read\",\"name\":\"Read\",\"input\":{\"file_path\":\"{{memoryRoot}}/MEMORY.md\"}}],\"stop_reason\":\"tool_use\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":96,\"output_tokens\":32}}"
+      }
+    },
+    {
+      "id": "memory-window-extraction-index-edit",
+      "description": "The background Memory Agent appends a new fact pointer to the already-read MEMORY.md.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix the Edit of the already-read MEMORY.md to verify the Extraction maintenance default branch consumes the needed pointer."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "You are now acting as the memory extraction subagent",
+          "toolu_e2e_memory_extraction_write",
+          "toolu_e2e_memory_extraction_index_read",
+          "E2E_MEMORY_WDIO_EXTRACTION_FILE",
+          "- [Database test policy](database-test-policy.md) — integration tests use isolated databases"
+        ],
+        "bodyExcludes": [
+          "- [Deployment approval policy](deployment-approval-policy.md) — staging approval required"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": { "content-type": "application/json; charset=utf-8" },
+        "body": "{\"id\":\"msg_memory_window_extraction_index_edit\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_e2e_memory_extraction_index_edit\",\"name\":\"Edit\",\"input\":{\"file_path\":\"{{memoryRoot}}/MEMORY.md\",\"old_string\":\"- [Database test policy](database-test-policy.md) — integration tests use isolated databases\\n\",\"new_string\":\"- [Database test policy](database-test-policy.md) — integration tests use isolated databases\\n- [Deployment approval policy](deployment-approval-policy.md) — staging approval required\\n\"}}],\"stop_reason\":\"tool_use\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":96,\"output_tokens\":24}}"
+      }
+    },
+    {
+      "id": "memory-window-extraction-final",
+      "description": "End the Memory Agent loop after Extraction facts and index updates finish.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably end the background loop without extending extra Memory behavior."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "You are now acting as the memory extraction subagent",
+          "toolu_e2e_memory_extraction_index_edit",
+          "E2E_MEMORY_WDIO_EXTRACTION_FILE",
+          "- [Deployment approval policy](deployment-approval-policy.md) — staging approval required"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": { "content-type": "application/json; charset=utf-8" },
+        "body": "{\"id\":\"msg_memory_window_extraction_final\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"Nothing to save.\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"output_tokens\":4}}"
+      }
+    },
+    {
+      "id": "memory-window-extracted-default-main",
+      "description": "A new session consumes the new Extraction pointer from the default MEMORY.md source without starting the Selector.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably prove a new session consumes the new Extraction pointer from the default MEMORY.md source and the global default branch prevents the Selector."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_MEMORY_WDIO_EXTRACTED_DEFAULT"],
+        "bodyIncludes": [
+          "# Memory\n",
+          "E2E_MEMORY_WDIO_EXTRACTED_DEFAULT",
+          "MEMORY.md (user's auto-memory, persists across conversations):",
+          "- [Database test policy](database-test-policy.md) — integration tests use isolated databases",
+          "- [Deployment approval policy](deployment-approval-policy.md) — staging approval required"
+        ],
+        "bodyExcludes": [
+          "You are selecting memories that will be useful",
+          "Retrieved for possible relevance",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "msg_memory_window_extracted_default_done",
+          "text": "E2E_MEMORY_WDIO_EXTRACTED_DEFAULT_DONE"
+        }
+      }
+    },
+    {
+      "id": "memory-window-custom-parent-agent",
+      "description": "Parent Main invokes the custom agent that declares project Memory.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Reliably select the seeded custom profile."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_MEMORY_WDIO_CUSTOM"],
+        "bodyIncludes": [
+          "E2E_MEMORY_WDIO_CUSTOM",
+          "# Memory\n",
+          "MEMORY.md (user's auto-memory, persists across conversations):",
+          "- [Database test policy](database-test-policy.md) — integration tests use isolated databases"
+        ],
+        "bodyExcludes": [
+          "# Persistent Agent Memory",
+          "You are now acting as the memory extraction subagent",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_memory_custom_agent",
+          "name": "Agent",
+          "input": {
+            "description": "Persist review convention",
+            "prompt": "E2E_MEMORY_WDIO_CUSTOM_CHILD store the review convention in persistent project memory.",
+            "subagent_type": "memory-window-curator"
+          }
+        }
+      }
+    },
+    {
+      "id": "memory-window-custom-child-write",
+      "description": "The custom child receives the Persistent Agent Memory prompt and writes to its own project scope.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix Write to verify prompt, tool projection, scope root, and originSessionId."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_MEMORY_WDIO_CUSTOM_CHILD",
+          "# Persistent Agent Memory",
+          "Keep review findings evidence-first"
+        ],
+        "bodyExcludes": ["E2E_MEMORY_WDIO_CUSTOM_FILE"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_memory_custom_write",
+          "name": "Write",
+          "input": {
+            "file_path": ".pixcode/agent-memory/memory-window-curator/review-convention.md",
+            "content": "---\nname: review-convention\ndescription: Review findings should be grounded in first-hand evidence.\nmetadata:\n  type: feedback\n---\n\nGround review findings in first-hand evidence. E2E_MEMORY_WDIO_CUSTOM_FILE\n\n**Why:** It prevents speculative defects.\n\n**How to apply:** Reproduce or inspect the active path before reporting a finding.\n"
+          }
+        }
+      }
+    },
+    {
+      "id": "memory-window-custom-child-final",
+      "description": "The custom child completes after writing.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably end the child tool loop."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "# Persistent Agent Memory",
+          "toolu_e2e_memory_custom_write",
+          "E2E_MEMORY_WDIO_CUSTOM_FILE"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "msg_memory_window_custom_child_final",
+          "text": "E2E_MEMORY_WDIO_CUSTOM_CHILD_DONE"
+        }
+      }
+    },
+    {
+      "id": "memory-window-custom-parent-final",
+      "description": "Parent Main consumes the child result and shows the completion marker in the window.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably end the parent Agent tool turn and provide the UI terminal state."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "# Memory\n",
+          "MEMORY.md (user's auto-memory, persists across conversations):",
+          "- [Database test policy](database-test-policy.md) — integration tests use isolated databases",
+          "E2E_MEMORY_WDIO_CUSTOM",
+          "toolu_e2e_memory_custom_agent",
+          "E2E_MEMORY_WDIO_CUSTOM_CHILD_DONE"
+        ],
+        "bodyExcludes": ["You are now acting as the memory extraction subagent"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": { "id": "msg_memory_window_custom_done", "text": "E2E_MEMORY_WDIO_CUSTOM_DONE" }
+      }
+    },
+    {
+      "id": "memory-window-custom-extraction-noop",
+      "description": "Project Extraction explicitly no-ops after the custom parent's successful turn.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Keep the Extraction scheduling of the existing successful Main turn but add no project fact for this case."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "You are now acting as the memory extraction subagent",
+          "E2E_MEMORY_WDIO_CUSTOM"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": { "content-type": "application/json; charset=utf-8" },
+        "body": "{\"id\":\"msg_memory_window_custom_extraction_noop\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"Nothing to save.\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"output_tokens\":4}}"
+      }
+    },
+    {
+      "id": "memory-window-active-after-disable",
+      "description": "After Settings is disabled, the current Session keeps the Memory config from creation time.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "After the setting is disabled, continue with the current Session to confirm the frozen Runtime does not hot-update."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_MEMORY_WDIO_ACTIVE_AFTER_DISABLE"],
+        "bodyIncludes": [
+          "E2E_MEMORY_WDIO_ACTIVE_AFTER_DISABLE",
+          "# Memory\n",
+          "MEMORY.md (user's auto-memory, persists across conversations):",
+          "- [Database test policy](database-test-policy.md) — integration tests use isolated databases"
+        ],
+        "bodyExcludes": [
+          "You are selecting memories that will be useful",
+          "You are now acting as the memory extraction subagent",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "msg_memory_window_active_after_disable",
+          "text": "E2E_MEMORY_WDIO_ACTIVE_AFTER_DISABLE_DONE"
+        }
+      }
+    },
+    {
+      "id": "memory-window-disabled-main",
+      "description": "A new Session keeps a plain Main request when Memory is disabled in Settings.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably provide the UI terminal state of the Settings disabled gate; the matcher also rejects any Memory prompt."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_MEMORY_WDIO_DISABLED"],
+        "bodyIncludes": ["E2E_MEMORY_WDIO_DISABLED"],
+        "bodyExcludes": [
+          "# Memory\n",
+          "# Persistent Agent Memory",
+          "user's auto-memory, persists across conversations",
+          "You are selecting memories that will be useful",
+          "You are now acting as the memory extraction subagent",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": { "id": "msg_memory_window_disabled", "text": "E2E_MEMORY_WDIO_DISABLED_DONE" }
+      }
+    }
+  ]
+}

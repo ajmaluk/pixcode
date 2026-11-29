@@ -1,0 +1,18 @@
+name = "pixcode-update-api"
+main = "src/index.js"
+compatibility_date = "2026-11-27"
+
+# The marketing site stays on Cloudflare Pages; this Worker only owns the
+# update API and release artefacts on the same hostname.
+routes = [
+  { pattern = "pixcode.uthakkan.in/api/*", zone_name = "uthakkan.in" },
+  { pattern = "pixcode.uthakkan.in/releases/*", zone_name = "uthakkan.in" },
+]
+
+[[kv_namespaces]]
+binding = "MANIFESTS"
+id = "660e31cdef594c5bbc5a5bc82f2e3a12"
+
+[[r2_buckets]]
+binding = "RELEASES"
+bucket_name = "pixcode-releases"

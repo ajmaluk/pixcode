@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-turn-navigator",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-v4-turn-navigator.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-turn-navigator.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-v4-turn-navigator/tool-secret.txt",
+      "source": "created-by-spec",
+      "description": "The spec writes a fixed Read tool result, used to assert the turn navigator tooltip does not leak the tool body."
+    }
+  ],
+  "requests": [
+    {
+      "id": "v4-turn-navigator-title",
+      "description": "Fixed title-generation response in the Turn navigator case, avoiding title requests mistakenly hitting the main-flow fixture.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not TN case product semantics; a stable response keeps title requests from blocking the main message stream."
+    },
+    {
+      "id": "v4-turn-navigator-tool-call",
+      "description": "TN02 round 1 first returns a Read tool_use, forming real tool-result history used to assert the tooltip does not leak the tool body.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "TN02 needs real tool history, but the navigator summary allows only user + assistant text."
+    },
+    {
+      "id": "v4-turn-navigator-turn1-final",
+      "description": "Fixed closing text after the Read tool_result in TN02 round 1.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The navigator summary needs a stable assistant text excerpt."
+    },
+    {
+      "id": "v4-turn-navigator-turn2-final",
+      "description": "TN01 round 2 uses fixed long text to reach 2+ navigable turns and display the rail.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "TN01/TN03 need stable multi-turn scrollable history."
+    },
+    {
+      "id": "v4-turn-navigator-turn3-final",
+      "description": "TN03 round 3 fixed long text.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "TN03 needs to click a non-current bar and scroll to the target turn."
+    },
+    {
+      "id": "v4-turn-navigator-turn4-final",
+      "description": "TN03 round 4 fixed long text so the current viewport stops at the bottom before clicking an earlier bar.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "TN03 needs 4+ turns to build the non-current bar jump."
+    }
+  ]
+}

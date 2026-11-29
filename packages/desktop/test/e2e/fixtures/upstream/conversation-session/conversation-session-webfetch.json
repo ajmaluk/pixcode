@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-webfetch",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-webfetch.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-conversation-webfetch-title",
+      "description": "Fixed title-generation response for the WebFetch case, so strict case-local replay does not depend on legacy provider-basic.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not O10 product semantics; a stable response keeps title requests from wrongly matching main-flow fixtures."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_WEBFETCH_REQUEST"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-webfetch-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"WebFetch E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-conversation-webfetch-tool-use",
+      "description": "O10 first-segment response: deterministically trigger WebFetch to access this case's MITM stub target.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "tool-use",
+        "source": "synthetic",
+        "syntheticReason": "A real provider does not reliably choose WebFetch; this response triggers it deterministically to specifically verify the agent HttpClientPort successful-fetch loop."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_WEBFETCH_REQUEST"],
+        "bodyIncludes": [
+          "E2E_WEBFETCH_REQUEST",
+          "E2E_WEBFETCH_FINAL_OK",
+          "https://webfetch.e2e.test/e2e-webfetch-success",
+          "WebFetch"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_webfetch_success",
+          "messageId": "msg_e2e_webfetch_tool_use",
+          "name": "WebFetch",
+          "input": {
+            "url": "https://webfetch.e2e.test/e2e-webfetch-success",
+            "prompt": "Extract the e2e marker from the fetched page."
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-webfetch-lite-extraction",
+      "description": "WebFetch internal lite-model request: extract the fixed marker from the MITM stub HTML.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Real lite-model output is uncontrollable; this response returns the extraction result deterministically to verify the WebFetch tool result feeding back to the main model."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "Web page content:",
+          "E2E_WEBFETCH_HTML_MARKER",
+          "Extract the e2e marker from the fetched page."
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"msg_e2e_webfetch_lite\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"E2E_WEBFETCH_EXTRACTED_OK\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":180,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":12,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-conversation-webfetch-final",
+      "description": "O10 final reply: the WebFetch tool_result has entered the subsequent main-model request.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is that the successful WebFetch tool_result enters the continuation; the final text only needs a stable close."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_WEBFETCH_REQUEST",
+          "toolu_e2e_webfetch_success",
+          "E2E_WEBFETCH_EXTRACTED_OK"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "msg_e2e_webfetch_final",
+          "inputTokens": 240,
+          "outputTokens": 12,
+          "text": "E2E_WEBFETCH_FINAL_OK"
+        }
+      }
+    }
+  ]
+}

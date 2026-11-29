@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-preinstalled-tools-real-loopback",
+  "spec": "./test/e2e/conversation-session/conversation-session-preinstalled-tools-real-loopback.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-preinstalled-tools-real-loopback.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-preinstalled-tools-real-loopback/",
+      "source": "created-by-spec",
+      "description": "The isolated directory's real five-tool probe, DOCX/PPTX/DOC, and uncached formula samples; external Python is only used for before preparation, and the plugin main flow uses zcode-python from the actual Agent PATH. The five resources and upgrade archive are stream-read from external artifact paths."
+    }
+  ],
+  "requests": [
+    {
+      "id": "pt-real-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-before-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-before-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-main-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-main-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-python-off-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-python-off-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-python-on-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-python-on-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-qpdf-off-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-qpdf-off-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-qpdf-on-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-qpdf-on-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-pandoc-off-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-pandoc-off-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-pandoc-on-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-pandoc-on-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-poppler-off-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-poppler-off-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-poppler-on-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-poppler-on-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-libreoffice-off-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-libreoffice-off-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-libreoffice-on-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-libreoffice-on-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-fallbacks-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-fallbacks-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-upgrade-before-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-upgrade-before-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-upgrade-after-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-upgrade-after-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-finish-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    },
+    {
+      "id": "pt-real-finish-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix only the provider call that drives real Agent Bash; archive, plugin distribution, document conversion, toggles, and upgrades use actual runtime results."
+    }
+  ]
+}

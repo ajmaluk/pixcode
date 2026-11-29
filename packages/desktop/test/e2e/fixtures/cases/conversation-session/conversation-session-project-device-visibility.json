@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-project-device-visibility",
+  "spec": "./test/e2e/conversation-session/projects/conversation-session-project-device-visibility.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "Only verifies editing and refresh persistence of the device-name display preference; no model request is submitted.",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-project-device-visibility.json"
+  ],
+  "fileFixtures": [],
+  "requests": []
+}

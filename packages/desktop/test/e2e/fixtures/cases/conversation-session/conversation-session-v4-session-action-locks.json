@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-session-action-locks",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-v4-session-action-locks.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-session-action-locks.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-v4-session-action-locks/locks.txt",
+      "source": "created-by-provider-tool",
+      "description": "The fixture drives a single Write to create a two-line file, producing the file summary and the checkpoint needed for undo preview."
+    }
+  ],
+  "requests": [
+    {
+      "id": "session-locks-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of session-lock semantics; the marker only isolates the title request."
+    },
+    {
+      "id": "session-locks-write",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A real provider does not reliably choose a single Write; fix the content so the undo preview lists only one safe file."
+    },
+    {
+      "id": "session-locks-write-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final marker so model text variation does not disturb the baseline assertions before locking."
+    },
+    {
+      "id": "session-locks-running-controlled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The running window must last until both desktop and mobile complete their lock assertions; real provider speed cannot guarantee this."
+    },
+    {
+      "id": "session-locks-compact-controlled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The compact window must last until both desktop and mobile complete lock assertions, without hiding races behind fixed delays."
+    },
+    {
+      "id": "session-locks-mobile-controlled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "While the dialog is open the session must stay running until desktop completes the confirm-key-disabled and hint assertions; real provider speed cannot guarantee this."
+    }
+  ]
+}

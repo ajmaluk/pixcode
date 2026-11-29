@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>E2E account</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font:
+          13px/1.5 system-ui,
+          sans-serif;
+        color: var(--color-text-primary, #1f2328);
+        background: var(--color-background-primary, transparent);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>E2E account</h1>
+    <p id="status">ready</p>
+    <script>
+      // The page calls view tools only through window.pixcode (the MCP App page layer); E2E calls callTool directly in the page.
+      // Note: window.pixcode is a non-configurable global property, so classic scripts cannot declare a same-named const / let at the top level.
+      const host = window.pixcode;
+      host.subscribe(() => {
+        const variables = host.hostContext?.styles?.variables ?? {};
+        for (const [name, value] of Object.entries(variables)) {
+          if (typeof value === "string") document.documentElement.style.setProperty(name, value);
+        }
+      });
+      host.ready().then(() => {
+        document.body.dataset.ready = "true";
+      });
+    </script>
+  </body>
+</html>

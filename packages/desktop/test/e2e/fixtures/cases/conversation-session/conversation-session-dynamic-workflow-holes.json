@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-holes",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-holes.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-holes.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwh-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/FillWorkflowHole; real workflow compilation, running, gap notifications, approval, and gap filling are executed by the Agent, and run IDs are read from real notifications."
+    },
+    {
+      "id": "dwh-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/FillWorkflowHole; real workflow compilation, running, gap notifications, approval, and gap filling are executed by the Agent, and run IDs are read from real notifications."
+    },
+    {
+      "id": "dwh-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/FillWorkflowHole; real workflow compilation, running, gap notifications, approval, and gap filling are executed by the Agent, and run IDs are read from real notifications."
+    },
+    {
+      "id": "dwh-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/FillWorkflowHole; real workflow compilation, running, gap notifications, approval, and gap filling are executed by the Agent, and run IDs are read from real notifications."
+    },
+    {
+      "id": "dwh-hole-waiting",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/FillWorkflowHole; real workflow compilation, running, gap notifications, approval, and gap filling are executed by the Agent, and run IDs are read from real notifications."
+    },
+    {
+      "id": "dwh-fill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/FillWorkflowHole; real workflow compilation, running, gap notifications, approval, and gap filling are executed by the Agent, and run IDs are read from real notifications."
+    },
+    {
+      "id": "dwh-filled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/FillWorkflowHole; real workflow compilation, running, gap notifications, approval, and gap filling are executed by the Agent, and run IDs are read from real notifications."
+    }
+  ]
+}

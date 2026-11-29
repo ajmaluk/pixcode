@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-provider-effective-selection",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-provider-effective-selection.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-provider-effective-selection.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "sr87-effective-selection-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The account proxy once returned a non-streaming title as the main request SSE; this case explicitly registers a JSON title and serves it through the actual replay matcher."
+    },
+    {
+      "id": "r95c-effective-selection-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Only verify the actual request identity, tier, and admission write boundary; model text settles with a fixed reply, and the real plan is not called."
+    },
+    {
+      "id": "sr87-effective-selection-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Only verify the actual request identity, tier, and admission write boundary; model text settles with a fixed reply, and the real plan is not called."
+    }
+  ]
+}

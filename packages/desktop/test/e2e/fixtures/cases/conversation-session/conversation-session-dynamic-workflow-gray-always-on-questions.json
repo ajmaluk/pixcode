@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-questions",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-questions.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-questions.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwq-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+    },
+    {
+      "id": "dwq-agent-ask",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answer: first ask via escalate, then conclude after receiving the answer; the subagent session, parking, answer return, and run progression still go through the real run engine."
+    },
+    {
+      "id": "dwq-agent-resumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answer: first ask via escalate, then conclude after receiving the answer; the subagent session, parking, answer return, and run progression still go through the real run engine."
+    },
+    {
+      "id": "dwq-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+    },
+    {
+      "id": "dwq-seen",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+    },
+    {
+      "id": "dwq-resolve",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+    },
+    {
+      "id": "dwq-resolved",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+    },
+    {
+      "id": "dwq-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+    },
+    {
+      "id": "dwq-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+    },
+    {
+      "id": "dwq-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+    }
+  ]
+}

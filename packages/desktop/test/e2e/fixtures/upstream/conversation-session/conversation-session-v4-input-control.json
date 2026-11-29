@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-input-control",
+  "spec": "./test/e2e/conversation-session/composer/conversation-session-v4-input-control.test.ts",
+  "fixtures": [
+    {
+      "id": "v4-input-control-title",
+      "description": "Case-local title-generation response for E2E_V4_INPUT_CONTROL_SEED's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "E2E_V4_INPUT_CONTROL_SEED's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_V4_INPUT_CONTROL_SEED"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-input-control-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"V4 Input Control E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "v4-input-control-seed",
+      "description": "M4 setAutoDrain/setFollowupMode gate: fixed first-turn reply establishing a session that can bind a pane.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The input-control toggles only need an existing session to render; the first-turn text is fixed."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_V4_INPUT_CONTROL_SEED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-input-control-seed",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "V4_INPUT_CONTROL_SEED_OK"
+        }
+      }
+    }
+  ]
+}

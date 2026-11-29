@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-rewind-compact-extended",
+  "spec": "./test/e2e/conversation-session/editing/conversation-session-v4-rewind-compact-extended.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-rewind-compact-extended.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "pv4-18-title",
+      "description": "PV4-18 attachment edit case-local title.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title does not affect attachment branch-cut semantics."
+    },
+    {
+      "id": "pv4-18-original",
+      "description": "PV4-18 original attachment reply before compact.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Moved out of the active branch by the same-session branch cut."
+    },
+    {
+      "id": "pv4-18-compact",
+      "description": "PV4-18 stable compact summary covering the attachment turn.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove a compact-covered attachment edit does not fork."
+    },
+    {
+      "id": "pv4-18-edited",
+      "description": "PV4-18 reply after replaying the canonical attachment ref.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The new provider request must carry both the edited text and the original attachment."
+    },
+    {
+      "id": "pv4-19-title",
+      "description": "PV4-19 multiple compact case-local title.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of boundary selection."
+    },
+    {
+      "id": "pv4-19-first",
+      "description": "PV4-19 round 1 reply.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Establish the first compact boundary that must still be preserved."
+    },
+    {
+      "id": "pv4-19-compact-first",
+      "description": "PV4-19 first compact summary, still valid before the edit target.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The cold follow-up must still see PV4_19_FIRST_SUMMARY."
+    },
+    {
+      "id": "pv4-19-second-original",
+      "description": "PV4-19 original reply of the latest input covered by the second compact.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After editing it must leave active/cold/provider history."
+    },
+    {
+      "id": "pv4-19-compact-second",
+      "description": "PV4-19 second compact summary, which should be invalid after the cross-boundary edit.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The cold follow-up must no longer see PV4_19_SECOND_SUMMARY."
+    },
+    {
+      "id": "pv4-19-second-edited",
+      "description": "PV4-19 new round-2 reply after the same-session branch cut.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove replay follows the edited intent after crossing the latest boundary."
+    },
+    {
+      "id": "pv4-19-followup",
+      "description": "PV4-19 follow-up reply after cold restore.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Capture the request body and assert the first summary is preserved while the second summary/old input is invalid."
+    }
+  ]
+}

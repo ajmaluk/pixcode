@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "highspeed-owner-compat",
+  "spec": "./test/e2e/coding-plan/highspeed/highspeed-owner-compat.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "stdio-preload",
+      "path": "./test/e2e/fixtures/highspeed-owner/legacy-capability-preload.mjs",
+      "purpose": "After the real CLI starts, hides new capabilities, checks the outbound fields of the Host's three entries, and returns noop; only boolean evidence is written and no model runs."
+    }
+  ],
+  "requests": []
+}

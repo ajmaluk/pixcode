@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-queue-operations",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-queue-operations.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-queue-operations.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "queue-block-question",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Really admit two queued items first, then release the tool call to enter a blocking interaction, verifying the delete command and subsequent consumption."
+    },
+    {
+      "id": "queue-block-question-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Really admit two queued items first, then release the tool call to enter a blocking interaction, verifying the delete command and subsequent consumption."
+    },
+    {
+      "id": "queue-block-permission",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Really admit two queued items first, then release the tool call to enter a blocking interaction, verifying the delete command and subsequent consumption."
+    },
+    {
+      "id": "queue-block-permission-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Really admit two queued items first, then release the tool call to enter a blocking interaction, verifying the delete command and subsequent consumption."
+    },
+    {
+      "id": "title-e2e_queue_ops_",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the upstream reply and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    },
+    {
+      "id": "slow-e2e_queue_ops_",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix the upstream reply and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    },
+    {
+      "id": "reply-e2e_queue_ops_",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the upstream completion marker and action window; model selection, thought level, queue, Edit/Fork, and the real Read tool are still executed by the app and verified through request capture."
+    }
+  ]
+}

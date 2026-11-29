@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-transcript",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-transcript.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-transcript.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwt-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, and run engine (world.run really executes commands and writes the journal), subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwt-agent",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The reviewer subagent's answer is suspended on a latch; while the run stays in the second stage, assert the script transcript's running state, then release it explicitly from the test without relying on a fixed response delay."
+    },
+    {
+      "id": "dwt-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, and run engine (world.run really executes commands and writes the journal), subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwt-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, and run engine (world.run really executes commands and writes the journal), subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwt-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, and run engine (world.run really executes commands and writes the journal), subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwt-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, and run engine (world.run really executes commands and writes the journal), subagent sessions, and completion notifications are executed by the Agent."
+    }
+  ]
+}

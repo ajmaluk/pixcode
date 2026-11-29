@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "provider-key-native-open",
+  "spec": "./test/e2e/settings/providers/provider-key-native-open.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "app-data-seed",
+      "path": "provider_config.json",
+      "purpose": "Isolates the normal/Coding Plan Key provider; the only link points to a local temporary canary and opens in the real system browser without requesting a model or operating the account."
+    }
+  ],
+  "requests": []
+}

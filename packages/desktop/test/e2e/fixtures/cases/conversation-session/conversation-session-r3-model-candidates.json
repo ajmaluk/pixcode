@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-model-candidates",
+  "spec": "./test/e2e/conversation-session/remote/configuration/conversation-session-r3-model-candidates.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-model-candidates.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-cands-reconnect-title",
+      "description": "Title helper response for the R3 model candidates task.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the cold-resume assertion."
+    },
+    {
+      "id": "r3-cands-reconnect-main",
+      "description": "Generic first-send and follow-up response for R3 model candidates.",
+      "kind": "main",
+      "timingPolicy": "slow-stream",
+      "source": "synthetic",
+      "syntheticReason": "Both the first send and cold-resume follow-up only need to complete stably; routing is asserted from task history."
+    }
+  ]
+}

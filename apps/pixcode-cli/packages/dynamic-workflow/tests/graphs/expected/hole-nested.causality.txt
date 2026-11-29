@@ -1,0 +1,17 @@
+phase unphased
+phase hole#0c74657b "Decide groups" @15:20
+lane main
+lane actor#1 "Surveyor" @14:22
+lane hole#0c74657b/actor#1 "Grouper" @16:23
+lane actor#2 "Executor" @20:8
+region seq#1 seq
+step ask#1 ask "Surveyor" @14:40 lane=actor#1 phase=unphased region=seq#1 always
+step hole#0c74657b/ask#1 ask "Grouper" @16:40 lane=hole#0c74657b/actor#1 phase=hole#0c74657b region=seq#1 always fill=hole#0c74657b
+step hole#2288ec75 hole "Decide order" @17:23 lane=main phase=hole#0c74657b region=seq#1 always fill=hole#0c74657b
+step ask#2 ask "Executor" @20:26 lane=actor#2 phase=unphased region=seq#1 always
+edge ask#1 -> hole#0c74657b/ask#1 data always exact
+edge hole#0c74657b/ask#1 -> hole#2288ec75 data always exact
+edge hole#2288ec75 -> ask#2 data always exact
+phase-edge unphased -> hole#0c74657b data always
+phase-edge hole#0c74657b -> unphased data always
+sink ask#2

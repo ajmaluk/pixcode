@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "caseName": "plugin-extension-entries",
+  "spec": "./test/e2e/plugins/extensions/plugin-extension-entries.test.ts",
+  "fileFixtures": ["./test/e2e/fixtures/fs/plugins/plugin-extension-entries"],
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/plugin-management/plugin-extension-entries.json"
+  ],
+  "requests": [
+    {
+      "id": "plugin-extension-entries-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "note": "Migrated from upstream-title-generic in provider-basic.json; the title is not asserted by this case.",
+      "syntheticReason": "Reuses the existing fixed title helper response; the title is not asserted by this case and matches on a dedicated prompt marker so background title requests do not consume the main business response."
+    },
+    {
+      "id": "plugin-extension-entries-1",
+      "kind": "main",
+      "source": "recorded",
+      "timingPolicy": "fast-text",
+      "note": "Migrated from upstream-provider-basic in provider-basic.json; the response content and chunking remain unchanged."
+    }
+  ]
+}

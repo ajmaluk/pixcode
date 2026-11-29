@@ -1,0 +1,3 @@
+# Cloudflare Pages resolves /terms from terms.html automatically (clean URL) and
+# 308-redirects /terms.html back to /terms, so no rewrite rules are needed.
+/home    /    301

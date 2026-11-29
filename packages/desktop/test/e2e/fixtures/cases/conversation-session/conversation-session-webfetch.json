@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-webfetch",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-webfetch.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-webfetch.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-conversation-webfetch-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not O10 product semantics; a stable response keeps title requests from wrongly matching main-flow fixtures."
+    },
+    {
+      "id": "upstream-conversation-webfetch-tool-use",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "A real provider does not reliably choose WebFetch; this response triggers it deterministically to specifically verify the agent HttpClientPort successful-fetch loop."
+    },
+    {
+      "id": "upstream-conversation-webfetch-lite-extraction",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Real lite-model output is uncontrollable; this response returns the extraction result deterministically to verify the WebFetch tool result feeding back to the main model."
+    },
+    {
+      "id": "upstream-conversation-webfetch-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that the successful WebFetch tool_result enters the continuation; the final text only needs a stable close."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-preinstalled-tools-remote-context",
+  "spec": "./test/e2e/conversation-session/conversation-session-preinstalled-tools-remote-context.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-preinstalled-tools-remote-context.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "lop-remote-first",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the remote first turn to launch the real Agent; isolation is asserted from the container process environment."
+    }
+  ]
+}

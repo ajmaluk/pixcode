@@ -1,0 +1,366 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-mcp-async-startup-wait",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-mcp-async-startup-wait.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-mcp-async-startup-wait.json"
+  ],
+  "fileFixtures": [
+    "./test/e2e/fixtures/fs/conversation-session/mcp-native-retraction.txt",
+    "./test/e2e/fixtures/fs/conversation-session/mcp-native-failed-reminder.txt",
+    "./test/e2e/fixtures/fs/conversation-session/mcp-native-failed-search.txt"
+  ],
+  "requests": [
+    {
+      "id": "conversation-session-mcp-async-startup-wait-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title sidecar must have an explicit response so it does not depend on a legacy fixture or trigger background network retries."
+    },
+    {
+      "id": "conversation-session-mcp-async-startup-wait-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably trigger ToolSearch to verify live search waiting and a real stdio connection; this does not prove the model chooses search on its own."
+    },
+    {
+      "id": "conversation-session-mcp-async-startup-wait-ping",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify live search results enter the next step and trigger a real stdio tools/call."
+    },
+    {
+      "id": "conversation-session-mcp-async-startup-wait-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the post-ready MCP call result enters the provider continuation."
+    },
+    {
+      "id": "mcp-hot-config-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model actions to verify disk hot updates, real stdio execution, and tool projection in the same session."
+    },
+    {
+      "id": "mcp-hot-config-ping",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model actions to verify disk hot updates, real stdio execution, and tool projection in the same session."
+    },
+    {
+      "id": "mcp-hot-config-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model actions to verify disk hot updates, real stdio execution, and tool projection in the same session."
+    },
+    {
+      "id": "mcp-remote-ready-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; verify real HTTP/SSE stream drops, pending directory search, shared recovery tasks, and tool execution."
+    },
+    {
+      "id": "mcp-remote-ready-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; verify real HTTP/SSE stream drops, pending directory search, shared recovery tasks, and tool execution."
+    },
+    {
+      "id": "mcp-remote-recovery-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; verify real HTTP/SSE stream drops, pending directory search, shared recovery tasks, and tool execution."
+    },
+    {
+      "id": "mcp-remote-recovery-pings",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; verify real HTTP/SSE stream drops, pending directory search, shared recovery tasks, and tool execution."
+    },
+    {
+      "id": "mcp-remote-recovery-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; verify real HTTP/SSE stream drops, pending directory search, shared recovery tasks, and tool execution."
+    },
+    {
+      "id": "mcp-native-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; verify real connections and the final Native HTTP request."
+    },
+    {
+      "id": "mcp-native-ping",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; verify real connections and the final Native HTTP request."
+    },
+    {
+      "id": "mcp-native-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; verify real connections and the final Native HTTP request."
+    },
+    {
+      "id": "mcp-native-resident",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; verify real connections and the final Native HTTP request."
+    },
+    {
+      "id": "mcp-native-removed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; verify real connections and the final Native HTTP request."
+    },
+    {
+      "id": "mcp-native-cold-check",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-cold-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-restored-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-restored-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-restored-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-expired-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-expired-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-exhaust-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-exhaust-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-failed-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-failed-check",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-failed-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-plugin-installed-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model search and calls; real UI install/start/stop/uninstall, config subscription, and MCP execution are not simulated."
+    },
+    {
+      "id": "mcp-plugin-installed-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model search and calls; real UI install/start/stop/uninstall, config subscription, and MCP execution are not simulated."
+    },
+    {
+      "id": "mcp-plugin-installed-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model search and calls; real UI install/start/stop/uninstall, config subscription, and MCP execution are not simulated."
+    },
+    {
+      "id": "mcp-plugin-disabled-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model search and calls; real UI install/start/stop/uninstall, config subscription, and MCP execution are not simulated."
+    },
+    {
+      "id": "mcp-plugin-disabled-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model search and calls; real UI install/start/stop/uninstall, config subscription, and MCP execution are not simulated."
+    },
+    {
+      "id": "mcp-plugin-enabled-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model search and calls; real UI install/start/stop/uninstall, config subscription, and MCP execution are not simulated."
+    },
+    {
+      "id": "mcp-plugin-enabled-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model search and calls; real UI install/start/stop/uninstall, config subscription, and MCP execution are not simulated."
+    },
+    {
+      "id": "mcp-plugin-enabled-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model search and calls; real UI install/start/stop/uninstall, config subscription, and MCP execution are not simulated."
+    },
+    {
+      "id": "mcp-plugin-uninstalled-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model search and calls; real UI install/start/stop/uninstall, config subscription, and MCP execution are not simulated."
+    },
+    {
+      "id": "mcp-plugin-uninstalled-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model search and calls; real UI install/start/stop/uninstall, config subscription, and MCP execution are not simulated."
+    },
+    {
+      "id": "mcp-native-protocol-error-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model actions; after real HTTP execution, return an identically worded JSON-RPC error to verify no replay and the Native error body."
+    },
+    {
+      "id": "mcp-native-protocol-error-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model actions; after real HTTP execution, return an identically worded JSON-RPC error to verify no replay and the Native error body."
+    },
+    {
+      "id": "mcp-native-settings-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Probe recovery of real settings does not disturb the existing conversation; precisely check the Native reference, schema, absence of false status announcements, and real calls."
+    },
+    {
+      "id": "mcp-native-settings-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Probe recovery of real settings does not disturb the existing conversation; precisely check the Native reference, schema, absence of false status announcements, and real calls."
+    },
+    {
+      "id": "mcp-native-settings-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Probe recovery of real settings does not disturb the existing conversation; precisely check the Native reference, schema, absence of false status announcements, and real calls."
+    },
+    {
+      "id": "mcp-native-discovery-search",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-discovery-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcp-native-discovery-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model action; real MCP, cold resume, and built-in tool chains are executed by the product, and the final Native HTTP request and server-side effects are checked."
+    },
+    {
+      "id": "mcpw11-wait",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model actions to verify WaitForMcpServers' fixed definition, wait result, and latching when ToolSearch is disabled, plus the real stdio call once ready."
+    },
+    {
+      "id": "mcpw11-ping",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model actions to verify WaitForMcpServers' fixed definition, wait result, and latching when ToolSearch is disabled, plus the real stdio call once ready."
+    },
+    {
+      "id": "mcpw11-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control model actions to verify WaitForMcpServers' fixed definition, wait result, and latching when ToolSearch is disabled, plus the real stdio call once ready."
+    }
+  ]
+}

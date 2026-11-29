@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-opus47-anthropic-adaptive-reasoning",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-opus47-anthropic-adaptive-reasoning.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-opus47-anthropic-adaptive-reasoning.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "opus47-anthropic-adaptive-reasoning-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match the medium/max business fixture."
+    },
+    {
+      "id": "opus47-anthropic-adaptive-reasoning-medium-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is provider/model identity, Anthropic transport, and the medium adaptive request body; the response only needs to complete reliably and contain the agreed text."
+    },
+    {
+      "id": "opus47-anthropic-adaptive-reasoning-max-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the Anthropic adaptive thinking of later requests after switching to max under the same provider/model; the response only needs to complete reliably and contain the agreed text."
+    }
+  ]
+}

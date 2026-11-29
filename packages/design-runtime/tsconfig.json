@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // Runtime scripts execute inside the guest page and require DOM types; host side only uses pure functions and types.
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "lib": ["es2024", "dom", "dom.iterable"]
+  },
+  "include": ["src"]
+}

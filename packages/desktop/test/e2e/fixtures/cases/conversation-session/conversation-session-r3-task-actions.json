@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-task-actions",
+  "spec": "./test/e2e/conversation-session/remote/execution/conversation-session-r3-task-actions.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-task-actions.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-tact-local-title",
+      "description": "The local control uses the default Anthropic-compatible Provider; after really creating a local task, verify remote pinning/archiving does not pollute it.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The local control uses the default Anthropic-compatible Provider; after really creating a local task, verify remote pin/archive does not contaminate it."
+    },
+    {
+      "id": "r3-tact-local-reply",
+      "description": "The local control uses the default Anthropic-compatible Provider; after really creating a local task, verify remote pinning/archiving does not pollute it.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The local control uses the default Anthropic-compatible Provider; after really creating a local task, verify remote pin/archive does not contaminate it."
+    },
+    {
+      "id": "r3-tact-reconnect-title",
+      "description": "Title helper response for the R3 task actions task.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the cold-resume assertion."
+    },
+    {
+      "id": "r3-tact-reconnect-main",
+      "description": "Generic first-send and follow-up response for R3 task actions.",
+      "kind": "main",
+      "timingPolicy": "slow-stream",
+      "source": "synthetic",
+      "syntheticReason": "Both the first send and cold-resume follow-up only need to complete stably; routing is asserted from task history."
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plan-file-compact-continuity",
+  "spec": "./test/e2e/conversation-session/planning/conversation-session-plan-file-compact-continuity.test.ts",
+  "fixtures": [
+    {
+      "id": "conversation-session-plan-file-compact-continuity-title-sidecar",
+      "description": "Title sidecar response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-plan-file-compact-enter-plan-call",
+      "description": "First request reliably returns an EnterPlanMode tool call to create the pre-approval plan mode state.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Need to reliably create the plan mode state without depending on whether the real model chooses EnterPlanMode."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PLAN_FILE_COMPACT_CONTINUITY"],
+        "bodyIncludes": [
+          "E2E_PLAN_FILE_COMPACT_CONTINUITY",
+          "E2E_PLAN_FILE_COMPACT_ENTER_PLAN",
+          "E2E_PLAN_FILE_COMPACT_EXIT_PLAN"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_plan_file_compact_enter_plan_mode",
+          "name": "EnterPlanMode",
+          "input": {}
+        }
+      }
+    },
+    {
+      "id": "upstream-plan-file-compact-exit-plan-call",
+      "description": "Return an ExitPlanMode tool call after entering plan mode to trigger the approval dialog with a unique plan marker.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Need to reliably trigger the ExitPlanMode approval dialog and make the approved plan content traceable in file and post-compact requests."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_PLAN_FILE_COMPACT_EXIT_PLAN",
+          "toolu_e2e_plan_file_compact_enter_plan_mode"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_plan_file_compact_exit_plan_mode",
+          "name": "ExitPlanMode",
+          "input": {
+            "plan": "E2E_PLAN_FILE_COMPACT_PLAN_BODY: 1. Persist the approved plan under .pixcode/plans. 2. Preserve the plan through manual compact via plan_file_reference."
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-plan-file-compact-approval-final",
+      "description": "Return fixed text after the user approves the plan so the approval round reaches completed.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The reply content after approval is not the core of this case; it only needs to end the current round reliably while keeping the provider-visible approved plan."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "toolu_e2e_plan_file_compact_exit_plan_mode",
+          "User has approved your plan",
+          "E2E_PLAN_FILE_COMPACT_PLAN_BODY"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-plan-file-compact-approval-final",
+          "inputTokens": 192,
+          "outputTokens": 12,
+          "text": "upstream-e2e-ok"
+        }
+      }
+    },
+    {
+      "id": "upstream-plan-file-compact-checkpoint-final",
+      "description": "Append a plain message round after approval so manual compact has more than two compactable rounds.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The current compact policy skips overly short history; the checkpoint only reliably satisfies the compact entry condition."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PLAN_FILE_COMPACT_CHECKPOINT"],
+        "bodyIncludes": ["E2E_PLAN_FILE_COMPACT_CHECKPOINT", "E2E_PLAN_FILE_COMPACT_PLAN_BODY"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-plan-file-compact-checkpoint-final",
+          "inputTokens": 224,
+          "outputTokens": 12,
+          "text": "upstream-e2e-ok"
+        }
+      }
+    },
+    {
+      "id": "upstream-plan-file-compact-summary-success",
+      "description": "Streaming Anthropic-compatible response for a successful manual /compact.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "This case focuses on plan_file_reference being re-injected after compact; the summary text only needs to complete compact reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_PLAN_FILE_COMPACT_PLAN_BODY",
+          "E2E_PLAN_FILE_COMPACT_CHECKPOINT",
+          "\"stream\":true"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "delayMs": 200,
+        "text": {
+          "id": "upstream-e2e-plan-file-compact-summary-success",
+          "inputTokens": 256,
+          "outputTokens": 64,
+          "text": "<analysis>Manual compact summarized the approved plan and checkpoint turn.</analysis>\n\n<summary>The user approved E2E_PLAN_FILE_COMPACT_PLAN_BODY and then sent E2E_PLAN_FILE_COMPACT_CHECKPOINT before manual compact.</summary>"
+        }
+      }
+    },
+    {
+      "id": "upstream-plan-file-compact-post-compact-final",
+      "description": "The plain request after compact completes must include plan_file_reference and the full plan marker again.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core contract is the provider-visible request content; the reply text only needs to end the later rounds reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PLAN_FILE_COMPACT_AFTER"],
+        "bodyIncludes": [
+          "E2E_PLAN_FILE_COMPACT_AFTER",
+          "A plan file exists from plan mode at:",
+          "Plan contents:",
+          ".pixcode",
+          "plans",
+          "E2E_PLAN_FILE_COMPACT_PLAN_BODY",
+          "If this plan is relevant to the current work and not already complete, continue working on it."
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-plan-file-compact-post-compact-final",
+          "inputTokens": 256,
+          "outputTokens": 12,
+          "text": "upstream-e2e-ok"
+        }
+      }
+    }
+  ]
+}

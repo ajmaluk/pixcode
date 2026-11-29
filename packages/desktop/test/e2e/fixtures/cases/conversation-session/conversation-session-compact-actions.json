@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-compact-actions",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-compact-actions.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-compact-actions.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "Prerequisite file for the real Read tool."
+    }
+  ],
+  "requests": [
+    {
+      "id": "title-E2E_COMPACTING_ACTIONS",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the compaction, tool, and queue responses from the original replay; the real Agent executes commands and state transitions, and slow streaming only exposes the compacting action window."
+    },
+    {
+      "id": "reply-E2E_COMPACTING_ACTIONS_PREP",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix upstream completion markers and action windows; model selection, thinking tier, queue, Edit/Fork, and the real Read tool are still executed by the app and checked through request captures."
+    },
+    {
+      "id": "upstream-compact-actions-slow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The compact stream waits for explicit release before emitting the summary and finishes only after the real queue and repeated-command operations complete, without masking races with fixed delays."
+    },
+    {
+      "id": "reply-E2E_COMPACTING_ACTIONS_TEXT",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix upstream completion markers and action windows; model selection, thinking tier, queue, Edit/Fork, and the real Read tool are still executed by the app and checked through request captures."
+    },
+    {
+      "id": "upstream-manual-actions-queued-goal-continuation",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the compaction, tool, and queue responses from the original replay; the real Agent executes commands and state transitions, and slow streaming only exposes the compacting action window."
+    },
+    {
+      "id": "upstream-manual-actions-queued-goal-verifier-passed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the compaction, tool, and queue responses from the original replay; the real Agent executes commands and state transitions, and slow streaming only exposes the compacting action window."
+    },
+    {
+      "id": "upstream-conversation-readonly-tool-call",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The read-only tool first stage builds stable tool_use/tool_result history; tool behavior is determined by the local file fixture and does not depend on real model selection."
+    }
+  ]
+}

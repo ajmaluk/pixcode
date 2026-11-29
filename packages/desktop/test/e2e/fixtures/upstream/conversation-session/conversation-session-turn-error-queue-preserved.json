@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-turn-error-queue-preserved",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-turn-error-queue-preserved.test.ts",
+  "fixtures": [
+    {
+      "id": "turn-error-queue-preserved-title-sidecar",
+      "description": "Title sidecar response for this case, preventing strict replay from depending on legacy fixtures.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the session_title sidecar lacks a fixture; fix the title response to isolate title generation, since the main case does not verify title content."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"msg_turn-error-queue-preserved-title-sidecar\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"E2E regression task\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"output_tokens\":8}}"
+      }
+    },
+    {
+      "id": "turn-error-queue-preserved-source-500",
+      "description": "N05: the main turn returns a 500 JSON error after the queue-admission window.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fault-stream",
+        "source": "synthetic",
+        "syntheticReason": "Real provider 500 response timing is unpredictable; delayMs only reliably creates the running admission window to verify the queue-retention contract of the error terminal state."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TURN_ERROR_QUEUE_SOURCE"],
+        "bodyIncludes": ["E2E_TURN_ERROR_QUEUE_SOURCE"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "delayMs": 3000,
+        "statusCode": 500,
+        "statusMessage": "Internal Server Error",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"error\":{\"message\":\"synthetic provider failure\",\"type\":\"provider_error\",\"code\":\"e2e_turn_error\"}}"
+      }
+    },
+    {
+      "id": "turn-error-queue-preserved-followup",
+      "description": "NQ: the head input after the error is explicitly continued and consumed successfully.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The recovery path needs a fixed assistant sentinel, proving the queue is not lost and is sent only after explicit continuation."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TURN_ERROR_QUEUE_FOLLOWUP"],
+        "bodyIncludes": ["E2E_TURN_ERROR_QUEUE_FOLLOWUP"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "turn-error-queue-preserved-followup",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "TURN_ERROR_QUEUE_RECOVERED"
+        }
+      }
+    }
+  ]
+}

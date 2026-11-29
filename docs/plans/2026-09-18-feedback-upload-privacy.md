@@ -1,0 +1,78 @@
+# User feedback and worksheet uploading of privacy optimization implementation plan
+
+> 2026-09-29 Default update: new feedback logs are selected by default and can be cancelled manually, as requested by the user; FB-PRIV-01/08 It's not like you're going to be able to use it to change the default open and cancel. FB-PRIV-02 Retention of the claim at the time of submission. This default is synchronized with the receiving and inspection matrix, and the current default behaviour is used `docs/feedback-simplified-flow.md` The log collection and de-sensitization borders remain unchanged, subject to this.
+
+> Status: Achieved and client validation completed, not yet published. Branch `codex/sensitive-upload-privacy` baseline `efcec33905`.
+
+**Target:** Worksheets only carry user-identified descriptions/contacts/photograms and information on necessary equipment; Optional logs are default-opened, can be cancelled, clearly limit the scope of collection and ensure that all feedback archive paths are unified and dissensitized. ** Structure:** shared provided no I/O The feedback text de-sensitization strategy; The only feedback field for service is to maintain diagnostic archive collection, filtering, dissensitisation, ZIP and clean-up (a) Injecting additional sources of diagnostic logs with disktop; UI is responsible only for displaying drafts and submitting options. Retain existing worksheets/annex agreements and backstage assignments owner. **Technology:** TypeScript, Node fs/promises, yazl, React, Vitest, Electron E2E.
+
+## Scope and decision-making
+
+Users have made it clear that "Present here, read only user feedback/worksheets to report here": warehouse snapshots, automatic telemetry, model requests, remote control protocols do not change. Code change layer includes draft-default, validation, commit-effect, presentation. Privacy optimization cannot be a substitute for service-end retention periods, access authorizations, removal mechanisms and legal confirmations.
+
+- The new feedback log is defaulted to open and can be cancelled; All help, task, error, remote connection portals are consistent, and the false in the draft cannot be overwritten. Restores the same backstage job to keep the user 's choice when submitting.
+- Do not automatically screen the feedback when it is opened. (a) Retain the selection of files, paste, drag, preview and delete; Images are checked by the user, and the text is clear.
+- Upload archive only accept app `logs/`, desktop CLI `log/`, CUA `*.exit.log` The text log on the same day; Excludes database, configuration, rollout, session body, binary and symbolic links. Alternative realization follows the same strategy and is omitted when sources are missing.
+- Single files up to 8 MiB and complete packages up to 32 MiB, compact up to 2 MiB; (b) The normal log has a limit of retention to identify the full records with tails and de-sensitization; The configuration and memory record still requires a full resolution. Depth/quantity of depth. See the latest boundary. [Feedback diagnostic log uploads borders](../feedback-log-export-alignment.md).
+- Structured logs are gradually deleted from key, text/message/tool input output phrases, text recognition of common documents, private keys, URL (a) A certificate and a user directory; Encoding does not support, binary, unreadable, and does not copy the original file to the bottom.
+- (b) Automatic de-sensitization of the template for de-exclusion; Removes the list of hidden additional models. User body and contact fields maintain user intent, and common documents in the title/description are protected by the service-end before sending, without changing the contact details offered by the user.
+- (b) Local manual "export logs" to retain the original contract; It no longer serves as a full source of feedback for uploading.
+
+## Impact briefing
+
+| UI entrance                                                             | Draft own / Default                                                                                    | Submit / Authority own                                       | Modes and Non Variables                                               |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | --------------------------------------------------------------------- |
+| Help menu, task menu, chat/subscription error, remote connection failed | feedbackStore → FeedbackSubmitForm; Log true (can cancel), empty picture                               | feedbackSubmissionJob → feedbackService → FeedbackHttpClient | Use local services; Mobile unsuppleted remains on the existing border |
+| New Feedback/ Functional Proposal                                       | Individual drafts: new feedback default open logs, independent functional recommendations without logs | Ibid.                                                        | User can edit descriptions and check attachments                      |
+| Backstage mission resumed.                                              | job.formDraft Snapshot at Submission                                                                   | ♪ I'm not sure ♪ ♪ I'm not sure ♪ jobId Positioning          | Without prejudice to other job, do not recaptulate                    |
+| Supplementary work orders                                               | User Select Attachments and Text                                                                       | feedbackService                                              | Do not add automatic collection                                       |
+| Local Export Log                                                        | User Visible Export                                                                                    | desktop exportLogs                                           | Not affected by the white list of feedback sources                    |
+
+Check relationships: UI Default/Automated Screenshot job.includeLogs → prepareCompactLogArchive /services fallback ZIP → uploadFile; Automatic Context create/comment HTTP. Status owner maintains the current layer, no new queue. Login token/deviceMid Used for existing identification, not in the log archive.
+
+Codegraph tool is not currently available; Cross-validation of the two layers (Depth 2) with precise source call points and not all static deliverables are considered operational impacts. The functional chart lacks a specific node for the feedback upload recorded as: graph-drift-candidate;`.agents` Currently read-only, it is recommended that the upload boundary be subsequently registered and that blockage repairs not be maintained with a map.
+
+## Implementation steps
+
+1. **Specifics and examples (this document and available feedbackspec)**: update defaults/archiving ranges/interviews/automatic context; Please specify the data allowed, the borders compatible and the examples used. Change the code after completion.
+2. **Return first**: new dissensitization examples for feedback text in shared; services `compactLogArchive.test.ts` Add Embedded JSON, database/rollout, binary/link, expired/overweight, ZIP Byte content checks; desktop `exportLogs.test.ts` Update feedback assertions, retain manual export assertions; UI overwhelms default openings, cancels and submits to entry points, and resumes backstages. Run and record the expected failure first.
+3. **Unified Feedback Archive**: new servicees `feedbackLogArchive.ts` And sared `feedbackPrivacy.ts`; compact/full Fallback is the same caller as the desktop feedback injection; It's got an amphibious reading file, dissensitized. ZIP And, abnormally clean-up. Original manual export remains independent.
+4. ** Forms and worksheets**: uniform question feedback portals are defaulted on, can be cancelled, and not automatically intercepted; Update the Chinese-English privacy tips; Removes hidden model lists, cleans automatic templates and service-end text exports, and clears the attachment file name path section.
+5. ** Integrated validation and review **: all content of synthetic sensitive markers checked for decompression; Worksheets require the use of mocks without submitting real feedback. Runs affected Vitast, typecheck, lint, architecture: check --changed; desktop/mobile Share Form Interactive Press E2E Capacity validation. Environmental obstruction is clearly documented and not claimed to be covered.
+6. ** Delivery**: inspection of diff and references, confirmation of no snapshot/telemetry changes; Local committee; No push, don't create MR.
+
+## Receiving and Inspection Matrix and E2E Handover.
+
+| Case ID    | Status/action                                                              | The assertion.                                                                                                                      | Evidence                             |
+| ---------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| FB-PRIV-01 | New feedback, automatic access points                                      | Log default open and cancelable without automatic Capture call                                                                      | UI Test + E2E                        |
+| FB-PRIV-02 | Default / Cancel Submit / Restore Backstage Job                            | Only upload this selection attachment and resume retention of the original selection                                                | job/UI Test + service mark E2E       |
+| FB-PRIV-03 | full/compact/desktop Archive                                               | SQLite, configuration, rollout, symlink, binary, expired/overweight file does not appear                                            | Temporary Directory + ZIP Unpressure |
+| FB-PRIV-04 | Embedded JSON/Converted Strings/ Multi-Link Private Keys/Authorization/URL | Synthetic secret does not appear in any ZIP entry                                                                                   | shared + ZIP Return                  |
+| FB-PRIV-05 | Diagnosis prompt/messages/tool data                                        | Body removed, event type/ error code/count available                                                                                | Text desensitization test            |
+| FB-PRIV-06 | Worksheet creation and supplementation                                     | title/description (b) Common document cleansing; The user enters and the visible text is intended to be retained; \_Other Organiser | service/UI mock HTTP                 |
+| FB-PRIV-07 | Local Export/Cancel/Failed                                                 | Manual export compatibility; Failed to archive clean-up; Create Unset Attachment                                                    | ♪ Back to where it came from ♪       |
+| FB-PRIV-08 | Desktop/cellular, Chinese/English                                          | Switches have the same meaning and hint and are accessible on narrow screens; Cell phone unsuppled                                  | Share UI+ E2E                        |
+
+Main dimensions: source desktop/fallback Log default-on/off/restored, document text/bi-digital/link/expired/exceeded, authorized new/backstage restoration, language/visibility. Cutters: warehouse snapshots and telemetry followed user instructions excruded; No model provider, all flute Calcchu, uploading privacy strategy has nothing to do with provider; Interception is not automatic and is restricted by the active selection and preview of the hint. E2E Use local mock services and temporary log catalogues without contact with real accounts/worksheets; New Examples Only manual-review/pending, do not automatically correct.
+
+FB-PRIV-02 Add: Mount real in the Chromium window `FeedbackSubmitForm` submit helper and backstage job, replace only `IFeedbackService` For memory mock. Default submission must call archive and log upload; Submission after cancellation must be filed/uploaded in zero; Real job unmount and press when creating failed jobId Resume, continue when resubmitted true/false. Confirms zero call with the job final, and cannot wait for short time out. This is an example of Renderer going to the service boundary without claiming coverage. HTTP/OSS Or the phone's remote.
+
+2026-10-19 Official migration review: two examples of true forms have been asserted in the first round, and the first round is the first round of the report. FB-PRIV-02 The prepackage failed because the root path of the warehouse followed the depth of the pending directory. Amending the root path to the official directory to verify that esbuild can decipher the real form entry before replaying the entire example; No change in form or service behaviour.
+
+## Pending external confirmation
+
+Service-end worksheets/OSS Retention, deletion, access to audits and cross-geographical storage are not verifiable in this client ' s warehouse. Clients are open by default and can cancel; No substitute for service-end or privacy clearance findings.
+
+### E2E Use the example.
+
+`packages/desktop/test/e2e/feedback/upload/feedback-upload-privacy.test.ts` Authentication FB-PRIV-01/02/08: FB-PRIV-01/08 Open the form through a real help menu, check the logs for default opening, the user can cancel, no automatic pictures, and repeat them in a narrow window and in Chinese and English; FB-PRIV-02 Use real forms in isolation Chromium helper/job & Memory `IFeedbackService` mock, verify default submission, cancel submission and press jobId Resume log selection and service call when retrying, without overwhelming real HTTP/OSS. Reuse help client/config This machine fixture; Do not create a genuine worksheet or model request. The remote control service is still unsuppleted, with a narrow view only as evidence of shared UI response and does not claim remote control to upload coverage.
+
+## Initial validation record (2026-09-18)
+
+- A uniform archive, feedback text dissensitization, access authorization defaults, cut-off behaviour, minimization of model lists and isolation of attachments from temporary pathways have been completed; There are no changes to warehouse snapshots and automatic telemetry.
+- The return is achieved by recording the failure of expectations. Synthetic Data Overwrite JSON/JSONL, UTF-16, embedded keys, text, white list of documents, capacity and linked boundaries; Use mock to check requests, not fax actual user data.
+- `pnpm typecheck`,`pnpm lint`,`pnpm architecture:check --changed` Adopted; lint has 55 stock warnings, no errors. `git diff --check` Pass.
+- 25 separate documents and 140 examples of the impact were adopted; Desktop Feedback E2E 2 examples were adopted, covering 1280 px English, 430 px Chinese and each of their underlying themes, and the screenshot was checked. New E2E Reservations manual-review/pending No change.
+- Local dependence has been inconsistent with lock files, re-installed and constructed by freezing lock files; Neither the declaration nor the lock file was modified. The remote control list is still uploaded, unsupported, without claiming that the phone was authentically uploaded.
+- Service-end privileges, retention and deletion have not yet been validated; Automatic dissensitization still fails to recognize any business secrets and users are required to check their own images when they choose them.

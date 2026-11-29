@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-task-row-double-click-rename",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-task-row-double-click-rename.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-task-row-double-click-rename.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "tsl42-title",
+      "description": "Case-local title-generation response for the E2E_TSL42_DBLCLICK_SEED first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_TSL42_DBLCLICK_SEED's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "tsl42-seed",
+      "description": "TSL42 double-click task-row rename: the first round uses a fixed reply to establish a session that can be renamed.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Renaming only needs an existing session; the first-turn text is fixed."
+    }
+  ]
+}

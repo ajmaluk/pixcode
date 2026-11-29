@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-browser-use-agent-element-picker",
+  "spec": "./test/e2e/conversation-session/browser-use/conversation-session-browser-use-agent-element-picker.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-agent-element-picker-title",
+      "description": "Asynchronous title response for the Agent tab element picker case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of this case's semantics; it only needs isolation from the Browser tool continuation."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_AGENT_ELEMENT_PICKER_TURN"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-agent-element-picker-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Agent browser element picker\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-agent-element-picker-open",
+      "description": "The Agent opens an IAB tab with Browser Use and marks it for handoff so the user can pick elements in the Agent tab.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably open a real Agent Browser Use tab to verify the Agent tab still uses the original element chip picker."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_AGENT_ELEMENT_PICKER_TURN",
+          "E2E_BROWSER_FIXTURE_URL:",
+          "mcp__node_repl__js"
+        ],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_e2e_agent_element_picker_open"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_agent_element_picker_open",
+          "name": "mcp__node_repl__js",
+          "input": {
+            "title": "Open Agent browser page",
+            "code": "const browserPluginRoot = process.env.PIXCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT;\nif (!browserPluginRoot) throw new Error('Browser plugin root is unavailable in the node_repl host');\nconst { join } = await import('node:path');\nconst { pathToFileURL } = await import('node:url');\nconst browserClientUrl = pathToFileURL(join(browserPluginRoot, 'scripts', 'browser-client.mjs')).href;\nconst { setupBrowserRuntime } = await import(browserClientUrl);\nawait setupBrowserRuntime({ globals: globalThis });\nconst browser = await agent.browsers.get('iab');\nconst pickerUrl = new URL('/agent', '{{browserFixtureUrl}}').href;\nconst pickerTab = await browser.tabs.new();\nawait pickerTab.goto(pickerUrl);\nawait browser.tabs.finalize({ keep: [{ tab: pickerTab, status: 'handoff' }] });\n({ marker: 'E2E_AGENT_ELEMENT_PICKER_OPEN_OK', id: pickerTab.id });"
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-agent-element-picker-open-mcp-wait-1",
+      "description": "Run bounded wait 1 while Browser MCP is not ready; once the tool appears, proceed directly with the original business action.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_AGENT_ELEMENT_PICKER_TURN",
+          "E2E_BROWSER_FIXTURE_URL:",
+          "WaitForMcpServers"
+        ],
+        "bodyExcludes": [
+          "mcp__node_repl__js",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_e2e_agent_element_picker_open"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_upstream_agent_element_picker_open_mcp_wait_1",
+          "name": "WaitForMcpServers",
+          "input": {
+            "servers": ["node_repl"]
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-agent-element-picker-open-mcp-wait-2",
+      "description": "Run bounded wait 2 while Browser MCP is not ready; once the tool appears, proceed directly with the original business action.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_AGENT_ELEMENT_PICKER_TURN",
+          "E2E_BROWSER_FIXTURE_URL:",
+          "WaitForMcpServers",
+          "toolu_upstream_agent_element_picker_open_mcp_wait_1"
+        ],
+        "bodyExcludes": [
+          "mcp__node_repl__js",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_e2e_agent_element_picker_open"
+        ],
+        "lastUserMessageIncludes": ["Still connecting"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_upstream_agent_element_picker_open_mcp_wait_2",
+          "name": "WaitForMcpServers",
+          "input": {
+            "servers": ["node_repl"]
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-agent-element-picker-open-mcp-wait-3",
+      "description": "Run bounded wait 3 while Browser MCP is not ready; once the tool appears, proceed directly with the original business action.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_AGENT_ELEMENT_PICKER_TURN",
+          "E2E_BROWSER_FIXTURE_URL:",
+          "WaitForMcpServers",
+          "toolu_upstream_agent_element_picker_open_mcp_wait_2"
+        ],
+        "bodyExcludes": [
+          "mcp__node_repl__js",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_e2e_agent_element_picker_open"
+        ],
+        "lastUserMessageIncludes": ["Still connecting"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_upstream_agent_element_picker_open_mcp_wait_3",
+          "name": "WaitForMcpServers",
+          "input": {
+            "servers": ["node_repl"]
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-agent-element-picker-final",
+      "description": "Open the page, end the turn normally, and leave the tab to the user.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Return the turn to idle, then let the user operate the Agent tab."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AGENT_ELEMENT_PICKER_TURN", "toolu_e2e_agent_element_picker_open"],
+        "lastUserMessageIncludes": ["E2E_AGENT_ELEMENT_PICKER_OPEN_OK"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_AGENT_ELEMENT_PICKER_DONE"
+      }
+    }
+  ]
+}

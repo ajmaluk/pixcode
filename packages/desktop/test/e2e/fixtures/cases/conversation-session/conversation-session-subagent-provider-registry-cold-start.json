@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-provider-registry-cold-start",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-provider-registry-cold-start.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-provider-registry-cold-start.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "subagent-provider-registry-cold-start-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not this case's product semantics; it only needs a stable response so title requests do not wrongly match business fixtures."
+    },
+    {
+      "id": "subagent-provider-registry-cold-start-parent-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core point is whether the child subagent has a provider registry; the parent request only needs to trigger the Agent tool_use reliably."
+    },
+    {
+      "id": "subagent-provider-registry-cold-start-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The child request itself is this case's evidence; the response only needs to complete stably and return the child result token."
+    },
+    {
+      "id": "subagent-provider-registry-cold-start-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final reply only proves the Agent tool_result is consumed by the parent session continuation and returns to idle."
+    }
+  ]
+}

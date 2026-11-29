@@ -1,0 +1,281 @@
+/**
+ * Behavior of pipeline primitives channel/future and stall detection in a **real sandbox** (docs/dynamic-workflow/authoring.md
+ * "Streams", execution-engine.md "The vm cell"). Run a real child process instead of a stub: channel implementation,
+ * The scheduling point of `__checkStalled` (setImmediate) and the ending of error-complete are only established on this chain.
+ */
+
+import { describe, expect, it } from "vitest";
+import {
+  InMemoryJournalStore,
+  collectSitePhases,
+  collectSites,
+  createWorkflowProgram,
+  interpret,
+  type RunSettlement,
+} from "@pixcode/dynamic-workflow";
+import { runWorkflowScript } from "../src/index.js";
+import { AutoDriver } from "./auto-driver.js";
+import { askSpecsFor, runScript, TEST_CWD } from "./helpers.js";
+
+/** Directly feed handwritten lowered body (free identifier only `__host`), return settlement. */
+async function runLowered(lowered: string): Promise<RunSettlement> {
+  const journal = new InMemoryJournalStore();
+  const driver = new AutoDriver(journal);
+  return runWorkflowScript({
+    cwd: TEST_CWD,
+    lowered,
+    caps: { maxConcurrency: 4 },
+    askSpecs: new Map(),
+    validate: () => [],
+    makeDriver: (sink) => {
+      driver.attach(sink);
+      return driver;
+    },
+    timeoutMs: 15000,
+  });
+}
+
+function failureMessage(settlement: RunSettlement): string {
+  expect(settlement.status).toBe("errored");
+  return (settlement as { status: "errored"; error: { message: string } }).error.message;
+}
+
+describe("channel — a pipeline in the sandbox", () => {
+  it("streams every item from three producers through two consumers exactly once", async () => {
+    const script = [
+      'const facts = channel<string>("facts");',
+      "const seen: string[] = [];",
+      "const research = future(async () => {",
+      "  try {",
+      '    await Promise.all(["a", "b", "c"].map(async (angle) => {',
+      "      const found = await agent(`researcher-${angle}`).ask<string[]>(`find ${angle}`);",
+      "      for (const fact of found) facts.send(fact);",
+      "    }));",
+      "  } finally {",
+      "    facts.close();",
+      "  }",
+      "});",
+      "const verify = future(async () => {",
+      "  await Promise.all([1, 2].map(async () => {",
+      "    for await (const fact of facts) {",
+      "      seen.push(await agent(`verifier-${fact}`).ask(`verify ${fact}`));",
+      "    }",
+      "  }));",
+      "});",
+      "await Promise.all([research, verify]);",
+      "return seen.sort();",
+    ].join("\n");
+    const { settlement, journal } = await runScript(script, {
+      asks: {
+        "ask#1": ({ message }) => {
+          const angle = message.instructions.slice("find ".length);
+          return { type: "submit", payload: [`${angle}1`, `${angle}2`] };
+        },
+        "ask#2": ({ message }) => ({
+          type: "text",
+          finalText: message.instructions.slice("verify ".length),
+        }),
+      },
+    });
+    expect(settlement).toEqual({
+      status: "completed",
+      artifact: ["a1", "a2", "b1", "b2", "c1", "c2"],
+    });
+    // Six facts, six verifier ask; each fact is obtained by exactly one consumer.
+    expect(
+      journal
+        .listNodes("run", { kinds: "all", withResult: true })
+        .filter((node) => node.siteId === "ask#2"),
+    ).toHaveLength(6);
+  });
+
+  it("drains buffered items after close, then ends every receiver", async () => {
+    const settlement = await runLowered(`
+      const ch = __host.channel("buffered");
+      for (let i = 0; i < 5000; i++) ch.send(i);
+      ch.close();
+      let sum = 0;
+      let count = 0;
+      for await (const n of ch) { sum += n; count += 1; }
+      // Iterate after closing: end immediately without hanging.
+      for await (const n of ch) { sum += n; }
+      return [count, sum];
+    `);
+    expect(settlement).toEqual({ status: "completed", artifact: [5000, (4999 * 5000) / 2] });
+  });
+
+  it("wakes parked receivers in arrival order and hands each item to exactly one of them", async () => {
+    const settlement = await runLowered(`
+      const ch = __host.channel("fifo");
+      const got = [[], []];
+      const consumers = [0, 1].map((w) => __host.future(async () => {
+        for await (const n of ch) got[w].push(n);
+      }));
+      // Both receivers have been parked on empty channels; one send after another should wake up 0, 1, 0, 1 in turn.
+      await Promise.resolve();
+      for (let i = 0; i < 4; i++) ch.send(i);
+      ch.close();
+      await Promise.all(consumers);
+      return got;
+    `);
+    expect(settlement).toEqual({
+      status: "completed",
+      artifact: [
+        [0, 2],
+        [1, 3],
+      ],
+    });
+  });
+
+  it("send after close throws a catchable ChannelClosed naming the channel", async () => {
+    const settlement = await runLowered(`
+      const ch = __host.channel("facts");
+      ch.close();
+      ch.close();
+      try { ch.send(1); return "NO-THROW"; } catch (e) { return [e.name, e.code, e.message]; }
+    `);
+    expect(settlement.status).toBe("completed");
+    const [name, code, message] = (settlement as { status: "completed"; artifact: string[] })
+      .artifact;
+    expect(name).toBe("ChannelClosed");
+    expect(code).toBe("ChannelClosed");
+    expect(message).toContain('"facts"');
+  });
+});
+
+describe("future — a named async IIFE", () => {
+  it("runs the body to its first await before returning, and turns a sync throw into a rejection", async () => {
+    const settlement = await runLowered(`
+      const order = [];
+      const f = __host.future(async () => { order.push("body"); await null; order.push("after"); return 7; });
+      order.push("returned");
+      const value = await f;
+      let rejected = "no";
+      try { await __host.future(() => { throw new Error("boom"); }); } catch (e) { rejected = e.message; }
+      return [order, value, rejected];
+    `);
+    expect(settlement).toEqual({
+      status: "completed",
+      artifact: [["body", "returned", "after"], 7, "boom"],
+    });
+  });
+});
+
+describe("stall detection — a stuck run fails instead of hanging", () => {
+  it("names the channel and the waiting receivers when nobody can send again", async () => {
+    const settlement = await runLowered(`
+      const facts = __host.channel("facts");
+      const consumers = [1, 2].map(() => __host.future(async () => { for await (const f of facts) {} }));
+      await Promise.all(consumers);
+      return "unreachable";
+    `);
+    const message = failureMessage(settlement);
+    expect(message).toContain("Deadlock");
+    expect(message).toContain('2 on "facts"');
+    expect(message).toContain("close()");
+  });
+
+  it("fires only once the last in-flight request has been answered", async () => {
+    // The producer's ask cannot be falsely reported during flight; after it is settled, sent, and forgets to close, the consumer stops on the empty channel——
+    // That moment (after the last response is delivered) is the deadlock.
+    const script = [
+      'const facts = channel<string>("facts");',
+      "const seen: string[] = [];",
+      "const research = future(async () => {",
+      '  const found = await agent("researcher").ask<string[]>("find");',
+      "  for (const fact of found) facts.send(fact);",
+      "  // forgot facts.close()",
+      "});",
+      "const verify = future(async () => {",
+      "  for await (const fact of facts) seen.push(fact);",
+      "});",
+      "await Promise.all([research, verify]);",
+      "return seen;",
+    ].join("\n");
+    const { settlement, journal } = await runScript(script, {
+      asks: { "ask#1": () => ({ type: "submit", payload: ["x", "y"] }) },
+    });
+    const message = failureMessage(settlement);
+    expect(message).toContain('1 on "facts"');
+    // The producer's ask settled normally: the detection did not precede the response.
+    expect(journal.getNode("run", "ask#1", 1)?.status).toBe("completed");
+  });
+
+  it("reports a promise that can never settle as a stall", async () => {
+    const settlement = await runLowered(`await new Promise(() => {}); return 1;`);
+    expect(failureMessage(settlement)).toContain("Stalled");
+  });
+
+  it("rests on the cell having no timers of its own", async () => {
+    const settlement = await runLowered(
+      `return [typeof setTimeout, typeof setImmediate, typeof setInterval, typeof queueMicrotask];`,
+    );
+    expect(settlement).toEqual({
+      status: "completed",
+      artifact: ["undefined", "undefined", "undefined", "undefined"],
+    });
+  });
+});
+
+describe("lexical phases end to end", () => {
+  it("stamps a producer's post-await ask with its own stage although the consumer's marker ran last", async () => {
+    const script = [
+      'const facts = channel<string>("facts");',
+      "const seen: string[] = [];",
+      "const research = future(async () => {",
+      '  phase("Gather facts");',
+      "  try {",
+      '    const first = await agent("scout").ask<string[]>("scout");',
+      "    // Send another ask after the first await: the dynamic stamp says Verify (its marker ran last), while the lexical stamp says Gather.",
+      '    const more = await agent("digger").ask<string[]>(`dig ${first.length}`);',
+      "    for (const fact of [...first, ...more]) facts.send(fact);",
+      "  } finally {",
+      "    facts.close();",
+      "  }",
+      "});",
+      "const verify = future(async () => {",
+      '  phase("Verify facts");',
+      "  for await (const fact of facts) seen.push(await agent(`verifier-${fact}`).ask(`verify ${fact}`));",
+      "});",
+      "await Promise.all([research, verify]);",
+      "return seen;",
+    ].join("\n");
+    const workflow = createWorkflowProgram(script);
+    const sitePhases = collectSitePhases(interpret(workflow, collectSites(workflow)));
+    expect(sitePhases.get("ask#2")).toBe("Gather facts");
+    expect(sitePhases.get("ask#3")).toBe("Verify facts");
+
+    const journal = new InMemoryJournalStore();
+    const driver = new AutoDriver(journal, {
+      asks: {
+        "ask#1": () => ({ type: "submit", payload: ["a"] }),
+        "ask#2": () => ({ type: "submit", payload: ["b"] }),
+        "ask#3": ({ message }) => ({ type: "text", finalText: message.instructions }),
+      },
+    });
+    const settlement = await runWorkflowScript({
+      scriptText: script,
+      cwd: TEST_CWD,
+      runId: "run",
+      caps: { maxConcurrency: 16 },
+      askSpecs: askSpecsFor(script),
+      sitePhases,
+      validate: () => [],
+      makeDriver: (sink) => {
+        driver.attach(sink);
+        return driver;
+      },
+      timeoutMs: 20000,
+    });
+    expect(settlement.status).toBe("completed");
+    const phaseOf = new Map(
+      driver
+        .eventsOfType("node-queued")
+        .map((e) => [`${e.instance.siteId}@${e.instance.ordinal}`, e.phaseName]),
+    );
+    expect(phaseOf.get("ask#1@1")).toBe("Gather facts");
+    expect(phaseOf.get("ask#2@1")).toBe("Gather facts");
+    expect(phaseOf.get("ask#3@1")).toBe("Verify facts");
+    expect(phaseOf.get("ask#3@2")).toBe("Verify facts");
+  });
+});

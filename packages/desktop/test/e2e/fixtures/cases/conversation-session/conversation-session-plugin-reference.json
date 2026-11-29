@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plugin-reference",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-plugin-reference.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plugin-reference.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "plugin-reference-e2e/note.md",
+      "source": "created-by-spec",
+      "description": "Target file for the Read test tool; the spec writes it into DEFAULT_WORKSPACE before sending."
+    }
+  ],
+  "requests": [
+    {
+      "id": "plugin-reference-title",
+      "description": "Case-local title-generation response for E2E_PLUGIN_REFERENCE's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first send triggers the default title sidecar; fix the case-local title response and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "plugin-reference-reminder-tool-call",
+      "description": "PLG01 wire gate: the request body must carry an identifiers-only <plugin_reference> reminder (including the skill-creator stable id) before release, and it drives one Read test tool call.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically verify the provider receives the reminder: the fixture gates on bodyIncludes <plugin_reference>, independent of a real model's random preference."
+    },
+    {
+      "id": "plugin-reference-final-reply",
+      "description": "Closing reply after the Read tool result is fed back, emitting the timeline assertion marker.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The second step matches on tool-result content plus tool id to guarantee deterministic ordering."
+    }
+  ]
+}

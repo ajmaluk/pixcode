@@ -1,0 +1,320 @@
+import {
+  CoreErrorType,
+  createCoreError,
+  traceContextToLogContext,
+  type ModelMessageContent,
+  type ModelMessageContentBlock,
+  type ToolResultBudget,
+  type TraceContext,
+} from "@pixcode/contracts";
+import { OFFICIAL_CUA_FRAME_MODEL_CONTENT_PROTECTION } from "@pixcode/pixcode-cua/frame-contract";
+import type { ToolEntry, ToolResultSerialization } from "../types.js";
+import { formatGenericPersistedOutputContent } from "../result-persistence-format.js";
+import {
+  fitContentWithSuffix,
+  isEmptyModelContent,
+  OfficialCuaFrameContractError,
+  projectOfficialCuaStructuredContent,
+  projectToolReferenceContent,
+  stringifyModelContentForSerialization,
+  stringifyOutputForModel,
+} from "./result-content-projection.js";
+import type { ToolExecutorDeps } from "./types.js";
+import { isRecord } from "./utils.js";
+
+const DEFAULT_RESULT_BUDGET: ToolResultBudget = {
+  maxInlineBytes: 100_000,
+  maxModelBytes: 100_000,
+  strategy: "truncate",
+  preview: {
+    direction: "head",
+  },
+};
+
+export const OFFICIAL_CUA_INVALID_RASTER_RECOVERY_TEXT =
+  "This CUA raster is invalid and cannot be used in this request. " +
+  "Do not send a coordinate target; capture a new raster first.";
+
+export async function serializeOutput(
+  deps: ToolExecutorDeps,
+  output: unknown,
+  entry: ToolEntry,
+  traceContext: TraceContext,
+  toolCallId: string,
+  signal: AbortSignal,
+): Promise<ToolResultSerialization> {
+  const effectiveBudget: ToolResultBudget = entry.resultBudget ?? DEFAULT_RESULT_BUDGET;
+  const modelContent = stringifyOutputForModel(output, entry);
+  const content = stringifyModelContentForSerialization(modelContent);
+  if (isEmptyModelContent(modelContent)) {
+    // Bash empty output also requires a universal placeholder to prevent the model from misinterpreting silent success as a missing tool result.
+    const emptyContent = `(${entry.metadata.name} completed with no output)`;
+    return {
+      content: emptyContent,
+      modelContent: emptyContent,
+      originalBytes: Buffer.byteLength(content, "utf8"),
+      returnedBytes: Buffer.byteLength(emptyContent, "utf8"),
+      truncated: false,
+      budgetStrategy: effectiveBudget.strategy,
+    };
+  }
+
+  const contentType =
+    entry.resultArtifactContentType ??
+    (typeof output === "string" ? "text/plain" : "application/json");
+  const originalBytes = Buffer.byteLength(content, "utf8");
+  // Some provider contracts are counted by JS characters; retain UTF-8 for existing tools
+  // byte budget, only tools that explicitly declare character thresholds will increase this persistence criterion.
+  const exceedsCharacterBudget =
+    entry.maxModelChars !== undefined && content.length > entry.maxModelChars;
+  const maxModelBytes = Math.max(
+    0,
+    Math.min(effectiveBudget.maxModelBytes, effectiveBudget.maxInlineBytes),
+  );
+  const artifactPath = findArtifactPath(output);
+  if (entry.isModelContentBounded?.(output) === true) {
+    // Reason for repair: The Bash failure result has retained the head and tail of the collection segment by characters (about 10,000 characters), and multi-byte texts such as Chinese will still exceed
+    // The budget of 30,000 bytes was reduced to a preview with only 2KB at the beginning. The model cannot see the end part retained after truncation of the head and tail.
+    return {
+      content,
+      modelContent,
+      originalBytes,
+      returnedBytes: originalBytes,
+      truncated: false,
+      budgetStrategy: effectiveBudget.strategy,
+      artifactPath,
+    };
+  }
+  const referenceProjection = projectToolReferenceContent(
+    modelContent,
+    maxModelBytes,
+    effectiveBudget.preview?.direction ?? "head",
+  );
+  if (referenceProjection) {
+    return {
+      ...referenceProjection,
+      originalBytes,
+      budgetStrategy: effectiveBudget.strategy,
+      artifactPath,
+    };
+  }
+  const shouldPersistArtifact =
+    (originalBytes > maxModelBytes || exceedsCharacterBudget) &&
+    effectiveBudget.artifact?.enabled === true &&
+    effectiveBudget.strategy === "artifact";
+  const artifact = shouldPersistArtifact
+    ? await tryWriteToolArtifact(
+        deps,
+        content,
+        contentType,
+        entry,
+        effectiveBudget,
+        traceContext,
+        toolCallId,
+        signal,
+      )
+    : undefined;
+  const resolvedArtifactPath = artifact?.path ?? artifact?.uri ?? artifactPath;
+
+  if (
+    entry.modelContentProtection === OFFICIAL_CUA_FRAME_MODEL_CONTENT_PROTECTION &&
+    hasImageBlock(modelContent)
+  ) {
+    let protectedProjection;
+    try {
+      protectedProjection = projectOfficialCuaStructuredContent(
+        modelContent,
+        maxModelBytes,
+        effectiveBudget.preview?.direction ?? "head",
+      );
+    } catch (error) {
+      if (!(error instanceof OfficialCuaFrameContractError)) throw error;
+      // Reason: Non-canonical frames must continue to fail closed, but low-level layout invariants cannot be used as
+      // The tool result is exposed to the model; only stable diagnosis is recorded here, and then handed over to the executor to generate recoverable error results.
+      deps.logger?.warn("Official CUA frame contract rejected during result serialization", {
+        ...traceContextToLogContext(traceContext),
+        code: error.code,
+        event: "tool.result.cua_frame_contract_rejected",
+        module: "core.tool.executor",
+        status: "failed",
+        toolCallId,
+        toolName: entry.metadata.name,
+      });
+      throw createCoreError(
+        CoreErrorType.ToolExecutionFailed,
+        OFFICIAL_CUA_INVALID_RASTER_RECOVERY_TEXT,
+        {
+          context: { code: error.code, source: "tool" },
+          recoverable: true,
+        },
+      );
+    }
+    if (protectedProjection) {
+      const projectedModelContent = protectedProjection.content;
+      const projectedContent = stringifyModelContentForSerialization(projectedModelContent);
+      const projectedBytes = Buffer.byteLength(projectedContent, "utf8");
+      // image blocks in serialized text are just short placeholders; real base64 rasters (bridge capped at 200 KiB)
+      // The model request will be entered unchanged. The semantics of returnedBytes are "bytes sent to the model" and must be accounted for
+      // Image payload, otherwise setOutputBytes / turn-tool-usage / usage-observability
+      // Each CUA frame systematically misses one raster. Keep only aggregate, avoid text/media components
+      // and returnedBytes form a second state that needs to be maintained synchronously.
+      const structuredPayloadBytes = structuredMediaBytes(projectedModelContent);
+
+      // The official CUA's image/image_ref atomic pair is always left intact; the image bytes are represented by bridge's independent
+      // Upper limit protection, ordinary text still goes through the resultBudget, and you cannot borrow a legal raster to bypass the context budget.
+      // Return early and force pairing with official CUA protection authority; pairing verification failed
+      //The universal budget must not be bypassed (protectedProjection is undefined).
+      return {
+        content: projectedContent,
+        modelContent: projectedModelContent,
+        originalBytes,
+        returnedBytes: projectedBytes + structuredPayloadBytes,
+        truncated: protectedProjection.truncated,
+        budgetStrategy: effectiveBudget.strategy,
+        artifactPath: resolvedArtifactPath,
+      };
+    }
+  }
+
+  if (
+    (originalBytes <= maxModelBytes && !exceedsCharacterBudget) ||
+    // Provider text with a character threshold must retain the original text when persistence fails;
+    // Can no longer fall into generic resultBudget truncation and inject another set of hints.
+    (exceedsCharacterBudget && shouldPersistArtifact && artifact === undefined)
+  ) {
+    return {
+      content,
+      modelContent,
+      originalBytes,
+      returnedBytes: originalBytes,
+      truncated: false,
+      budgetStrategy: effectiveBudget.strategy,
+      artifactPath: resolvedArtifactPath,
+    };
+  }
+
+  if (effectiveBudget.strategy === "artifact" && effectiveBudget.artifact?.enabled === true) {
+    if (artifact && resolvedArtifactPath) {
+      const persistedOutputContent = formatPersistedOutputContent({
+        content,
+        entry,
+        originalBytes,
+        output,
+        persistedPath: resolvedArtifactPath,
+      });
+      const persistedContent = stringifyModelContentForSerialization(persistedOutputContent);
+      return {
+        content: persistedContent,
+        modelContent: persistedOutputContent,
+        originalBytes,
+        returnedBytes: Buffer.byteLength(persistedContent, "utf8"),
+        truncated: true,
+        budgetStrategy: effectiveBudget.strategy,
+        artifactPath: resolvedArtifactPath,
+      };
+    }
+  }
+
+  const artifactHint = resolvedArtifactPath ? `artifactPath=${resolvedArtifactPath}, ` : "";
+  const suffix = `\n\n[Tool output truncated by resultBudget: ${artifactHint}originalBytes=${originalBytes}, maxModelBytes=${maxModelBytes}, strategy=${effectiveBudget.strategy}]`;
+  const truncatedContent = fitContentWithSuffix(
+    content,
+    maxModelBytes,
+    suffix,
+    effectiveBudget.preview?.direction ?? "head",
+  );
+
+  return {
+    content: truncatedContent,
+    modelContent: truncatedContent,
+    originalBytes,
+    returnedBytes: Buffer.byteLength(truncatedContent, "utf8"),
+    truncated: true,
+    budgetStrategy: effectiveBudget.strategy,
+    artifactPath: resolvedArtifactPath,
+  };
+}
+
+function hasImageBlock(content: ModelMessageContent): content is ModelMessageContentBlock[] {
+  return Array.isArray(content) && content.some((block) => block.type === "image");
+}
+
+/** The actual payload bytes of all image/file chunks in structured content (dataUrl is counted as is). */
+function structuredMediaBytes(content: ModelMessageContent): number {
+  if (!Array.isArray(content)) return 0;
+  return content.reduce((total, block) => {
+    if (block.type === "image") return total + Buffer.byteLength(block.dataUrl, "utf8");
+    // The visible content of the file-with-text model is text (dataUrl does not enter the request), and the media bytes are not counted.
+    if (block.type === "file" && block.dataUrl !== undefined && block.text === undefined)
+      return total + Buffer.byteLength(block.dataUrl, "utf8");
+    return total;
+  }, 0);
+}
+
+async function tryWriteToolArtifact(
+  deps: ToolExecutorDeps,
+  content: string,
+  contentType: string,
+  entry: ToolEntry,
+  budget: ToolResultBudget,
+  traceContext: TraceContext,
+  toolCallId: string,
+  signal: AbortSignal,
+): Promise<{ path?: string; uri: string } | undefined> {
+  if (!deps.artifactStore) {
+    return undefined;
+  }
+
+  try {
+    return await deps.artifactStore.writeToolResultArtifact(
+      {
+        sessionId: deps.sessionId,
+        turnId: traceContext.turnId ?? deps.turnId,
+        toolCallId,
+        toolName: entry.metadata.name,
+        content,
+        contentType,
+        retention: budget.artifact?.retention ?? "session",
+        trace: traceContext,
+      },
+      { signal },
+    );
+  } catch {
+    // When interacting with the main model, artifact writing failure should not turn a successful tool call into a failure.
+    // This falls back to a unified resultBudget truncation path, keeping the tool results visible and avoiding the original large output into the model.
+    return undefined;
+  }
+}
+
+function formatPersistedOutputContent(input: {
+  content: string;
+  entry: ToolEntry;
+  originalBytes: number;
+  output: unknown;
+  persistedPath: string;
+}): ModelMessageContent {
+  const projected = input.entry.formatPersistedModelContent?.({
+    content: input.content,
+    originalBytes: input.originalBytes,
+    output: input.output,
+    persistedPath: input.persistedPath,
+  });
+  if (projected !== undefined) return projected;
+
+  return formatGenericPersistedOutputContent({
+    content: input.content,
+    originalBytes: input.originalBytes,
+    persistedPath: input.persistedPath,
+  });
+}
+
+function findArtifactPath(output: unknown): string | undefined {
+  if (!isRecord(output)) return undefined;
+  for (const key of ["persistedOutputPath", "rawOutputPath", "artifactPath", "outputPath"]) {
+    const value = output[key];
+    if (typeof value === "string" && value.length > 0) {
+      return value;
+    }
+  }
+  return undefined;
+}

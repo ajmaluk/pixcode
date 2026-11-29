@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-new-session-inherits-model",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-new-session-inherits-model.test.ts",
+  "fixtures": [
+    {
+      "id": "new-session-inherits-model-title",
+      "description": "Fixed title-generation response in the new-session model inheritance case so strict case-local replay does not depend on legacy provider-basic.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match the first-send business fixture."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-new-session-inherits-model-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-pro\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Model Inheritance\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "new-session-inherits-model-main-a",
+      "description": "I11 fixed final reply for first-sending an inherited source session with the secondary provider/model.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is the inherited source request body/model/thought and the UI reply; the response only needs to complete reliably and contain the agreed text."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_NEW_SESSION_INHERITS_MODEL_A"],
+        "bodyIncludes": ["E2E_NEW_SESSION_INHERITS_MODEL_A", "upstream-e2e-ok"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-new-session-inherits-model-main-a",
+          "inputTokens": 128,
+          "outputTokens": 12,
+          "text": "upstream-e2e-ok"
+        }
+      }
+    },
+    {
+      "id": "new-session-inherits-model-main-b",
+      "description": "I11 fixed final reply for first-sending directly after a new empty draft inherits the secondary provider/model.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is the new draft toolbar inheritance, request body/model/thought, and UI reply; the response only needs to complete reliably and contain the agreed text."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_NEW_SESSION_INHERITS_MODEL_B"],
+        "bodyIncludes": ["E2E_NEW_SESSION_INHERITS_MODEL_B", "upstream-e2e-ok"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-new-session-inherits-model-main-b",
+          "inputTokens": 128,
+          "outputTokens": 12,
+          "text": "upstream-e2e-ok"
+        }
+      }
+    }
+  ]
+}

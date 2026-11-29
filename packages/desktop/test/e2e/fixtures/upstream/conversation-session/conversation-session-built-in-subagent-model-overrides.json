@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-built-in-subagent-model-overrides",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-built-in-subagent-model-overrides.test.ts",
+  "fixtures": [
+    {
+      "id": "built-in-subagent-model-overrides-title",
+      "description": "Fixed title-generation response in the built-in subagent model override case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match business fixtures."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-built-in-subagent-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Built-in Subagent Models\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "built-in-subagent-general-parent-tool",
+      "description": "The parent agent's first request returns a general-purpose Agent tool_use carrying the historical model field.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core verification point is that the Agent schema no longer declares model and extra historical parameters cannot override the built-in general-purpose profile; the parent request only needs to reliably trigger a legacy-shape Agent tool_use."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BUILT_IN_SUBAGENT_GENERAL_PARENT"],
+        "bodyIncludes": ["E2E_BUILT_IN_SUBAGENT_GENERAL_PARENT", "general-purpose"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_built_in_general_model_override",
+          "name": "Agent",
+          "input": {
+            "description": "Run the built-in general-purpose agent",
+            "model": "haiku",
+            "prompt": "E2E_BUILT_IN_SUBAGENT_GENERAL_CHILD: Reply with exactly \"E2E_BUILT_IN_SUBAGENT_GENERAL_CHILD_OK\" and no other text.",
+            "subagent_type": "general-purpose"
+          }
+        }
+      }
+    },
+    {
+      "id": "built-in-subagent-general-child",
+      "description": "Fixed reply for the general-purpose child subagent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The child request itself is this case's verification evidence; the response only needs to complete reliably and return the child-result token."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BUILT_IN_SUBAGENT_GENERAL_CHILD"],
+        "bodyIncludes": ["E2E_BUILT_IN_SUBAGENT_GENERAL_CHILD"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-built-in-general-child",
+          "inputTokens": 128,
+          "outputTokens": 16,
+          "text": "E2E_BUILT_IN_SUBAGENT_GENERAL_CHILD_OK"
+        }
+      }
+    },
+    {
+      "id": "built-in-subagent-general-parent-final",
+      "description": "Fixed final reply after the parent agent receives the general-purpose child tool_result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The final reply only proves the Agent tool_result is further consumed by the parent session and returns to idle."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_BUILT_IN_SUBAGENT_GENERAL_PARENT",
+          "E2E_BUILT_IN_SUBAGENT_GENERAL_CHILD_OK"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-built-in-general-parent-final",
+          "inputTokens": 160,
+          "outputTokens": 12,
+          "text": "built-in-general-subagent-model-override-done"
+        }
+      }
+    },
+    {
+      "id": "built-in-subagent-model-overrides-cold-auto-compact",
+      "description": "Auto compact sidecar after a real cold start resumes the parent session and before the Explore scenario runs.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Process-level cold start restores the full parent session and triggers auto compact before the next round; the fixed summary keeps the sidecar from blocking the target path."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_BUILT_IN_SUBAGENT_GENERAL_PARENT",
+          "E2E_BUILT_IN_SUBAGENT_GENERAL_CHILD_OK",
+          "built-in-general-subagent-model-override-done",
+          "CRITICAL: Respond with TEXT ONLY",
+          "\"stream\":true"
+        ],
+        "bodyExcludes": ["Generate a concise title", "E2E_BUILT_IN_SUBAGENT_EXPLORE_PARENT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-built-in-subagent-cold-auto-compact",
+          "inputTokens": 256,
+          "outputTokens": 32,
+          "text": "<summary>The E2E_BUILT_IN_SUBAGENT_GENERAL_PARENT scenario completed after E2E_BUILT_IN_SUBAGENT_GENERAL_CHILD_OK with built-in-general-subagent-model-override-done. Continue with the next user request.</summary>"
+        }
+      }
+    },
+    {
+      "id": "built-in-subagent-explore-parent-tool",
+      "description": "The parent agent's first request returns an Explore Agent tool_use.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core verification point is that the built-in Explore child request uses the override model and computes the tool surface from the effective model; the parent request only needs to reliably trigger an Agent tool_use."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BUILT_IN_SUBAGENT_EXPLORE_PARENT"],
+        "bodyIncludes": ["E2E_BUILT_IN_SUBAGENT_EXPLORE_PARENT", "Explore"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_built_in_explore_model_override",
+          "name": "Agent",
+          "input": {
+            "description": "Run the built-in Explore agent",
+            "prompt": "E2E_BUILT_IN_SUBAGENT_EXPLORE_CHILD: Reply with exactly \"E2E_BUILT_IN_SUBAGENT_EXPLORE_CHILD_OK\" and no other text.",
+            "subagent_type": "Explore"
+          }
+        }
+      }
+    },
+    {
+      "id": "built-in-subagent-explore-child",
+      "description": "Fixed reply for the Explore child subagent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The child request itself is this case's verification evidence; the response only needs to complete reliably and return the child-result token."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BUILT_IN_SUBAGENT_EXPLORE_CHILD"],
+        "bodyIncludes": ["E2E_BUILT_IN_SUBAGENT_EXPLORE_CHILD"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-built-in-explore-child",
+          "inputTokens": 128,
+          "outputTokens": 16,
+          "text": "E2E_BUILT_IN_SUBAGENT_EXPLORE_CHILD_OK"
+        }
+      }
+    },
+    {
+      "id": "built-in-subagent-model-overrides-explore-auto-compact",
+      "description": "Auto compact sidecar after the Explore child completes and before the parent continuation.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The full E2E system prompt makes the Explore turn trigger auto compact again before consuming the child tool_result; the fixed summary preserves the current request semantics."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_BUILT_IN_SUBAGENT_EXPLORE_PARENT",
+          "built-in-explore-subagent-model-override-done",
+          "CRITICAL: Respond with TEXT ONLY",
+          "\"stream\":true"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-built-in-subagent-explore-auto-compact",
+          "inputTokens": 256,
+          "outputTokens": 32,
+          "text": "<summary>The current E2E_BUILT_IN_SUBAGENT_EXPLORE_PARENT request must run the Explore agent, consume E2E_BUILT_IN_SUBAGENT_EXPLORE_CHILD_OK, and finish with built-in-explore-subagent-model-override-done.</summary>"
+        }
+      }
+    },
+    {
+      "id": "built-in-subagent-explore-parent-final",
+      "description": "Fixed final reply after the parent agent receives the Explore child tool_result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The final reply only proves the Agent tool_result is further consumed by the parent session and returns to idle."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_BUILT_IN_SUBAGENT_EXPLORE_PARENT",
+          "E2E_BUILT_IN_SUBAGENT_EXPLORE_CHILD_OK"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-built-in-explore-parent-final",
+          "inputTokens": 160,
+          "outputTokens": 12,
+          "text": "built-in-explore-subagent-model-override-done"
+        }
+      }
+    },
+    {
+      "id": "custom-subagent-reasoning-parent-tool",
+      "description": "The parent agent's first request triggers the custom reasoning agent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The parent request only needs to reliably trigger the custom agent saved in Settings; the core evidence comes from the later child provider request."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_CUSTOM_SUBAGENT_REASONING_PARENT"],
+        "bodyIncludes": ["E2E_CUSTOM_SUBAGENT_REASONING_PARENT", "e2e-reasoning-reviewer"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_custom_subagent_reasoning",
+          "name": "Agent",
+          "input": {
+            "description": "Run the custom reasoning reviewer",
+            "prompt": "E2E_CUSTOM_SUBAGENT_REASONING_CHILD: Reply with exactly \"E2E_CUSTOM_SUBAGENT_REASONING_CHILD_OK\" and no other text.",
+            "subagent_type": "e2e-reasoning-reviewer"
+          }
+        }
+      }
+    },
+    {
+      "id": "custom-subagent-reasoning-child",
+      "description": "Fixed reply for the custom reasoning child subagent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The child request verifies that model and thoughtLevel in the custom Markdown actually enter the provider request after cold start."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_CUSTOM_SUBAGENT_REASONING_CHILD"],
+        "bodyIncludes": ["E2E_CUSTOM_SUBAGENT_REASONING_CHILD"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-custom-subagent-reasoning-child",
+          "inputTokens": 128,
+          "outputTokens": 16,
+          "text": "E2E_CUSTOM_SUBAGENT_REASONING_CHILD_OK"
+        }
+      }
+    },
+    {
+      "id": "custom-subagent-reasoning-parent-final",
+      "description": "Fixed final reply after the parent agent receives the custom child tool_result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The final reply only proves the custom Agent tool_result is further consumed by the parent session and returns to idle."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_CUSTOM_SUBAGENT_REASONING_PARENT",
+          "E2E_CUSTOM_SUBAGENT_REASONING_CHILD_OK"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-custom-subagent-reasoning-parent-final",
+          "inputTokens": 160,
+          "outputTokens": 12,
+          "text": "custom-subagent-reasoning-override-done"
+        }
+      }
+    }
+  ]
+}

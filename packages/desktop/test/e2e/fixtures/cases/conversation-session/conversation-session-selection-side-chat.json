@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-selection-side-chat",
+  "spec": "./test/e2e/conversation-session/branching/conversation-session-selection-side-chat.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-selection-side-chat.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "title-e2e_ssc_",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the upstream reply and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    },
+    {
+      "id": "ssc-parent",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the upstream reply and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    },
+    {
+      "id": "ssc-idle-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the upstream reply and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    },
+    {
+      "id": "ssc-running-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the upstream reply and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    },
+    {
+      "id": "ssc-parent-running",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix the upstream reply and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    },
+    {
+      "id": "ssc-parent-advance",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After the parent session's appended input really completes, verify the side-draft isolation; busy must not be sustained by 500 retries from unmatched fixtures."
+    },
+    {
+      "id": "ssc-side-comment-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The side chat needs a completed answer as the selection source; fix the reply text to stabilize selection coordinates; the real Agent, selection overlay, and composer are not replaced."
+    },
+    {
+      "id": "ssc-side-comment-running",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The side chat must stay running through selection, Esc, and saving the annotation to verify Esc only closes the overlay and the annotation in the output; the real Agent and UI are not replaced."
+    }
+  ]
+}

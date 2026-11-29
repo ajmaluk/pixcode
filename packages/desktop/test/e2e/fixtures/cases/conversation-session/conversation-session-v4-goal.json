@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-goal",
+  "spec": "./test/e2e/conversation-session/goals/conversation-session-v4-goal.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-goal.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-goal-title",
+      "description": "Case-local title-generation response for the E2E_V4_GOAL_SEED first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_GOAL_SEED's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-goal-seed",
+      "description": "M4 /goal gate: the first round uses a fixed reply to establish a session where a goal can be set.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The goal slash needs an existing session; the first-turn text is fixed."
+    },
+    {
+      "id": "v4-goal-continuation-slow",
+      "description": "M4 /goal continuation suspends after the first output projection, and a real pause operation aborts the request.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The first output's new line increments the revision; wait for the output projection, then verify the pause ACK and paused state inside an explicit checkpoint to avoid fixed-slow-stream race windows."
+    }
+  ]
+}

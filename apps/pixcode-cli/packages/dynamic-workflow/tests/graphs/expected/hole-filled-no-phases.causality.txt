@@ -1,0 +1,15 @@
+phase phase#1 "Review" @7:1
+phase hole#062accf6 "Verdict" @9:23
+phase phase#2 "Wrap up" @12:1
+lane actor#1 "Reviewer" @8:24
+lane hole#062accf6/actor#1 "Judge" @10:16
+lane actor#2 "Recorder" @13:8
+region seq#1 seq
+step ask#1 ask "Reviewer" @8:42 lane=actor#1 phase=phase#1 region=seq#1 always
+step hole#062accf6/ask#1 ask "Judge" @10:31 lane=hole#062accf6/actor#1 phase=hole#062accf6 region=seq#1 always fill=hole#062accf6
+step ask#2 ask "Recorder" @13:26 lane=actor#2 phase=phase#2 region=seq#1 always
+edge ask#1 -> hole#062accf6/ask#1 data always exact
+edge hole#062accf6/ask#1 -> ask#2 seq always
+phase-edge phase#1 -> hole#062accf6 data always
+phase-edge hole#062accf6 -> phase#2 seq always
+sink ask#2

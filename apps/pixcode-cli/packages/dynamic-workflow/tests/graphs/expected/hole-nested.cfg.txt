@@ -1,0 +1,22 @@
+phase unphased
+phase hole#0c74657b "Decide groups"
+phase hole#2288ec75 "Decide order" fill=hole#0c74657b
+hole hole#2288ec75 "Decide order" type="Order" phase=hole#0c74657b
+node ask#1@1 issue site=ask#1 phase=unphased
+node hole#0c74657b@1 mark phase=hole#0c74657b
+node hole#0c74657b/ask#1@1 issue site=hole#0c74657b/ask#1 phase=hole#0c74657b
+node hole#2288ec75@1 issue site=hole#2288ec75 phase=hole#0c74657b
+node hole#2288ec75@2 mark phase=hole#2288ec75
+node ask#2@1 issue site=ask#2 phase=unphased
+edge entry -> ask#1@1 next
+edge ask#1@1 -> hole#0c74657b@1 next
+edge hole#0c74657b@1 -> hole#0c74657b/ask#1@1 fork
+edge hole#0c74657b/ask#1@1 -> hole#2288ec75@1 next
+edge hole#2288ec75@1 -> hole#2288ec75@2 next
+edge hole#2288ec75@2 -> ask#2@1 join via=return
+edge ask#2@1 -> sink jump via=return
+phase-edge entry -> unphased next
+phase-edge unphased -> hole#0c74657b next
+phase-edge unphased -> sink jump via=return
+phase-edge hole#0c74657b -> hole#2288ec75 next
+phase-edge hole#2288ec75 -> unphased join via=return

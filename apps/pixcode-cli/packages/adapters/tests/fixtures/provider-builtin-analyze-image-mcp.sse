@@ -1,0 +1,834 @@
+event: message_start
+data: {"type": "message_start", "message": {"id": "msg_fixture", "type": "message", "role": "assistant", "model": "glm-5.3", "content": [], "stop_reason": null, "stop_sequence": null, "usage": {"input_tokens": 0, "output_tokens": 0}}}
+
+event: ping
+data: {"type": "ping"}
+
+event: content_block_start
+data: {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": "", "signature": ""}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "Now"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": " use"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": " analyze"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "_image"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": " on"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": " the"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": " CDN"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": " URL"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": " to"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": " recognize"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": " text"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "."}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_delta", "signature": "5615a89b72814466948bb98f"}}
+
+event: content_block_stop
+data: {"type": "content_block_stop", "index": 0}
+
+event: content_block_start
+data: {"type": "content_block_start", "index": 1, "content_block": {"type": "text", "text": ""}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "The"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " image"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " was"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " uploaded"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " as"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " a remote"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " URL;"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " use"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " the"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " vision"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " analysis"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " tool"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " to read"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " its"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " text"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "."}}
+
+event: content_block_stop
+data: {"type": "content_block_stop", "index": 1}
+
+event: content_block_start
+data: {"type": "content_block_start", "index": 2, "content_block": {"type": "text", "text": ""}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "**🌐 Z.ai Built-in Tool: analyze_image**\n\n**Input:**\n```json\n"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "{\""}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "image"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "Source"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "\":\""}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "https"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "://"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "ma"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "as"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "-log"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "-pro"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "d"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": ".cn"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "-w"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "l"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "cb"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": ".u"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "file"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "os"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": ".com"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "/"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "anth"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "ropic"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "/"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "5"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "25"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "550"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "55"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "-"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "96"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "b"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "9"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "-"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "4"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "e"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "59"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "-ab"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "09"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "-e"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "27"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "f"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "70"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "c"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "8"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "fc"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "1"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "a"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "/"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "shot"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": ".png"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "?"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "U"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "Cloud"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "PublicKey"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "=T"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "OKEN"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "_e"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "15"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "ba"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "47"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "a"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "-d"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "09"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "8"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "-"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "4"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "f"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "bd"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "-"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "9"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "afc"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "-a"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "0"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "dc"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "f"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "0"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "e"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "4"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "e"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "6"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "21"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "&"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "Expires"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "="}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "179"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "29"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "5"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "23"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "6"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "7"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "&"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "Signature"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "=S"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "4"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "uc"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "5"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "CO"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "OV"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "g"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "CL"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "x"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "h"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "Q"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "O"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "zt"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "sh"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "5"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "ph"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "w"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "Io"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "4"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "="}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "\""}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": ",\""}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "prompt"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "\":\""}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "Read"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " and"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " list"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " every"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " piece"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " of"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " text"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " in"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " the"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " image"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " verbatim,"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " preserving"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " the"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": " original layout"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "."}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "}"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 2, "delta": {"type": "text_delta", "text": "\n```\n*Executing on server...*\n"}}
+
+event: content_block_stop
+data: {"type": "content_block_stop", "index": 2}
+
+event: content_block_start
+data: {"type": "content_block_start", "index": 3, "content_block": {"type": "mcp_tool_use", "id": "call_93e9e7ad911f4b1799a6c543", "name": "analyze_image", "server_name": "4_5v_mcp", "input": {"imageSource": "https://cdn.example.test/anthropic/fixture-session/shot.png?signature=redacted", "prompt": "Read and list every piece of text in the image verbatim, preserving the original layout."}}}
+
+event: content_block_stop
+data: {"type": "content_block_stop", "index": 3}
+
+event: content_block_start
+data: {"type": "content_block_start", "index": 4, "content_block": {"type": "mcp_tool_result", "tool_use_id": "call_93e9e7ad911f4b1799a6c543", "content": [{"type": "text", "text": "Order Console\n\nError 1302: request rate limit exceeded\n\nRetry after 30 seconds"}], "is_error": false}}
+
+event: content_block_stop
+data: {"type": "content_block_stop", "index": 4}
+
+event: content_block_start
+data: {"type": "content_block_start", "index": 5, "content_block": {"type": "text", "text": ""}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 5, "delta": {"type": "text_delta", "text": "**Output:**\n**analyze_image_result_summary:** [{\"text\": \"\\\"Order Console\\\\n\\\\nError 1302: request rate limit exceeded\\\\n\\\\nRetry after 30 seconds\\\"\", \"type\": \"text\"}]\n                                                "}}
+
+event: content_block_stop
+data: {"type": "content_block_stop", "index": 5}
+
+event: content_block_start
+data: {"type": "content_block_start", "index": 6, "content_block": {"type": "text", "text": ""}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "The"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " text"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " in"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " the"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " image"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " is:"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " hea"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "ding"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " \"Order"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " Cons"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "ole\","}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " along"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " with"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " error"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " mes"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "sages"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " \"Error"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " 1302:"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " req"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "uest"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " rate"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " limit"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " exce"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "eded\""}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " and"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " \"Retry"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " after"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " 30"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " seco"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "nds\";"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " READ"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "ME.md"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " is"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " a"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " two"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "-line"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " demo"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " pro"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "ject"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " descr"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "iption"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " (\"This"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " pro"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "ject"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " prints"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " hell"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "o.\")."}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " In"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " short,"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " the"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " scre"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "enshot"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " shows"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " an"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " order"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " con"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "sole"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " that"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " asks"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " the"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " user"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " to"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " retry"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " after"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " 30"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " seconds"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " because"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " the"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " request"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " rate"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " limit"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " (Error"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " 1302)"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " was"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " exce"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "eded,"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " while"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " the"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " README"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " exp"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "lains"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " that"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " the"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " project"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " is"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " only"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " a"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " demo"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " program"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " that"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " prints"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " hello;"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " the"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " two"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " are"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": " unre"}}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "index": 6, "delta": {"type": "text_delta", "text": "lated."}}
+
+event: content_block_stop
+data: {"type": "content_block_stop", "index": 6}
+
+event: message_delta
+data: {"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": null}, "usage": {"input_tokens": 519, "output_tokens": 277, "cache_read_input_tokens": 36480, "server_tool_use": {"web_search_requests": 0}, "service_tier": "standard"}}
+
+event: message_stop
+data: {"type": "message_stop"}
+

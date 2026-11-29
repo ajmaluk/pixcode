@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ssh-remote-share-authority",
+  "spec": "./test/e2e/conversation-session/remote/configuration/conversation-session-ssh-remote-share-authority.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ssh-remote-share-authority.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "ssh-share-authority-reconnect-title",
+      "description": "Title helper response for the SSH directory resilience task.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the cold-resume assertion."
+    },
+    {
+      "id": "ssh-share-authority-reconnect-main",
+      "description": "Generic first-send and follow-up response for SSH directory resilience.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Use fixed replies to prepare and continue real remote history; the dedicated SSH target and loopback API verify synthetic-account routing."
+    }
+  ]
+}

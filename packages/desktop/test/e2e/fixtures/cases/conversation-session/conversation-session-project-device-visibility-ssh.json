@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-project-device-visibility-ssh",
+  "spec": "./test/e2e/conversation-session/remote/navigation/conversation-session-project-device-visibility-ssh.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-project-device-visibility-ssh.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "project-device-visibility-ssh-title",
+      "description": "Title response for the real SSH project-row device-name display regression.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The display-preference regression only requires deterministic task completion; real SSH, Host/CLI, history, and project identity still go through product paths."
+    },
+    {
+      "id": "project-device-visibility-ssh-main",
+      "description": "First-send and follow-up responses for the real SSH project-row device-name display regression.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The display-preference regression only requires deterministic task completion; real SSH, Host/CLI, history, and project identity still go through product paths."
+    }
+  ]
+}

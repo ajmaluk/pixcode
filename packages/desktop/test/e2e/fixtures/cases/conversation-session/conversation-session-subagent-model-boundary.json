@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-model-boundary",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-model-boundary.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-model-boundary.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-subagent-model-boundary-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+    },
+    {
+      "id": "subagent-boundary-parent-agent",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed Agent tool_use; model identity is asserted from the real runtime request."
+    },
+    {
+      "id": "subagent-boundary-child-delayed",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The latch deterministically keeps the child response in flight and completes the child request after the parent model re-selects."
+    },
+    {
+      "id": "subagent-boundary-parent-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Verify the parent continuation can still complete."
+    },
+    {
+      "id": "subagent-nested-parent-agent",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-level child."
+    },
+    {
+      "id": "subagent-nested-child-agent",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Inject an illegal recursive tool call to verify the tool permission boundary."
+    },
+    {
+      "id": "subagent-nested-child-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Verify the runtime rejects the unexposed Agent tool and produces no grandchild request."
+    },
+    {
+      "id": "subagent-nested-parent-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Verify the parent session still completes normally after the recursive rejection."
+    },
+    {
+      "id": "subagent-boundary-next-input",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Provide a follow-up normal-input response; the real request asserts the post-switch model identity."
+    }
+  ]
+}

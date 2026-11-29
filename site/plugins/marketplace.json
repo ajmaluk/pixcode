@@ -1,0 +1,5 @@
+{
+  "description": "Official PixCode plugins marketplace. Bundled PixCode plugins ship with the app; downloadable PixCode plugin packages will be published here with SHA-256 pinned ZIP sources.",
+  "name": "pixcode-plugins-official",
+  "plugins": []
+}

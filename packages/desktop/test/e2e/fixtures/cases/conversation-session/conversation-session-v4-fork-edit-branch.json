@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-fork-edit-branch",
+  "spec": "./test/e2e/conversation-session/branching/conversation-session-v4-fork-edit-branch.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-fork-edit-branch.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-fork-edit-branch-title",
+      "description": "Case-local title-generation response for the E2E_V4_BRANCH_T1 first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_BRANCH_T1's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-branch-edited",
+      "description": "E09: new branch reply after edit re-run.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The edit rerun needs a new-branch sentinel distinguishable from the original reply."
+    },
+    {
+      "id": "v4-branch-t1",
+      "description": "E09: original first-round reply (the old branch before edit).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fork-after-edit needs the old-branch sentinel to prove the child did not inherit the rewound history."
+    }
+  ]
+}

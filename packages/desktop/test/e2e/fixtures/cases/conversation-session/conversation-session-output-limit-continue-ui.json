@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-output-limit-continue-ui",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-output-limit-continue-ui.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-output-limit-continue-ui.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "output-limit-continue-ui-title",
+      "description": "OTC08 fixed title sidecar response.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the Continue UI state probe's product semantics; the fixed response avoids disturbing the three main requests."
+    },
+    {
+      "id": "output-limit-continue-ui-partial-p1",
+      "description": "The first main request returns p1 at a mid-sentence position in the same paragraph and truncates by max_tokens.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically produce a first segment truncated mid-sentence with no heading or paragraph break, then observe the Desktop projection after Continue."
+    },
+    {
+      "id": "output-limit-continue-ui-partial-p2",
+      "description": "The second main request directly continues p1 and truncates again by max_tokens at another mid-sentence position in the same paragraph.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically produce a second segment truncated mid-sentence with no heading or paragraph break that continues p1 directly, then observe Desktop chunking of adjacent partials."
+    },
+    {
+      "id": "output-limit-continue-ui-final-p3",
+      "description": "The third main request directly continues p2, completes the same paragraph, and ends normally with end_turn.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "End the recovery chain normally with body text that has no heading or paragraph break and continues p2 directly, so Desktop can show the final assistant segment."
+    }
+  ]
+}

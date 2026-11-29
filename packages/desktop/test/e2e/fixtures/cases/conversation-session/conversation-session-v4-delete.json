@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-delete",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-v4-delete.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-delete.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-delete-title",
+      "description": "Case-local title-generation response for the E2E_V4_DELETE_SEED first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_DELETE_SEED's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-delete-seed",
+      "description": "M4 deleteSession gate: the first round uses a fixed reply to establish a session that can be deleted.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deletion only needs an existing session; the first-turn text is fixed."
+    }
+  ]
+}

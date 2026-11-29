@@ -1,0 +1,616 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-assistant-preview-cards",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-assistant-preview-cards.test.ts",
+  "fixtures": [
+    {
+      "id": "assistant-preview-cards-title",
+      "description": "Fixed title sidecar response for each standalone task in Assistant Preview Cards.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of preview card product semantics; only the sidecar request must avoid matching business fixtures."
+      },
+      "maxMatches": 20,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_ASSISTANT_PREVIEW_CARDS"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"Assistant Preview Cards E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-local-url",
+      "description": "APC01/APC04 output the same local URL twice to verify completed-state deduplication and Browser opening.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the dynamic random-port URL in the assistant text to reliably verify card projection and the Browser side pane."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": [
+          "E2E_ASSISTANT_PREVIEW_CARDS_LOCAL_URL",
+          "E2E_BROWSER_FIXTURE_URL:"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-local-url",
+          "inputTokens": 96,
+          "outputTokens": 20,
+          "text": "[APC Local Preview]({{browserFixtureUrl}})\nReopened {{browserFixtureUrl}}.\nE2E_ASSISTANT_PREVIEW_CARDS_LOCAL_URL_DONE"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-interrupted",
+      "description": "APC02 keeps the stream open after the first URL segment arrives so the spec can click Stop.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "The interrupted card must trigger Stop within a repeatable half-stream window; normal fast-text cannot provide that boundary."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ASSISTANT_PREVIEW_CARDS_INTERRUPTED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "chunks": [
+          {
+            "offsetMs": 0,
+            "text": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"assistant-preview-cards-interrupted\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":96,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"service_tier\":\"standard\"}}}\n\n"
+          },
+          {
+            "offsetMs": 100,
+            "text": "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"
+          },
+          {
+            "offsetMs": 200,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_ASSISTANT_PREVIEW_CARDS_INTERRUPTED_EARLY http://localhost:41789/assistant-preview-stream\"}}\n\n"
+          },
+          {
+            "offsetMs": 20000,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" E2E_ASSISTANT_PREVIEW_CARDS_INTERRUPTED_LATE\"}}\n\n"
+          },
+          {
+            "offsetMs": 20100,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"
+          },
+          {
+            "offsetMs": 20200,
+            "text": "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":96,\"output_tokens\":20,\"service_tier\":\"standard\"}}\n\n"
+          },
+          {
+            "offsetMs": 20300,
+            "text": "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "assistant-preview-cards-streaming",
+      "description": "APC03 outputs the URL first, then completes normally after a delay.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "Need to assert no card is shown while the assistant text is visible but the row is not terminal yet."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ASSISTANT_PREVIEW_CARDS_STREAMING"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "chunks": [
+          {
+            "offsetMs": 0,
+            "text": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"assistant-preview-cards-streaming\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":96,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"service_tier\":\"standard\"}}}\n\n"
+          },
+          {
+            "offsetMs": 100,
+            "text": "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"
+          },
+          {
+            "offsetMs": 200,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_ASSISTANT_PREVIEW_CARDS_STREAMING_EARLY http://localhost:41789/assistant-preview-stream\"}}\n\n"
+          },
+          {
+            "offsetMs": 5000,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" E2E_ASSISTANT_PREVIEW_CARDS_STREAMING_DONE\"}}\n\n"
+          },
+          {
+            "offsetMs": 5100,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"
+          },
+          {
+            "offsetMs": 5200,
+            "text": "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":96,\"output_tokens\":20,\"service_tier\":\"standard\"}}\n\n"
+          },
+          {
+            "offsetMs": 5300,
+            "text": "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "assistant-preview-cards-suppression-write",
+      "description": "APC04 really writes HTML to ensure global localhost suppression is not caused by missing fileChanges.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the Write tool choice to create this round's active HTML fileChanges."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ASSISTANT_PREVIEW_CARDS_LOCAL_SUPPRESSES_HTML"],
+        "bodyExcludes": ["Generate a concise title", "toolu_apc_suppression_write"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_apc_suppression_write",
+          "name": "Write",
+          "input": {
+            "file_path": "assistant-preview-e2e/本轮 输出/index 页面.html",
+            "content": "<!doctype html><html><body>APC04_HTML_PAGE</body></html>"
+          }
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-suppression-final",
+      "description": "APC04 outputs localhost and the written HTML in the same round.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the existing business semantics: any local HTTP URL suppresses all HTML cards in the same round."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_ASSISTANT_PREVIEW_CARDS_LOCAL_SUPPRESSES_HTML",
+          "toolu_apc_suppression_write"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-suppression-final",
+          "inputTokens": 120,
+          "outputTokens": 24,
+          "text": "[APC Local Only]({{browserFixtureUrl}})\nVisit {{browserFixtureUrl}} again.\nGenerated assistant-preview-e2e/本轮 输出/index 页面.html.\nE2E_ASSISTANT_PREVIEW_CARDS_LOCAL_SUPPRESSES_HTML_DONE"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-office-pptx",
+      "description": "APC06/APC07 and APC14 output preset stale source, Office/PDF, and a missing PDF respectively; this round includes automatic PPTX opening.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "delayed-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably provide Unicode/space file references and their order; file existence and the renderer still go through the real product path. The delayed reply lets the renderer observe the running phase: PPTX auto-open arms only after this renderer observes the running edge, and a round finishing in tens of milliseconds merges running and completedSuccess into one render and misses the edge."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ASSISTANT_PREVIEW_CARDS_OFFICE_PPTX"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 2000,
+        "text": {
+          "id": "assistant-preview-cards-office-pptx",
+          "inputTokens": 128,
+          "outputTokens": 48,
+          "text": "assistant-preview-e2e/stale/旧 页面.html\nassistant-preview-e2e/stale/旧 说明.md\nassistant-preview-e2e/office/项目 简介.docx\nassistant-preview-e2e/office/年度 总结.xlsx\nassistant-preview-e2e/office/产品 路线.pptx\nassistant-preview-e2e/office/审计 报告.pdf\nassistant-preview-e2e/office/不存在.pdf\nE2E_ASSISTANT_PREVIEW_CARDS_OFFICE_PPTX_DONE"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-reveal",
+      "description": "APC15 outputs a preset DOCX and a localhost URL without a local file in the same round to verify the file card menu's Open in Finder and that a pure URL card does not show it.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix file references and the dynamic port URL; file existence, card menus, and main-process IPC still go through the real product path."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": [
+          "E2E_ASSISTANT_PREVIEW_CARDS_REVEAL",
+          "E2E_BROWSER_FIXTURE_URL:"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-reveal",
+          "inputTokens": 96,
+          "outputTokens": 24,
+          "text": "assistant-preview-e2e/office/项目 简介.docx\n[APC Reveal Link]({{browserFixtureUrl}})\nE2E_ASSISTANT_PREVIEW_CARDS_REVEAL_DONE"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-body-link-reveal",
+      "description": "APC15 body outputs a Markdown file link to a preset DOCX and an office directory link to verify Open in Finder on body link context menus: locate and select the file, and open the directory directly.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the body's Markdown file and directory links; file existence, the body-link context menu, and main-process IPC still go through the real product path."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ASSISTANT_PREVIEW_CARDS_BODY_LINK_REVEAL"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-body-link-reveal",
+          "inputTokens": 96,
+          "outputTokens": 32,
+          "text": "File: [APC body file link](./assistant-preview-e2e/office/项目%20简介.docx)\nDirectory: [APC body directory link](./assistant-preview-e2e/office/)\nE2E_ASSISTANT_PREVIEW_CARDS_BODY_LINK_REVEAL_DONE"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-local-source-write",
+      "description": "APC15 really writes an HTML file to create this round's active fileChanges for the localhost preview card's sourcePath mapping.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the Write tool choice; file writes, fileChanges, and card sourcePath mapping still go through the real product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": [
+          "E2E_ASSISTANT_PREVIEW_CARDS_LOCAL_SOURCE",
+          "E2E_BROWSER_FIXTURE_URL:"
+        ],
+        "bodyExcludes": ["Generate a concise title", "toolu_apc_local_source_write"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_apc_local_source_write",
+          "name": "Write",
+          "input": {
+            "file_path": "assistant-preview-e2e/预览 源码/app 页面.html",
+            "content": "<!doctype html><html><body>APC15_SOURCE_HTML</body></html>"
+          }
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-local-source-final",
+      "description": "APC15 mentions the HTML written this round and gives a localhost preview URL matching its path (the HTML card is suppressed by localhost, leaving only the site card).",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The dynamic port URL is filled in from the user marker; the localhost path matches this round's Write path, verifying that sourcePath resolution and URL opening are separate."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_ASSISTANT_PREVIEW_CARDS_LOCAL_SOURCE",
+          "toolu_apc_local_source_write"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-local-source-final",
+          "inputTokens": 96,
+          "outputTokens": 24,
+          "text": "Generated assistant-preview-e2e/预览 源码/app 页面.html.\nLocal preview: {{browserFixtureUrl}}\nE2E_ASSISTANT_PREVIEW_CARDS_LOCAL_SOURCE_DONE"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-audio",
+      "description": "APC12 standalone message outputs only the preset WAV media file.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Split audio out of the PPTX auto-open round to avoid side pane active-tab contention."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ASSISTANT_PREVIEW_CARDS_OFFICE_AUDIO"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-audio",
+          "inputTokens": 128,
+          "outputTokens": 16,
+          "text": "assistant-preview-e2e/media/生成 音频.wav\nE2E_ASSISTANT_PREVIEW_CARDS_OFFICE_AUDIO_DONE"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-video",
+      "description": "APC12 standalone message outputs only the preset MP4 media file.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Split video out of the PPTX auto-open round to avoid side pane active-tab contention."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ASSISTANT_PREVIEW_CARDS_OFFICE_VIDEO"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-video",
+          "inputTokens": 128,
+          "outputTokens": 16,
+          "text": "assistant-preview-e2e/media/生成 视频.mp4\nE2E_ASSISTANT_PREVIEW_CARDS_OFFICE_VIDEO_DONE"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-max-ten",
+      "description": "APC08 outputs 12 present PDFs to verify the reverse order is capped at 10.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the candidate count and text order; the Host stat still determines actual existence."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ASSISTANT_PREVIEW_CARDS_MAX_TEN"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-max-ten",
+          "inputTokens": 128,
+          "outputTokens": 64,
+          "text": "assistant-preview-e2e/bounds/max-01.pdf\nassistant-preview-e2e/bounds/max-02.pdf\nassistant-preview-e2e/bounds/max-03.pdf\nassistant-preview-e2e/bounds/max-04.pdf\nassistant-preview-e2e/bounds/max-05.pdf\nassistant-preview-e2e/bounds/max-06.pdf\nassistant-preview-e2e/bounds/max-07.pdf\nassistant-preview-e2e/bounds/max-08.pdf\nassistant-preview-e2e/bounds/max-09.pdf\nassistant-preview-e2e/bounds/max-10.pdf\nassistant-preview-e2e/bounds/max-11.pdf\nassistant-preview-e2e/bounds/max-12.pdf\nE2E_ASSISTANT_PREVIEW_CARDS_MAX_TEN_DONE"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-no-backfill",
+      "description": "APC08 outputs 16 PDFs; among the first 15 in reverse order only 9 exist, and the 16th exists but must not backfill.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the 15-candidate boundary and missing distribution to verify the product does not keep probing just to fill 10 cards."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ASSISTANT_PREVIEW_CARDS_NO_BACKFILL"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-no-backfill",
+          "inputTokens": 128,
+          "outputTokens": 72,
+          "text": "assistant-preview-e2e/bounds/nofill-01.pdf\nassistant-preview-e2e/bounds/nofill-02.pdf\nassistant-preview-e2e/bounds/nofill-03.pdf\nassistant-preview-e2e/bounds/nofill-04.pdf\nassistant-preview-e2e/bounds/nofill-05.pdf\nassistant-preview-e2e/bounds/nofill-06.pdf\nassistant-preview-e2e/bounds/nofill-07.pdf\nassistant-preview-e2e/bounds/nofill-08.pdf\nassistant-preview-e2e/bounds/nofill-09.pdf\nassistant-preview-e2e/bounds/nofill-10.pdf\nassistant-preview-e2e/bounds/nofill-11.pdf\nassistant-preview-e2e/bounds/nofill-12.pdf\nassistant-preview-e2e/bounds/nofill-13.pdf\nassistant-preview-e2e/bounds/nofill-14.pdf\nassistant-preview-e2e/bounds/nofill-15.pdf\nassistant-preview-e2e/bounds/nofill-16.pdf\nE2E_ASSISTANT_PREVIEW_CARDS_NO_BACKFILL_DONE"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-source-write-html",
+      "description": "APC05/APC09/APC11 step one really writes Unicode/space HTML.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the Write tool choice to create persistable current-round HTML fileChanges."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ASSISTANT_PREVIEW_CARDS_SOURCE_AND_COLD"],
+        "bodyExcludes": ["Generate a concise title", "toolu_apc_source_write_html"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_apc_source_write_html",
+          "name": "Write",
+          "input": {
+            "file_path": "assistant-preview-e2e/本轮 输出/index 页面.html",
+            "content": "<!doctype html><html><head><title>APC05 HTML</title></head><body>APC05_HTML_PAGE</body></html>"
+          }
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-source-write-markdown",
+      "description": "APC05/APC09/APC11 step two really writes Unicode/space Markdown.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the second Write so both HTML and Markdown belong to the same turn's active fileChanges."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_ASSISTANT_PREVIEW_CARDS_SOURCE_AND_COLD",
+          "toolu_apc_source_write_html"
+        ],
+        "bodyExcludes": ["Generate a concise title", "toolu_apc_source_write_markdown"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_apc_source_write_markdown",
+          "name": "Write",
+          "input": {
+            "file_path": "assistant-preview-e2e/本轮 输出/说明 文档.md",
+            "content": "# Assistant Preview Markdown\n\nAPC05 Markdown renderer marker\n"
+          }
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-source-auto-compact",
+      "description": "Auto compact after the double Write in APC05/APC09 keeps the file-change context.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The E2E provider's tiny context window triggers auto compact after the second Write; fix the summary so the replay gap does not break file preview and cold-resume semantics."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_ASSISTANT_PREVIEW_CARDS_SOURCE_AND_COLD",
+          "\"stream\":true"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-source-auto-compact",
+          "inputTokens": 200,
+          "outputTokens": 56,
+          "text": "<analysis>Both workspace files were written successfully.</analysis>\n\n<summary>E2E_ASSISTANT_PREVIEW_CARDS_SOURCE_AND_COLD created toolu_apc_source_write_html and toolu_apc_source_write_markdown for assistant-preview-e2e/本轮 输出/index 页面.html and assistant-preview-e2e/本轮 输出/说明 文档.md. Report both files in that order.</summary>"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-source-final",
+      "description": "APC05/APC09 finally output paths in HTML-then-Markdown order.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the text order to verify card reverse order, opening the target, and cold-resume rebuilding."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_ASSISTANT_PREVIEW_CARDS_SOURCE_AND_COLD",
+          "toolu_apc_source_write_markdown"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-source-final",
+          "inputTokens": 160,
+          "outputTokens": 32,
+          "text": "Generated assistant-preview-e2e/本轮 输出/index 页面.html.\nGenerated [Notes document](assistant-preview-e2e/本轮 输出/说明 文档.md).\nE2E_ASSISTANT_PREVIEW_CARDS_SOURCE_AND_COLD_DONE"
+        }
+      }
+    },
+    {
+      "id": "assistant-preview-cards-parking",
+      "description": "APC09/APC11 create another completed parking session before switching or cold resume.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "After cold start, explicitly select the target historical task so automatically restoring the current task is not mistaken for cold-resume evidence."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ASSISTANT_PREVIEW_CARDS_PARKING"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "assistant-preview-cards-parking",
+          "inputTokens": 80,
+          "outputTokens": 12,
+          "text": "E2E_ASSISTANT_PREVIEW_CARDS_PARKING_DONE"
+        }
+      }
+    }
+  ]
+}

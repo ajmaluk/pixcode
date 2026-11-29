@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plan-mode-mcp-permission",
+  "spec": "./test/e2e/conversation-session/planning/conversation-session-plan-mode-mcp-permission.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plan-mode-mcp-permission.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-plan-mode-mcp-permission-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-plan-mode-mcp-enter-plan",
+      "description": "The first request returns EnterPlanMode, entering plan mode.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create the plan mode state without depending on whether the real model enters plan mode on its own."
+    },
+    {
+      "id": "upstream-plan-mode-mcp-lookup",
+      "description": "Call a non-destructive MCP tool without a declared readOnlyHint inside plan mode.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably cover Plan mode's single prompt for a non-destructive MCP: execute only after allowing once."
+    },
+    {
+      "id": "upstream-plan-mode-mcp-destructive-reset",
+      "description": "After the lookup tool really executes, continue trying the destructive MCP tool.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably cover that a destructive MCP in the same plan turn is still rejected."
+    },
+    {
+      "id": "upstream-plan-mode-mcp-final",
+      "description": "After the destructive MCP is denied by Plan mode, the model consumes the denial and gives the final reply.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the destructive MCP rejection result enters the provider-visible request and the same round settles normally."
+    }
+  ]
+}

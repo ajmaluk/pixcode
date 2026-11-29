@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-queue-edit-freeze-mobile",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-queue-edit-freeze-mobile.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-queue-edit-freeze-mobile.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-queue-edit-freeze-mobile-title",
+      "description": "Case-local title-generation response for the E2E_QEFM_ first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_QEFM_'s first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic."
+    },
+    {
+      "id": "qefm-slow-1",
+      "description": "Slow stream for the first B09m/B09j round, keeping the queue during phone-side editing.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The editing state needs a running window; the test releases it explicitly after UI actions and assertions, without changing the product clock."
+    },
+    {
+      "id": "qefm-c",
+      "description": "Consumption of the frozen item after the desktop releases the lock in B09j.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove execution resumes from the frozen item after the lock is released."
+    },
+    {
+      "id": "qefm-d",
+      "description": "Consumption of queue items after the frozen item in B09j.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the order is unchanged."
+    },
+    {
+      "id": "qefm-e",
+      "description": "New input is enqueued at the tail while the B09m head is frozen and idle.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove new input skips the paused-queue confirmation and goes to the tail."
+    },
+    {
+      "id": "qefm-slow-2",
+      "description": "Slow stream that forms a paused queue after stop in B09l.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The held queue requires running followed by Stop; this stream ends with Stop and is not released."
+    },
+    {
+      "id": "qefm-h",
+      "description": "New input after clearing the queue and sending in B09l.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After clearing removes the frozen mobile item, new desktop input executes normally."
+    },
+    {
+      "id": "qefm-slow-3",
+      "description": "Slow-stream window during which the desktop releases the lock after the phone disconnects in B09j.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The editing state needs a running window; the test releases it explicitly after UI actions and assertions, without changing the product clock."
+    },
+    {
+      "id": "qefm-j",
+      "description": "Desktop releases the lock after the phone disconnects in B09j, and the frozen item is consumed.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the offline lock is released manually by the user, not by a timeout."
+    }
+  ]
+}

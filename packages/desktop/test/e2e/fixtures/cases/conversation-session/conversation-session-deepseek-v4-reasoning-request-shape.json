@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-deepseek-v4-reasoning-request-shape",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-deepseek-v4-reasoning-request-shape.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-deepseek-v4-reasoning-request-shape.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-v4-reasoning-request-shape-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match the high/max business fixture."
+    },
+    {
+      "id": "upstream-v4-reasoning-high-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is provider/model identity, OpenAI-compatible transport, and the request body after switching to high in-session; the response only needs to complete reliably and contain the agreed text."
+    },
+    {
+      "id": "upstream-v4-reasoning-max-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the DeepSeek V4 request body with the Agent resolver's default max when the custom provider stores only the model ID; the response only needs to complete reliably and contain the agreed text."
+    }
+  ]
+}

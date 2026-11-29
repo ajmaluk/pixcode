@@ -1,0 +1,62 @@
+import { ShareIcon } from "lucide-react";
+import { ControlHintTooltip } from "@/ControlHintTooltip.js";
+import { cn } from "@/components/lib/utils.js";
+import { Button } from "@/components/ui/button.js";
+import { usePixCodeIntl } from "@/i18n/IntlProvider.js";
+import { useConversationShareSelectionStore } from "@/store/conversationShareSelectionStore.js";
+import { WINDOWS_CAPTION_CONTROL_CLASS } from "@/windowCaptionControls.js";
+
+export function ConversationShareMenu({
+  taskId,
+  useWindowsCaptionSpacing = false,
+}: {
+  taskId: string;
+  useWindowsCaptionSpacing?: boolean;
+}) {
+  const { intl } = usePixCodeIntl();
+  const openShare = useConversationShareSelectionStore((state) => state.openShare);
+  const closeShare = useConversationShareSelectionStore((state) => state.closeShare);
+  const publishing = useConversationShareSelectionStore(
+    (state) => state.dockStates[taskId]?.publishing ?? false,
+  );
+  const active = useConversationShareSelectionStore((state) => state.drafts[taskId]?.open ?? false);
+  const handleClick = () => {
+    if (publishing) return;
+    if (active) closeShare(taskId);
+    else openShare(taskId);
+  };
+
+  const trigger = (
+    <Button
+      type="button"
+      variant="ghost"
+      // Share uses larger hotspots and independent mask scaling; reuses size and icon specifications for adjacent toolbar buttons.
+      size="icon-md"
+      className={cn(
+        "text-foreground hover:bg-hover hover:text-foreground [app-region:no-drag]",
+        useWindowsCaptionSpacing ? "ml-3" : "ml-2.5",
+        useWindowsCaptionSpacing && WINDOWS_CAPTION_CONTROL_CLASS,
+        active && "bg-selected",
+      )}
+      aria-label={intl.formatMessage({ id: "conversationShare.trigger" })}
+      data-testid="conversation-share-trigger"
+      data-share-session={taskId}
+      aria-pressed={active}
+      disabled={publishing}
+      onClick={handleClick}
+    >
+      <ShareIcon className="size-4" />
+    </Button>
+  );
+
+  return active ? (
+    trigger
+  ) : (
+    <ControlHintTooltip
+      title={intl.formatMessage({ id: "conversationShare.trigger" })}
+      side="bottom"
+    >
+      {trigger}
+    </ControlHintTooltip>
+  );
+}

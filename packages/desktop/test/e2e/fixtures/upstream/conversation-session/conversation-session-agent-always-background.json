@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-agent-always-background",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-agent-always-background.test.ts",
+  "fixtures": [
+    {
+      "id": "aab-title-a",
+      "description": "Deterministic title response for E2E_AAB_A1's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The first send asynchronously triggers the title sidecar; isolate it with a first-round marker and fix the title response."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_AAB_A1"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "aab-title-a",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"Agent Always Background A\"}"
+        }
+      }
+    },
+    {
+      "id": "aab-a1",
+      "description": "A's first request: two Agent calls in the same reply, one without run_in_background and one with run_in_background: false.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix two Agent calls; the spec reads the request body and asserts the Agent schema has no run_in_background and both calls launch in the background."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AAB_A1"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_aab_a_plain"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUses": [
+          {
+            "id": "toolu_aab_a_plain",
+            "name": "Agent",
+            "input": {
+              "description": "AAB plain agent",
+              "prompt": "E2E_AAB_CHILD_PLAIN: Return exactly E2E_AAB_CHILD_PLAIN_DONE."
+            }
+          },
+          {
+            "id": "toolu_aab_a_legacy",
+            "name": "Agent",
+            "input": {
+              "description": "AAB legacy field agent",
+              "prompt": "E2E_AAB_CHILD_LEGACY: Return exactly E2E_AAB_CHILD_LEGACY_DONE.",
+              "run_in_background": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "aab-a2",
+      "description": "After tool batch A: two launch ACKs and text closing for the parent session.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the closing text after the launch ACK so the parent session returns to idle before the subagent completes."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_AAB_A1",
+          "toolu_aab_a_plain",
+          "toolu_aab_a_legacy",
+          "Async agent launched successfully"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "lastUserMessageExcludes": ["<task-notification>", "E2E_AAB_A3"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "aab-a2",
+          "text": "AAB_A_LAUNCHED"
+        }
+      }
+    },
+    {
+      "id": "aab-child-plain",
+      "description": "Subagent E2E_AAB_CHILD_PLAIN returns a fixed result.",
+      "metadata": {
+        "kind": "subagent",
+        "timingPolicy": "delayed-text",
+        "source": "synthetic",
+        "syntheticReason": "Complete after a delay of 8+ seconds: the parent session's launch round ends first, the Composer shows the background count while the subagent runs, and a completion notification then opens a new round."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AAB_CHILD_PLAIN: Return exactly"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 8000,
+        "text": {
+          "id": "aab-child-plain",
+          "text": "E2E_AAB_CHILD_PLAIN_DONE"
+        }
+      }
+    },
+    {
+      "id": "aab-child-legacy",
+      "description": "Subagent E2E_AAB_CHILD_LEGACY returns a fixed result.",
+      "metadata": {
+        "kind": "subagent",
+        "timingPolicy": "delayed-text",
+        "source": "synthetic",
+        "syntheticReason": "Complete after a delay of 8+ seconds: the parent session's launch round ends first, the Composer shows the background count while the subagent runs, and a completion notification then opens a new round."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AAB_CHILD_LEGACY: Return exactly"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 10000,
+        "text": {
+          "id": "aab-child-legacy",
+          "text": "E2E_AAB_CHILD_LEGACY_DONE"
+        }
+      }
+    },
+    {
+      "id": "aab-a-notify",
+      "description": "New parent-session round opened by subagent completion notifications; the two notifications may come in two rounds or merge into one.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "task-notification",
+        "source": "synthetic",
+        "syntheticReason": "The notification round only needs fixed closing text; the spec checks from the request body that both calls received notifications."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AAB_A1", "<task-notification>"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "lastUserMessageIncludes": ["<task-notification>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "aab-a-notify",
+          "text": "AAB_A_NOTIFIED"
+        }
+      }
+    },
+    {
+      "id": "aab-a3",
+      "description": "Next round of A after the toggle is disabled: text closing.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The spec reads the request body and asserts running A still has no run_in_background."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AAB_A3"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "aab-a3",
+          "text": "AAB_A3_DONE"
+        }
+      }
+    },
+    {
+      "id": "aab-title-b",
+      "description": "Deterministic title response for E2E_AAB_B1's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The first send asynchronously triggers the title sidecar; isolate it with a first-round marker and fix the title response."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_AAB_B1"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "aab-title-b",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"Agent Always Background B\"}"
+        }
+      }
+    },
+    {
+      "id": "aab-b1",
+      "description": "B's first request: an Agent call without run_in_background.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Tasks created after disabling the toggle run in the old form; the spec asserts the schema has run_in_background and the Agent runs in the foreground."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AAB_B1"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_aab_b_plain"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_aab_b_plain",
+          "name": "Agent",
+          "input": {
+            "description": "AAB foreground agent",
+            "prompt": "E2E_AAB_CHILD_B: Return exactly E2E_AAB_CHILD_B_DONE."
+          }
+        }
+      }
+    },
+    {
+      "id": "aab-child-b",
+      "description": "Subagent E2E_AAB_CHILD_B returns a fixed result.",
+      "metadata": {
+        "kind": "subagent",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The foreground subagent only needs a fixed result; the assertion reads it from the request after the parent session's tool batch."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AAB_CHILD_B: Return exactly"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "aab-child-b",
+          "text": "E2E_AAB_CHILD_B_DONE"
+        }
+      }
+    },
+    {
+      "id": "aab-b2",
+      "description": "After tool batch B: the foreground subagent's result and text closing for the parent session.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the closing text after the foreground subagent result; the spec reads the request body and asserts the tool_result is the subagent result and no launch ACK is present."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AAB_B1", "toolu_aab_b_plain", "E2E_AAB_CHILD_B_DONE"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "aab-b2",
+          "text": "AAB_B_DONE"
+        }
+      }
+    }
+  ]
+}

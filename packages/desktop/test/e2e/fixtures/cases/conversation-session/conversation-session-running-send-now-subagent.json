@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-running-send-now-subagent",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-running-send-now-subagent.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-running-send-now-subagent.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "running-send-now-subagent-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case; a stable response prevents mis-matching business fixtures."
+    },
+    {
+      "id": "running-send-now-subagent-parent-launch",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Stably create a real foreground Agent so the parent turn waits for the child result."
+    },
+    {
+      "id": "running-send-now-subagent-child-held",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The child is still running at send-now time; after moving to the background the same request is released and returns a result, proving the child was not cancelled. A controlled stream replaces a fixed delay, since on a slow machine a fixed delay may expire first and the child finishes before the count assertion."
+    },
+    {
+      "id": "running-send-now-subagent-queued-reply",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The new turn's request history carries the Agent's async_launched result; the spec reads the request evidence."
+    },
+    {
+      "id": "running-send-now-subagent-parent-notification",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Prove the backgrounded child returns to the parent model through a task notification after completion and closes normally."
+    }
+  ]
+}

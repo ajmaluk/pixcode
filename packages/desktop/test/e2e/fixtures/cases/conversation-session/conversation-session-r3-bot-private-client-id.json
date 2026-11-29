@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-bot-private-client-id",
+  "spec": "./test/e2e/conversation-session/remote/configuration/conversation-session-r3-bot-private-client-id.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-bot-private-client-id.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-bot-private-title",
+      "description": "Title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the assertion"
+    },
+    {
+      "id": "r3-bot-private-main",
+      "description": "First send and Telegram private-chat turn",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "First send/Bot private-chat turn"
+    }
+  ]
+}

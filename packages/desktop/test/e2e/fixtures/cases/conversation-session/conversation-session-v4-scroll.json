@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-scroll",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-v4-scroll.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-scroll.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-scroll-title",
+      "description": "Case-local title-generation response for the E2E_V4_SCROLL_HISTORY_001 first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_SCROLL_HISTORY_001's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-scroll-turn1-long-history",
+      "description": "M5(4) / SRM02 long-session scroll gate: 14 completed turns form stable turn render units, produce history far beyond the viewport, and verify the off-bottom reading position is restored after switching to the draft.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The virtual-scroll assertion needs deterministic completed turn count and scrollable height; a real provider cannot reliably reproduce that window boundary."
+    },
+    {
+      "id": "v4-scroll-turn2-controlled-stream",
+      "description": "M5(4) / SRM03 long-session scroll gate turn 2: controlled slow stream (first delta 0.4s, completion ~11.5s), covering no pull-back while streaming off-bottom, background output after switching away while pinned to bottom, and returning to the current bottom.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The \"scroll-up is not pulled back by streaming\" assertion needs a stable streaming window."
+    }
+  ]
+}

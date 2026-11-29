@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-telemetry-parity-core",
+  "spec": "./test/e2e/conversation-session/telemetry/conversation-session-telemetry-parity-core.test.ts",
+  "fixtures": [
+    {
+      "id": "telemetry-parity-title",
+      "description": "Non-streaming title response shared by the core-diff five new sessions.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of the conversation telemetry statistics; a fixed success avoids background title retries disturbing main-path timing."
+      },
+      "maxMatches": 5,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_TELEMETRY_PARITY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"telemetry-parity-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Telemetry Parity\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"output_tokens\":8}}"
+      }
+    },
+    {
+      "id": "telemetry-parity-tool-call",
+      "description": "TDP08 real Read tool_use, verifying the tool step, completion aggregation, and tool perf ARMS.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the tool type and input so the old version and V4 execute the same read-only tool."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TELEMETRY_PARITY_TOOL"],
+        "bodyExcludes": ["Generate a concise title", "E2E_READONLY_TOOL_FILE_CONTENT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_telemetry_parity_read",
+          "name": "Read",
+          "inputTokens": 96,
+          "outputTokens": 12,
+          "input": {
+            "file_path": "{{e2eRuntimeRoot}}/shared/readonly-tool.txt"
+          }
+        }
+      }
+    },
+    {
+      "id": "telemetry-parity-tool-final",
+      "description": "Fixed generation after the TDP08 Read tool_result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "End the tool turn stably so the tool and generation steps can be fully reconciled."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_TELEMETRY_PARITY_TOOL",
+          "toolu_e2e_conversation_readonly_read",
+          "E2E_READONLY_TOOL_FILE_CONTENT"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "telemetry-parity-tool-final",
+          "inputTokens": 144,
+          "outputTokens": 12,
+          "text": "telemetry-parity-tool-ok"
+        }
+      }
+    },
+    {
+      "id": "telemetry-parity-compact-seed",
+      "description": "Fixed history before TDP11 compact.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Manual compaction needs one completed turn of history."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TELEMETRY_PARITY_COMPACT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "telemetry-parity-compact-seed",
+          "inputTokens": 80,
+          "outputTokens": 10,
+          "text": "telemetry-parity-compact-seed-ok"
+        }
+      }
+    },
+    {
+      "id": "telemetry-parity-compact-success-legacy",
+      "description": "TDP11 old-version non-streaming manual compact success terminal.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The old version uses non-streaming generateText for compact; return Messages-protocol non-streaming JSON with the same summary semantics as the V4 streaming response."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_TELEMETRY_PARITY_COMPACT",
+          "telemetry-parity-compact-seed-ok",
+          "CRITICAL: Respond with TEXT ONLY"
+        ],
+        "bodyExcludes": ["Generate a concise title", "\"stream\":true"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"telemetry-parity-compact-success-legacy\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"<analysis>Telemetry parity compact summary.</analysis>\\n\\n<summary>The seed turn completed successfully and is now compacted.</summary>\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":256,\"output_tokens\":48}}"
+      }
+    },
+    {
+      "id": "telemetry-parity-compact-success",
+      "description": "TDP11 V4 streaming manual compact success terminal.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "V4 compact uses a streaming response; the content is identical to the old-version non-streaming fixture."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_TELEMETRY_PARITY_COMPACT",
+          "telemetry-parity-compact-seed-ok",
+          "CRITICAL: Respond with TEXT ONLY",
+          "\"stream\":true"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 300,
+        "text": {
+          "id": "telemetry-parity-compact-success",
+          "inputTokens": 256,
+          "outputTokens": 48,
+          "text": "<analysis>Telemetry parity compact summary.</analysis>\n\n<summary>The seed turn completed successfully and is now compacted.</summary>"
+        }
+      }
+    },
+    {
+      "id": "telemetry-parity-reasoning",
+      "description": "TDP07 fixed thought -> text stream, verifying reasoning/generation step order.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "Whether a real model emits thought is unstable; use deterministic Messages-protocol SSE."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TELEMETRY_PARITY_REASONING"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "events": [
+          {
+            "sequence": 0,
+            "offsetMs": 0,
+            "text": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"telemetry-parity-reasoning\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":100,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"telemetry parity reasoning\"}}\n\n"
+          },
+          {
+            "sequence": 1,
+            "offsetMs": 25,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"telemetry-parity-reasoning-ok\"}}\n\n"
+          },
+          {
+            "sequence": 2,
+            "offsetMs": 50,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":100,\"output_tokens\":20}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "telemetry-parity-stall",
+      "description": "TDP10 two body chunks 4001ms apart, reliably crossing the old stall threshold.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "recorded-stream",
+        "source": "synthetic",
+        "syntheticReason": "Exact 3000/3001ms is covered by a fake clock; the Electron dual run uses 4001ms so OS timer jitter does not push 3001ms back under the threshold."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TELEMETRY_PARITY_STALL"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "events": [
+          {
+            "sequence": 0,
+            "offsetMs": 0,
+            "text": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"telemetry-parity-stall\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":90,\"output_tokens\":0}}}\n\n"
+          },
+          {
+            "sequence": 1,
+            "offsetMs": 100,
+            "text": "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"
+          },
+          {
+            "sequence": 2,
+            "offsetMs": 200,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"telemetry-parity-\"}}\n\n"
+          },
+          {
+            "sequence": 3,
+            "offsetMs": 4201,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"stall-ok\"}}\n\n"
+          },
+          {
+            "sequence": 4,
+            "offsetMs": 4300,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"
+          },
+          {
+            "sequence": 5,
+            "offsetMs": 4400,
+            "text": "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":90,\"output_tokens\":12}}\n\n"
+          },
+          {
+            "sequence": 6,
+            "offsetMs": 4500,
+            "text": "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "telemetry-parity-interrupted",
+      "description": "TDP06 keeps streaming after the first body text; a UI stop produces an interrupted terminal.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "A real model may finish before stop is clicked; use a one-minute tail gap to reliably produce interrupted."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TELEMETRY_PARITY_INTERRUPT"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "events": [
+          {
+            "sequence": 0,
+            "offsetMs": 0,
+            "text": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"telemetry-parity-interrupted\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":80,\"output_tokens\":0}}}\n\n"
+          },
+          {
+            "sequence": 1,
+            "offsetMs": 100,
+            "text": "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"
+          },
+          {
+            "sequence": 2,
+            "offsetMs": 250,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"telemetry-parity-interrupt-start\"}}\n\n"
+          },
+          {
+            "sequence": 3,
+            "offsetMs": 60000,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"-unexpected-tail\"}}\n\n"
+          },
+          {
+            "sequence": 4,
+            "offsetMs": 60100,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"
+          },
+          {
+            "sequence": 5,
+            "offsetMs": 60200,
+            "text": "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":80,\"output_tokens\":12}}\n\n"
+          },
+          {
+            "sequence": 6,
+            "offsetMs": 60300,
+            "text": "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-mcp-oauth-status-isolation",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-mcp-oauth-status-isolation.test.ts",
+  "fixtures": [
+    {
+      "id": "conversation-session-mcp-oauth-status-isolation-title-sidecar",
+      "description": "Title sidecar response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-mcp-oauth-status-isolation-direct-call",
+      "description": "After OAuth authorization completes, first call the connected user-level stdio MCP ping tool.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably trigger a real tools/call on the user-level stdio MCP without depending on the model choosing the tool itself."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_MCP_OAUTH_STATUS_ISOLATION"],
+        "bodyIncludes": [
+          "E2E_MCP_OAUTH_STATUS_ISOLATION",
+          "mcp__everything__ping",
+          "mcp__plain_http__ping"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_mcp_oauth_status_isolation_direct",
+          "name": "mcp__everything__ping",
+          "input": {
+            "marker": "E2E_MCP_OAUTH_STATUS_ISOLATION"
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-mcp-oauth-status-isolation-http-call",
+      "description": "After consuming the stdio MCP tool_result, call the plain unauthenticated HTTP MCP ping tool.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Prove that after OAuth status refresh, the stdio MCP tool_result enters the provider continuation and the model continues choosing the plain HTTP MCP."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_MCP_OAUTH_STATUS_ISOLATION",
+          "toolu_e2e_mcp_oauth_status_isolation_direct",
+          "E2E_MCP_DIRECT_PONG:E2E_MCP_OAUTH_STATUS_ISOLATION",
+          "mcp__plain_http__ping"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_mcp_oauth_status_isolation_http",
+          "name": "mcp__plain_http__ping",
+          "input": {
+            "marker": "E2E_MCP_OAUTH_STATUS_ISOLATION"
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-mcp-oauth-status-isolation-final",
+      "description": "Consume the real tool_results of the stdio and plain HTTP MCPs and complete the session.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Prove the tool_results of both user MCP types enter the provider continuation."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_MCP_OAUTH_STATUS_ISOLATION",
+          "toolu_e2e_mcp_oauth_status_isolation_direct",
+          "E2E_MCP_DIRECT_PONG:E2E_MCP_OAUTH_STATUS_ISOLATION",
+          "toolu_e2e_mcp_oauth_status_isolation_http",
+          "E2E_MCP_HTTP_PONG:E2E_MCP_OAUTH_STATUS_ISOLATION"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "upstream-e2e-ok"
+      }
+    }
+  ]
+}

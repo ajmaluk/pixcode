@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-sidebar-isolation",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-sidebar-isolation.test.ts",
+  "fixtures": [
+    {
+      "id": "conversation-session-subagent-sidebar-isolation-title-sidecar",
+      "description": "Title sidecar response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "subagent-sidebar-parent-agent",
+      "description": "subagent-sidebar-parent-agent",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Only model replies are fixed; real Agent dispatch, SQLite, cold recovery, and UI paths execute production code."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_SIDEBAR_PARENT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_subagent_sidebar",
+          "name": "Agent",
+          "input": {
+            "description": "Sidebar isolation child",
+            "prompt": "E2E_SUBAGENT_SIDEBAR_CHILD: reply with exactly E2E_SUBAGENT_SIDEBAR_CHILD_DONE",
+            "subagent_type": "general-purpose"
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-sidebar-child",
+      "description": "subagent-sidebar-child",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Only model replies are fixed; real Agent dispatch, SQLite, cold recovery, and UI paths execute production code."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_SIDEBAR_CHILD"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "child",
+          "text": "E2E_SUBAGENT_SIDEBAR_CHILD_DONE",
+          "inputTokens": 64,
+          "outputTokens": 8
+        }
+      }
+    },
+    {
+      "id": "subagent-sidebar-parent-final",
+      "description": "subagent-sidebar-parent-final",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Only model replies are fixed; real Agent dispatch, SQLite, cold recovery, and UI paths execute production code."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_SIDEBAR_PARENT",
+          "E2E_SUBAGENT_SIDEBAR_CHILD_DONE",
+          "E2E_SUBAGENT_SIDEBAR_PARENT_DONE"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "parent-final",
+          "text": "E2E_SUBAGENT_SIDEBAR_PARENT_DONE",
+          "inputTokens": 64,
+          "outputTokens": 8
+        }
+      }
+    }
+  ]
+}

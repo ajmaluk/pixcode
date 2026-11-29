@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ask-user-question-custom-enter-multi-question",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-ask-user-question-custom-enter-multi-question.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ask-user-question-custom-enter-multi-question.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-ask-user-question-custom-enter-multi-question-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Isolated replay capture confirms the title sidecar is missing a response; provide a non-streaming JSON title for this case to avoid Missing Fixture or dependence on the shared legacy pool."
+    },
+    {
+      "id": "upstream-conversation-ask-user-question-custom-enter-multi-question-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create a multi-question AskUserQuestion wait state to reproduce that custom input Enter must not submit the whole Q&A early."
+    },
+    {
+      "id": "upstream-conversation-ask-user-question-custom-enter-multi-question-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response only proves the multi-question answers were consumed by the agent; the core assertion is whether Enter submitted early by mistake."
+    }
+  ]
+}

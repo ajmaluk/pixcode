@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-load-older",
+  "spec": "./test/e2e/conversation-session/history/conversation-session-v4-load-older.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-load-older.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-load-older-title",
+      "description": "Case-local title-generation response for the E2E_V4_OLDER_HISTORY_001 first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_OLDER_HISTORY_001's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-load-older-turn1-long-history",
+      "description": "M5(4) R-06 loadOlder gate: 25 completed turns -> 75 raw projection rows (> the 60-row snapshot tail window); after reopening the session, top history must be reachable via rows/range paging.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The cursor-paging assertion needs deterministic completed turn count, raw row count, and scrollable height; a real provider cannot reliably reproduce that window boundary."
+    }
+  ]
+}

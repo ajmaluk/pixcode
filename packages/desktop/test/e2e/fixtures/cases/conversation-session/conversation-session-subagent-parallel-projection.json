@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-parallel-projection",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-parallel-projection.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-parallel-projection.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-subagent-parallel-projection-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+    },
+    {
+      "id": "subagent-parallel-projection-parent-launch",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Deterministically produce 7 parallel Agent tool calls, stably covering the race window between child persist and parent-projection publication."
+    },
+    {
+      "id": "subagent-parallel-projection-child-controlled-window",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Real model completion speed is unpredictable; a fixed delay lets E2E assert and switch tasks while all children are running."
+    },
+    {
+      "id": "subagent-parallel-projection-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the parent continuation close, proving all 7 real children completed and the parent can return to idle."
+    }
+  ]
+}

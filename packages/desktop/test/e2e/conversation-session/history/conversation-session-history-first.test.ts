@@ -1,0 +1,179 @@
+import { readFile, writeFile, rm } from "node:fs/promises";
+import { join, sep } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import {
+  TID_V4_COMPOSER_INPUT,
+  TID_V4_COMPOSER_SEND,
+  TID_WORKSPACE_MORE_BUTTON,
+} from "@pixcode/shared/test-ids";
+import {
+  DEFAULT_WORKSPACE,
+  clearAppData,
+  waitForWorkspaceApp,
+  setInputValueByTestIdDom,
+} from "#e2e/helpers/desktop-app";
+import {
+  prepareV4ConversationE2E,
+  selectV4TaskById,
+  waitForV4TimelineContaining,
+  scrollV4TimelineToTop,
+  getV4TimelineScrollState,
+} from "#e2e/helpers/v4-conversation";
+import {
+  HISTORY_FIRST_SESSION,
+  HISTORY_FIRST_FAILED_SESSION,
+  HISTORY_FIRST_TEXT,
+} from "#e2e/helpers/session-history-first-fixture";
+
+const root = join(DEFAULT_WORKSPACE, ".pixcode", "history-first-e2e");
+const release = join(root, "release");
+const entered = join(root, "entered");
+const artifacts = process.env.PIXCODE_E2E_ARTIFACT_DIR ?? join(process.cwd(), ".e2e-artifacts");
+
+describe("HF01: The first historical frame is completed earlier than resume hook", () => {
+  afterEach(async function () {
+    if (this.currentTest?.state !== "failed") return;
+    await browser.saveScreenshot(join(artifacts, "history-first-failure.png"));
+    console.info(
+      "history-first UI failure",
+      await browser.execute(() => ({
+        text: document.body.innerText.slice(-6000),
+        dialogs: [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].map(
+          (node) => node.textContent,
+        ),
+        trigger: document.querySelector('[data-testid="chat-model-select-trigger"]')?.outerHTML,
+      })),
+    );
+  });
+  after(async () => {
+    await writeFile(release, "release").catch(() => undefined);
+    await clearAppData();
+  });
+
+  it("You can read the history and edit the draft first, and then send it after releasing the initialization barrier.", async function () {
+    this.timeout(180_000);
+    await waitForWorkspaceApp(DEFAULT_WORKSPACE, 30_000);
+    await prepareV4ConversationE2E();
+    const openedAt = performance.now();
+    await selectV4TaskById(HISTORY_FIRST_SESSION);
+    await waitForV4TimelineContaining(HISTORY_FIRST_TEXT, 30_000);
+    const historyVisibleMs = Math.round(performance.now() - openedAt);
+    await browser.waitUntil(
+      async () => (await readFile(entered, "utf8").catch(() => "")) === "entered",
+      { timeout: 30_000, timeoutMsg: "resume hook did not enter the barrier" },
+    );
+    expect(await $(`[data-testid="v4-session-initialization"]`).isExisting()).toBe(false);
+    await setInputValueByTestIdDom(TID_V4_COMPOSER_INPUT, "E2E_HISTORY_FIRST retained draft");
+    expect(await $(`[data-testid="${TID_V4_COMPOSER_SEND}"]`).isEnabled()).toBe(false);
+    await browser.saveScreenshot(join(artifacts, "history-first-initializing.png"));
+    await writeFile(release, "release");
+    await browser.waitUntil(
+      async () => await $(`[data-testid="${TID_V4_COMPOSER_SEND}"]`).isEnabled(),
+      { timeout: 30_000, timeoutMsg: "Initialization did not settle" },
+    );
+    expect(await $(`[data-testid="${TID_V4_COMPOSER_INPUT}"]`).getText()).toContain(
+      "E2E_HISTORY_FIRST retained draft",
+    );
+    expect(await $(`[data-testid="${TID_V4_COMPOSER_SEND}"]`).isEnabled()).toBe(true);
+    console.info("history-first timings", {
+      historyVisibleMs,
+      runtimeReadyMs: Math.round(performance.now() - openedAt),
+    });
+    await $(`[data-testid="${TID_V4_COMPOSER_SEND}"]`).click();
+    await waitForV4TimelineContaining("HISTORY_FIRST_OK", 30_000);
+    await $(`[data-testid="${TID_WORKSPACE_MORE_BUTTON}"]`).click();
+    await $('[data-testid="task-restart"]').click();
+    await browser.waitUntil(
+      async () => {
+        const pane = $(`[data-session-id="${HISTORY_FIRST_SESSION}"]`);
+        return (
+          (await pane.getAttribute("data-session-lifecycle")) === "ready" &&
+          Number(await pane.getAttribute("data-session-generation")) >= 2
+        );
+      },
+      {
+        timeout: 60_000,
+        timeoutMsg: "The legacy-path session could not restart in the same workspace",
+      },
+    );
+    await waitForV4TimelineContaining("HISTORY_FIRST_OK", 30_000);
+    const database = new DatabaseSync(
+      join(DEFAULT_WORKSPACE, "..", ".pixcode", "cli", "db", "db.sqlite"),
+    );
+    try {
+      expect(
+        database
+          .prepare("SELECT directory, path FROM session WHERE id = ?")
+          .get(HISTORY_FIRST_SESSION),
+      ).toEqual({ directory: DEFAULT_WORKSPACE + sep, path: DEFAULT_WORKSPACE + sep });
+    } finally {
+      database.close();
+    }
+  });
+
+  it("HF02: Keep history, drafts and scrolls after snapshot materialization fails, double-click to retry the ready instance", async function () {
+    this.timeout(120_000);
+    await Promise.all([rm(release, { force: true }), rm(entered, { force: true })]);
+    await selectV4TaskById(HISTORY_FIRST_FAILED_SESSION);
+    // The Chinese fixture text below is generated by the shared history fixture helper.
+    await waitForV4TimelineContaining("历史段落", 30_000);
+    await browser.waitUntil(
+      async () => (await readFile(entered, "utf8").catch(() => "")) === "entered",
+      { timeout: 30_000, timeoutMsg: "The failing case hook did not enter the barrier" },
+    );
+    await setInputValueByTestIdDom(
+      TID_V4_COMPOSER_INPUT,
+      "E2E_HISTORY_FIRST retained draft for retry",
+    );
+    await scrollV4TimelineToTop();
+    const scrollBefore = (await getV4TimelineScrollState()).scrollTop;
+    const database = new DatabaseSync(
+      join(DEFAULT_WORKSPACE, "..", ".pixcode", "cli", "db", "db.sqlite"),
+    );
+    try {
+      // Corrupting the session branch field when M0 has been displayed and the hook has not completed, triggering a real final materialized read error.
+      database
+        .prepare("UPDATE session SET revert = '{' WHERE id = ?")
+        .run(HISTORY_FIRST_FAILED_SESSION);
+      await writeFile(release, "release");
+      const retry = $('[data-testid="v4-session-initialization-retry"]');
+      await retry.waitForDisplayed({ timeout: 30_000 });
+      await browser.saveScreenshot(join(artifacts, "history-first-retry.png"));
+      expect(await $(`[data-testid="${TID_V4_COMPOSER_INPUT}"]`).getText()).toContain(
+        "retained draft for retry",
+      );
+      expect(Math.abs((await getV4TimelineScrollState()).scrollTop - scrollBefore)).toBeLessThan(2);
+      await waitForV4TimelineContaining(HISTORY_FIRST_TEXT);
+      database
+        .prepare("UPDATE session SET revert = NULL WHERE id = ?")
+        .run(HISTORY_FIRST_FAILED_SESSION);
+      await Promise.all([rm(release, { force: true }), rm(entered, { force: true })]);
+      const attemptsBefore = (await readFile(join(root, "attempts"), "utf8"))
+        .trim()
+        .split("\n").length;
+      const pane = $(`[data-session-id="${HISTORY_FIRST_FAILED_SESSION}"]`);
+      const generationBefore = await pane.getAttribute("data-session-generation");
+      // revert Corruption occurs during the snapshot materialization phase after the instance is ready; retry should repair the projection, not rerun the hook or replace the instance.
+      await retry.doubleClick();
+      await browser.waitUntil(
+        async () => await $(`[data-testid="${TID_V4_COMPOSER_SEND}"]`).isEnabled(),
+        { timeout: 30_000, timeoutMsg: "Retry is not ready" },
+      );
+      expect((await readFile(join(root, "attempts"), "utf8")).trim().split("\n").length).toBe(
+        attemptsBefore,
+      );
+      expect(await pane.getAttribute("data-session-generation")).toBe(generationBefore);
+      expect(await retry.isExisting()).toBe(false);
+      expect(await $(`[data-testid="${TID_V4_COMPOSER_INPUT}"]`).getText()).toContain(
+        "retained draft for retry",
+      );
+      expect(await $(`[data-testid="${TID_V4_COMPOSER_SEND}"]`).isEnabled()).toBe(true);
+      expect(Math.abs((await getV4TimelineScrollState()).scrollTop - scrollBefore)).toBeLessThan(2);
+    } finally {
+      database
+        .prepare("UPDATE session SET revert = NULL WHERE id = ?")
+        .run(HISTORY_FIRST_FAILED_SESSION);
+      database.close();
+    }
+  });
+});

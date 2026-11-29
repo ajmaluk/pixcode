@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-compact-manual-queue",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-compact-manual-queue.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-compact-manual-queue.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "Read-only tool input file written by prepareConversationE2E, used to build pre-compact tool_result history."
+    }
+  ],
+  "requests": [
+    {
+      "id": "conversation-session-compact-manual-queue-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-compact-manual-queue-prep-one",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first round only forms compactable plain history; the real provider text does not affect held queue semantics."
+    },
+    {
+      "id": "upstream-compact-manual-queue-readonly-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The second round only builds compact history containing a readonly tool_result; a local file fixture determines the tool's business behavior."
+    },
+    {
+      "id": "upstream-compact-manual-queue-summary-success",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "After checking the held queue identity during real compacting, release the summary response explicitly, then continue verifying it is not consumed."
+    },
+    {
+      "id": "upstream-compact-manual-queue-held-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The held queue must remain before and after manual compact; the fixture only covers the marker contract."
+    },
+    {
+      "id": "upstream-compact-manual-queue-append-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "After manual compact completes, the queue is still held, so appended text should enqueue instead of triggering the provider."
+    },
+    {
+      "id": "upstream-compact-manual-queue-running",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Keep the stream after the real partial output until the test clicks Stop; there is no path that misses the stop window and skips the assertion."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+node source
+node ask#1 "ask" @7:51 actors=actor#1 type="string"
+node hole#062accf6 "Verdict" @8:16 type="Verdict"
+node sink
+actor actor#1 @7:26
+edge source -> ask#1 data exact
+edge ask#1 -> hole#062accf6 data exact type="string"
+edge hole#062accf6 -> sink data exact type="Verdict"

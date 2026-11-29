@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plugin-mcp-skill-workspace-root",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-plugin-mcp-skill-workspace-root.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plugin-mcp-skill-workspace-root.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-plugin-mcp-skill-workspace-root-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+    },
+    {
+      "id": "workspace-root-blocked",
+      "description": "While the project-directory plugin awaits trust it is forcibly disabled, and ordinary chat can still complete.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed text response verifying the model request has no MCP tool from the workspace-directory plugin while trust is pending."
+    },
+    {
+      "id": "workspace-root-trusted-tool-call",
+      "description": "After the user trusts the project-directory plugin in Settings, a new session calls its namespaced MCP tool.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fixed tool_use proving new sessions load the project-directory plugin MCP after trust."
+    },
+    {
+      "id": "workspace-root-trusted-final",
+      "description": "Final response after the project-directory plugin MCP tool_result following trust.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed final text closing the post-trust project root runtime."
+    }
+  ]
+}

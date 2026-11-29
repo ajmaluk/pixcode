@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-mobile-permission",
+  "spec": "./test/e2e/conversation-session/remote/mobile/conversation-session-r3-mobile-permission.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-mobile-permission.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-mobp-title",
+      "description": "Title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the assertion"
+    },
+    {
+      "id": "r3-mobp-permission-write",
+      "description": "Write tool triggers a remote permission request",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The permission block must be carried by a real blocking request"
+    },
+    {
+      "id": "r3-mobp-permission-final",
+      "description": "Final-state text after the tool result",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Terminal state"
+    },
+    {
+      "id": "r3-mobp-main",
+      "description": "Other",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "First send/fork/edit"
+    }
+  ]
+}

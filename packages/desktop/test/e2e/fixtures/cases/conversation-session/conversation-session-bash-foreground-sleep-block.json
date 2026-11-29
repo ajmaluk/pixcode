@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-bash-foreground-sleep-block",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-bash-foreground-sleep-block.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-bash-foreground-sleep-block.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "bash-sleep-block-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is unrelated to foreground sleep interception but must settle separately so it neither preempts nor blocks the main-path fixture."
+    },
+    {
+      "id": "bash-sleep-block-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "The real model does not reliably issue a long foreground sleep; only a fixed tool_use can reliably prove interception happens before execution."
+    },
+    {
+      "id": "bash-sleep-block-live-continuation",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response body only reliably ends the first round; the core evidence is the exact error tool_result in the request."
+    },
+    {
+      "id": "bash-sleep-block-cold-followup",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response body only reliably ends the cold follow-up; the core evidence is that the historical error tool_result matches the live bytes."
+    }
+  ]
+}

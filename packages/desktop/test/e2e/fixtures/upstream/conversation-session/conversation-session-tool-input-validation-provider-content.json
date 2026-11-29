@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-tool-input-validation-provider-content",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-tool-input-validation-provider-content.test.ts",
+  "fixtures": [
+    {
+      "id": "tool-input-validation-title",
+      "description": "Provide a fixed helper response for this case's first-turn session title generation.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is unrelated to tool input validation but must close independently so it does not preempt or block main-path fixtures."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TOOL_INPUT_VALIDATION_PROVIDER_CONTENT"],
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"e2e-tool-input-validation-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"e2e-model\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Tool Input Validation E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":32,\"output_tokens\":8}}"
+      }
+    },
+    {
+      "id": "tool-input-validation-malformed-call",
+      "description": "The first turn returns malformed AskUserQuestion arguments, triggering an unparseable input-JSON error.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Regular toolUse fixtures JSON.stringify input; raw SSE is required to reliably cover final tool-call malformed arguments."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TOOL_INPUT_VALIDATION_PROVIDER_CONTENT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_e2e_tool_input_validation\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"e2e-model\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":128,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"service_tier\":\"standard\"}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"tool_use\",\"id\":\"toolu_e2e_tool_input_validation\",\"name\":\"AskUserQuestion\",\"input\":{}}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"not-json-E2E_TOOL_INPUT_VALIDATION_RAW_INPUT\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"tool_use\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":128,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":16,\"service_tier\":\"standard\"}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+      }
+    },
+    {
+      "id": "tool-input-validation-live-continuation",
+      "description": "The exact error tool_result for the unparseable input JSON enters the live continuation and closes with fixed text.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The response body only ends the first turn stably; the core evidence is the normalized tool_use and exact error tool_result in the request."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": [
+          "<tool_use_error>InputValidationError: AskUserQuestion was called with input that could not be parsed as JSON.",
+          "You sent (first 44 of 44 bytes): not-json-E2E_TOOL_INPUT_VALIDATION_RAW_INPUT"
+        ],
+        "bodyIncludes": [
+          "E2E_TOOL_INPUT_VALIDATION_PROVIDER_CONTENT",
+          "toolu_e2e_tool_input_validation"
+        ],
+        "bodyExcludes": [
+          "The required parameter `questions` is missing",
+          "Tool input failed inputSchema validation",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "e2e-tool-input-validation-live-final",
+          "inputTokens": 192,
+          "outputTokens": 12,
+          "text": "E2E_TOOL_INPUT_VALIDATION_LIVE_OK"
+        }
+      }
+    },
+    {
+      "id": "tool-input-validation-cold-followup",
+      "description": "Send the next turn after a full CLI cold restart; the fixed reply captures the provider history after hydration.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The response body only ends the cold follow-up stably; the core evidence is that the historical tool_result content matches the live continuation byte for byte."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TOOL_INPUT_VALIDATION_COLD_REPLAY"],
+        "bodyIncludes": [
+          "E2E_TOOL_INPUT_VALIDATION_PROVIDER_CONTENT",
+          "toolu_e2e_tool_input_validation",
+          "<tool_use_error>InputValidationError: AskUserQuestion was called with input that could not be parsed as JSON.",
+          "You sent (first 44 of 44 bytes): not-json-E2E_TOOL_INPUT_VALIDATION_RAW_INPUT"
+        ],
+        "bodyExcludes": [
+          "The required parameter `questions` is missing",
+          "Tool input failed inputSchema validation",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "e2e-tool-input-validation-cold-final",
+          "inputTokens": 224,
+          "outputTokens": 12,
+          "text": "E2E_TOOL_INPUT_VALIDATION_COLD_OK"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# Keep script files on LF; Windows CRLF would break shebang parsing.
+*.mjs text eol=lf
+*.sh  text eol=lf
+
+# The schema baseline is compared byte-for-byte with the runtime dump; Windows autocrlf checkouts
+# would turn CRLF into a false schema difference in db:schema:check and block pre-push, so force LF.
+*.baseline.sql text eol=lf
+
+# Python lock files are pinned by SHA-256 in the recipe; after Windows autocrlf converts them to CRLF,
+# the resource conversion reports "lock digest differs", so force LF.
+scripts/preinstalled-tools/python/locks/*.txt text eol=lf
+
+# E2E PDF fixtures contain canonical xref trailing spaces and must be treated as binary so diff --check
+# does not report false positives.
+packages/desktop/test/e2e/fixtures/fs/**/*.pdf binary
+# The same applies to the document viewer test PDFs: xref is parsed by byte offset, and newline
+# conversion would break the offsets.
+apps/pixcode-cli/packages/office-runtime/fixtures/*.pdf binary
+
+# Upstream license originals and the generated notices are stored byte-for-byte; newlines must not
+# be converted and whitespace must not be trimmed.
+# The "License" / "=======" lines in the originals are Markdown headings, not merge conflicts.
+THIRD-PARTY-NOTICES.md -text -whitespace conflict-marker-size=32 linguist-generated=true
+third-party/upstream/** -text -whitespace
+third-party/native-search/licenses/** -text -whitespace
+third-party/runtime/*.txt -text -whitespace
+docs/knip/docs/LICENSE -text -whitespace
+docs/knip/docs/licenses/** -text -whitespace
+third-party/inventory.json linguist-generated=true
+
+# The Gen UI vendor snapshot carries a sha256 manifest verified byte-for-byte at build time; autocrlf
+# newline rewriting would report false drift, so keep the bytes exact.
+apps/pixcode-cli/packages/visualize-plugin/skills/visualize/assets/vendor/** -text
+
+# Built-in design plugin: third-party design resources keep their upstream bytes (the license registry
+# verifies the original hash); the SessionStart hook is a sh/cmd dual script and CRLF would break sh
+# parsing, so force LF.
+apps/pixcode-cli/packages/design-plugin/skills/design/design-resources/** -text -whitespace linguist-vendored=true
+apps/pixcode-cli/packages/design-plugin/hooks/design-rules text eol=lf
+apps/pixcode-cli/packages/design-plugin/hooks/run-hook.cmd text eol=lf

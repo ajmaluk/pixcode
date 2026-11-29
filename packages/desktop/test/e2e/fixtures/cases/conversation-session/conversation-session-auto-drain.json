@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-auto-drain",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-auto-drain.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-auto-drain.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-auto-drain-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-auto-drain-running-controlled-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "C02 only verifies that the queue-head text is consumed automatically after the current round completes naturally; if the real provider finishes too quickly, the second input bypasses the queue."
+    },
+    {
+      "id": "upstream-auto-drain-queued-fast-text",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that the queued prompt automatically issues the next provider request and clears the queue; the response content only needs to complete reliably."
+    }
+  ]
+}

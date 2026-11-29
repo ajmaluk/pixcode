@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-attachment-resume",
+  "spec": "./test/e2e/conversation-session/attachments/conversation-session-attachment-resume.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-attachment-resume.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-attachment-resume-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "attachment-resume-first",
+      "description": "AR01 first: attachment cold-resume request",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the reply so history content is comparable before and after restart; the spec directly asserts the captured first-round user content."
+    },
+    {
+      "id": "attachment-resume-hot",
+      "description": "AR01 hot: attachment cold-resume request",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the reply so history content is comparable before and after restart; the spec directly asserts the captured first-round user content."
+    },
+    {
+      "id": "attachment-resume-cold",
+      "description": "AR01 cold: attachment cold-resume request",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the reply so history content is comparable before and after restart; the spec directly asserts the captured first-round user content."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": { "@desktop/*": ["./src/*"] },
+    "outDir": "out/main",
+    "rootDir": "src",
+    "lib": ["es2024", "dom"],
+    "types": ["node", "electron"]
+  },
+  "include": [
+    "src/main",
+    "src/shared",
+    "src/scheduler",
+    "src/extension-host",
+    "src/preinstalled-tools",
+    "src/preinstalled-tools/catalog.json"
+  ],
+  // main directly relies on shared and services; after completing the references, the desktop sub-project can also reuse the upstream declaration products stably.
+  "references": [
+    { "path": "../shared" },
+    { "path": "../services" },
+    // The extended process source code is type-checked along with main (the root typecheck only covers the three main/host/e2e projects).
+    { "path": "../rpc" },
+    { "path": "./tsconfig.app-navigation.json" }
+  ]
+}

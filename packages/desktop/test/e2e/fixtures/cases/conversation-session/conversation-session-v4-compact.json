@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-compact",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-v4-compact.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-compact.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-compact-title",
+      "description": "Case-local title-generation response for the E2E_V4_COMPACT_SEED first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_COMPACT_SEED's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-compact-seed",
+      "description": "M4 /compact gate: the first round replies with fixed text, forming history to be compacted.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compact needs one completed turn of history; the first turn only needs to stably produce compressible assistant text."
+    },
+    {
+      "id": "v4-compact-success",
+      "description": "M4 /compact gate: successful streaming summary response for manual compact.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion for manual compact is that the v4 projection produces the [compact] · completed marker; the summary text only needs to be fixed."
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-interaction-delegate",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-interaction-delegate.test.ts",
+  "fixtures": [
+    {
+      "id": "subagent-hitl-yolo-parent-agent",
+      "description": "The parent agent's first-turn request returns a general-purpose Agent tool_use for the child AskUserQuestion delegate under Full access.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Stably create the parent Agent tool_use; the core semantics is that the child AskUserQuestion must be delegated back to the parent task."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_HITL_YOLO_PARENT"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_HITL_YOLO_PARENT",
+          "E2E_SUBAGENT_HITL_YOLO_CHILD",
+          "E2E_SUBAGENT_HITL_YOLO_PARENT_DONE"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_subagent_hitl_yolo_agent",
+          "name": "Agent",
+          "input": {
+            "description": "Run subagent AskUserQuestion delegate case",
+            "prompt": "E2E_SUBAGENT_HITL_YOLO_CHILD: Ask the user one question containing E2E_SUBAGENT_HITL_YOLO_QUESTION, then after the answer reply exactly E2E_SUBAGENT_HITL_YOLO_CHILD_DONE and no other text.",
+            "subagent_type": "general-purpose"
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-hitl-yolo-child-ask",
+      "description": "The Full access child subagent returns an AskUserQuestion tool_use.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Stably create the child AskUserQuestion waiting state, verifying that under yolo it still delegates to the parent task instead of being swallowed by the deny broker."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_HITL_YOLO_CHILD"],
+        "bodyIncludes": ["E2E_SUBAGENT_HITL_YOLO_CHILD", "E2E_SUBAGENT_HITL_YOLO_QUESTION"],
+        "bodyExcludes": [
+          "E2E_SUBAGENT_HITL_YOLO_ANSWER",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_subagent_hitl_yolo_ask",
+          "name": "AskUserQuestion",
+          "input": {
+            "questions": [
+              {
+                "question": "E2E_SUBAGENT_HITL_YOLO_QUESTION: provide the yolo child answer.",
+                "header": "Subagent question",
+                "options": [
+                  {
+                    "label": "Use default",
+                    "description": "Continue with the default subagent answer."
+                  },
+                  {
+                    "label": "Use fallback",
+                    "description": "Continue with the fallback subagent answer."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-hitl-yolo-child-final",
+      "description": "Final reply after the Full access child subagent receives the user answer.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "This response proves the AskUserQuestion answer entered the child's provider-visible request and the child can continue to completion."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SUBAGENT_HITL_YOLO_CHILD",
+          "E2E_SUBAGENT_HITL_YOLO_ANSWER",
+          "toolu_e2e_subagent_hitl_yolo_ask"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-subagent-hitl-yolo-child-final",
+          "inputTokens": 160,
+          "outputTokens": 12,
+          "text": "E2E_SUBAGENT_HITL_YOLO_CHILD_DONE"
+        }
+      }
+    },
+    {
+      "id": "subagent-hitl-yolo-parent-final",
+      "description": "Final reply after the parent agent receives the yolo child result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The final reply proves the Agent tool_result is consumed by the parent session continuation and closes normally."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SUBAGENT_HITL_YOLO_PARENT",
+          "E2E_SUBAGENT_HITL_YOLO_CHILD_DONE",
+          "toolu_e2e_subagent_hitl_yolo_agent"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-subagent-hitl-yolo-parent-final",
+          "inputTokens": 180,
+          "outputTokens": 12,
+          "text": "E2E_SUBAGENT_HITL_YOLO_PARENT_DONE"
+        }
+      }
+    },
+    {
+      "id": "subagent-hitl-permission-parent-agent",
+      "description": "The parent agent's first-turn request returns a general-purpose Agent tool_use for the build-mode child Bash permission delegate.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Stably create the parent Agent tool_use; the core semantics is that the child Bash permission must be delegated back to the parent task."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_HITL_PERMISSION_PARENT"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_HITL_PERMISSION_PARENT",
+          "E2E_SUBAGENT_HITL_PERMISSION_CHILD",
+          "E2E_SUBAGENT_HITL_PERMISSION_PARENT_DONE"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_subagent_hitl_permission_agent",
+          "name": "Agent",
+          "input": {
+            "description": "Run subagent Bash permission delegate case",
+            "prompt": "E2E_SUBAGENT_HITL_PERMISSION_CHILD: Run Bash command mkdir -p .pixcode-e2e/conversation-session-subagent-interaction-delegate && printf 'E2E_SUBAGENT_HITL_PERMISSION_BASH_OUTPUT\\n' > .pixcode-e2e/conversation-session-subagent-interaction-delegate/output.txt && cat .pixcode-e2e/conversation-session-subagent-interaction-delegate/output.txt, then after it succeeds reply exactly E2E_SUBAGENT_HITL_PERMISSION_CHILD_DONE and no other text.",
+            "subagent_type": "general-purpose"
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-hitl-permission-child-bash",
+      "description": "The build-mode child subagent returns a Bash tool_use, triggering a permission request.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Stably create the child Bash permission waiting state, verifying the permission request is delegated back to the parent task."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_HITL_PERMISSION_CHILD"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_HITL_PERMISSION_CHILD",
+          "E2E_SUBAGENT_HITL_PERMISSION_BASH_OUTPUT"
+        ],
+        "bodyExcludes": [
+          "toolu_e2e_subagent_hitl_permission_bash",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_subagent_hitl_permission_bash",
+          "name": "Bash",
+          "input": {
+            "command": "mkdir -p .pixcode-e2e/conversation-session-subagent-interaction-delegate && printf 'E2E_SUBAGENT_HITL_PERMISSION_BASH_OUTPUT\\n' > .pixcode-e2e/conversation-session-subagent-interaction-delegate/output.txt && cat .pixcode-e2e/conversation-session-subagent-interaction-delegate/output.txt",
+            "description": "Emit E2E_SUBAGENT_HITL_PERMISSION_BASH_OUTPUT"
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-hitl-permission-child-final",
+      "description": "Final reply after the build-mode child subagent's Bash is allowed and executed.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "This response proves the Bash output entered the child's provider-visible request and the child can continue to completion."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SUBAGENT_HITL_PERMISSION_CHILD",
+          "E2E_SUBAGENT_HITL_PERMISSION_BASH_OUTPUT",
+          "toolu_e2e_subagent_hitl_permission_bash"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-subagent-hitl-permission-child-final",
+          "inputTokens": 180,
+          "outputTokens": 12,
+          "text": "E2E_SUBAGENT_HITL_PERMISSION_CHILD_DONE"
+        }
+      }
+    },
+    {
+      "id": "subagent-hitl-permission-parent-final",
+      "description": "Final reply after the parent agent receives the permission child result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The final reply proves the Agent tool_result is consumed by the parent session continuation and closes normally."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SUBAGENT_HITL_PERMISSION_PARENT",
+          "E2E_SUBAGENT_HITL_PERMISSION_CHILD_DONE",
+          "toolu_e2e_subagent_hitl_permission_agent"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-subagent-hitl-permission-parent-final",
+          "inputTokens": 190,
+          "outputTokens": 12,
+          "text": "E2E_SUBAGENT_HITL_PERMISSION_PARENT_DONE"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-composer-draft-switching",
+  "spec": "./test/e2e/conversation-session/composer/conversation-session-composer-draft-switching.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-composer-draft-switching.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-composer-draft-switching-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-composer-draft-completed-seed-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response only needs to form a completed task reliably; later assertions focus on restoring the Composer draft body and attachment taskId scope."
+    },
+    {
+      "id": "upstream-composer-draft-running-seed-slow-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Running-task draft restoration must be verified while the assistant may still be streaming; the real provider may finish too quickly, making inactive-stream updates impossible to cover reliably."
+    },
+    {
+      "id": "upstream-composer-draft-completed-text-should-not-send",
+      "kind": "ignore",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The Composer draft body should exist only in the local draft scope; switching tasks must not send the draft content to the provider as a user prompt."
+    },
+    {
+      "id": "upstream-composer-draft-running-text-should-not-send",
+      "kind": "ignore",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "During running-task switching, the Composer draft body should exist only in the local draft scope; inactive-stream updates must not send the draft content to the provider."
+    },
+    {
+      "id": "upstream-composer-draft-unsent-text-should-not-send",
+      "kind": "ignore",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "An unsent new-task draft should exist only in the __draft__ scope; switching to an existing task and back must not trigger a provider request."
+    }
+  ]
+}

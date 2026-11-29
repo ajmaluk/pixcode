@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-native-search-setting",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-native-search-setting.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-native-search-setting.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "nse-enabled-initial-title",
+      "description": "Title response for the Session with enhanced search enabled by default.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Use the first-send marker to isolate the title request."
+    },
+    {
+      "id": "nse-enabled-initial-call",
+      "description": "The default-enabled Session performs the real native search version check.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the readonly Bash command to verify actual bfs/ugrep/rg output."
+    },
+    {
+      "id": "nse-enabled-initial-final",
+      "description": "The default-enabled Session settles after the real version output.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Return the terminal state only after the real ugrep and rg versions enter the tool result."
+    },
+    {
+      "id": "nse-enabled-active-call",
+      "description": "After the setting is turned off, the active Session runs the version check again.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reuse the same readonly command to prove the active runtime does not hot-update."
+    },
+    {
+      "id": "nse-enabled-active-final",
+      "description": "The active Session still hits ugrep, then settles.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the setting switch does not rewrite the materialized runtime."
+    },
+    {
+      "id": "nse-disabled-new-title",
+      "description": "Title response for the new Session after enhanced search is turned off.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Use the first-send marker to isolate the second Session's title request."
+    },
+    {
+      "id": "nse-disabled-new-call",
+      "description": "The new Session with enhanced search off executes system find/grep and rg.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the readonly Bash command to verify find/grep are not injected and rg remains."
+    },
+    {
+      "id": "nse-disabled-new-final",
+      "description": "Settle after real system find/grep and rg output.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Return the terminal state only after the non-function find/grep and rg versions enter the tool result."
+    },
+    {
+      "id": "nse-enabled-cold-resume-call",
+      "description": "After an App/Agent cold restart, resume the old Session and read the latest enabled value.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reuse the version-check command to prove cold resume rematerializes the runtime."
+    },
+    {
+      "id": "nse-enabled-cold-resume-final",
+      "description": "Hit enhanced search again after cold resume and settle.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify cold resume uses the current global setting and does not restore the old Session toggle snapshot."
+    },
+    {
+      "id": "nse-disabled-cold-resume-call",
+      "description": "After another cold restart, resume the old Session and read the latest off value.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reuse the system find/grep command to prove the setting switches in reverse on cold resume."
+    },
+    {
+      "id": "nse-disabled-cold-resume-final",
+      "description": "After reverse cold resume, settle on system find/grep and rg output.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify cold resume uses the current disabled value and does not restore the previous enabled runtime."
+    }
+  ]
+}

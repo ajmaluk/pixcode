@@ -1,0 +1,404 @@
+{
+  "version": 1,
+  "caseName": "app-control-session-lifecycle",
+  "spec": "./test/e2e/conversation-session/session-control/app-control-session-lifecycle.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/app-control-session-lifecycle.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "sct04-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-caller-ready",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-create-target",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-send-target",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-interrupt-target",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-next-target",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-projects",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-projects-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-create",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-create-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-send",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-send-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-pending",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-pending-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-completed",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-completed-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-page",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first user input in the real history is paginated separately, and the cursor comes only from actual tool receipts, verifying forward continuous reads."
+    },
+    {
+      "id": "sct04-page-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-page2",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Read the remaining full history by the real cursor, keeping internal messages; each real user input appears once, message IDs are unique, and there is no next cursor."
+    },
+    {
+      "id": "sct04-page2-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-fork",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Choose the first-round completion boundary from the real second-page tool result by assistant role; the test checks SCT04_CREATE_DONE and does not assume message indexes or build IDs from the prompt."
+    },
+    {
+      "id": "sct04-fork-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-fork_history",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-fork_history-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-run",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-run-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-running",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-running-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-rename",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-rename-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-pin",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-pin-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-archive",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-archive-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-archived",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-archived-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-unarchive",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-unarchive-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-unpin",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-unpin-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-interrupt",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-interrupt-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-interrupted",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-interrupted-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-next",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-next-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-next_running",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-next_running-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-stale",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-stale-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-still_running",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-still_running-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-next_completed",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-next_completed-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-final_history",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    },
+    {
+      "id": "sct04-final_history-returned",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and response text; real Electron/Host/Agent execution runs it, with dynamic identity, operation, pagination boundaries, and execution read only from real tool_results; an explicit stream gate fixes the running window."
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ssh-remote-new-project-sidebar",
+  "spec": "./test/e2e/conversation-session/remote/navigation/conversation-session-ssh-remote-new-project-sidebar.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ssh-remote-new-project-sidebar.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "ssh-new-project-existing-title",
+      "description": "Title for project A's prerequisite session.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the preparation response for A's completed session so creating B does not trigger draft-project auto-switching; remote sessions and project state are not replaced."
+    },
+    {
+      "id": "ssh-new-project-existing",
+      "description": "Project A's completed session; keep the current session when creating B.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the preparation response for A's completed session so creating B does not trigger draft-project auto-switching; remote sessions and project state are not replaced."
+    },
+    {
+      "id": "ssh-new-project-title",
+      "description": "First-send title helper request.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of state semantics; it only fixes the new task name."
+    },
+    {
+      "id": "ssh-new-project-write",
+      "description": "Real Write tool request on first send, triggering permission approval.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-send tool request to verify real remote approval and sidebar subscription; runtime state is not faked."
+    },
+    {
+      "id": "ssh-new-project-complete",
+      "description": "After approval the real tool feeds back, and completion is released only after switching to the draft.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the order where the switch-away precedes background completion, asserting the completion event auto-creates unread, independent of model latency."
+    },
+    {
+      "id": "ssh-new-project-foreground",
+      "description": "The same remote task completes in the foreground follow-up, then switches to a new draft and stays read.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix foreground completion before the user switches away; real SSH and the persistent unread path are not replaced; the in-flight Host read race is controlled by the integration test."
+    },
+    {
+      "id": "ssh-new-project-sibling-title",
+      "description": "First-send title helper request.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of state semantics; it only fixes the new task name."
+    },
+    {
+      "id": "ssh-new-project-sibling",
+      "description": "Create T2 in the same workspace as a cross-workspace click target.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix T2's content for the navigation-visibility assertion; it is not part of background-completion timing."
+    },
+    {
+      "id": "ssh-new-project-navigation",
+      "description": "Temporarily withhold the unread command while T1 completes in the background, then release it after selecting B/T2 across workspaces.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix background completion before the cross-workspace task click; only provider terminal state and unread-command send order are controlled, using real SSH, Host, and SQLite."
+    }
+  ]
+}

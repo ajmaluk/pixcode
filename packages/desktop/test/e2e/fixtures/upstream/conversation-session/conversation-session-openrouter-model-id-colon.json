@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-openrouter-model-id-colon",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-openrouter-model-id-colon.test.ts",
+  "fixtures": [
+    {
+      "id": "openrouter-model-id-colon-title",
+      "description": "Fixed title response for the OpenRouter modelId-with-colon case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of colon-containing modelId product semantics."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"openrouter-model-id-colon-title\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"nvidia/nemotron-3-ultra-550b-a55b:free\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"title\\\":\\\"OpenRouter colon\\\"}\"},\"finish_reason\":\"stop\"}]}"
+      }
+    },
+    {
+      "id": "openrouter-model-id-colon-main",
+      "description": "I62 fixed response for the first send with a colon-containing modelId.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is the UI, V4 config, and request propagation of the full OpenRouter modelId; the response only settles the turn reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OPENROUTER_MODEL_ID_COLON"],
+        "bodyIncludes": ["E2E_OPENROUTER_MODEL_ID_COLON", "nvidia/nemotron-3-ultra-550b-a55b:free"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"openrouter-model-id-colon-main\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"nvidia/nemotron-3-ultra-550b-a55b:free\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"upstream-e2e-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"openrouter-model-id-colon-main\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"nvidia/nemotron-3-ultra-550b-a55b:free\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

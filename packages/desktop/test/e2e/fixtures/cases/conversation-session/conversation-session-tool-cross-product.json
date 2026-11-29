@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-tool-cross-product",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-tool-cross-product.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-tool-cross-product.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-tool-cross-product",
+      "source": "created-by-helper",
+      "description": "Read/write tool sandbox directory created by prepareToolCrossProductFixtures before each tool round and deleted after the case."
+    }
+  ],
+  "requests": [
+    {
+      "id": "upstream-tool-cross-product-read-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger the Read tool to verify completed tool history interacting with compact/fork/goal."
+    },
+    {
+      "id": "upstream-tool-cross-product-write-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger the Write tool to verify write-file tool history does not contaminate the default workspace."
+    },
+    {
+      "id": "upstream-tool-cross-product-edit-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger the Edit tool to cover the completed-history entry for writable tools."
+    },
+    {
+      "id": "upstream-tool-cross-product-bash-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger the Bash tool so real model command choice does not affect tool cross-product stability."
+    },
+    {
+      "id": "upstream-tool-cross-product-glob-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger the Glob tool to cover the completed-history entry for file-search tools."
+    },
+    {
+      "id": "upstream-tool-cross-product-grep-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger the Grep tool to cover the completed-history entry for content-search tools."
+    },
+    {
+      "id": "upstream-tool-cross-product-webfetch-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger WebFetch's predictable failure path to cover external-request tool history."
+    },
+    {
+      "id": "upstream-tool-cross-product-todo-read-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger the TodoRead tool; when the empty result has no reliably visible card, prove retention with provider-visible structured tool history."
+    },
+    {
+      "id": "upstream-tool-cross-product-todo-write-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger the TodoWrite tool to cover tool history after todo-state writes."
+    },
+    {
+      "id": "upstream-tool-cross-product-goal-read-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger the GoalRead tool to cover goal-read tool history."
+    },
+    {
+      "id": "upstream-tool-cross-product-enter-plan-mode-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger the EnterPlanMode tool; when V4 hides the internal mode-switch row, prove retention with provider-visible structured tool history and switch back to Full access before the goal."
+    },
+    {
+      "id": "upstream-tool-cross-product-exit-plan-mode-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger the ExitPlanMode tool to cover tool history after exiting plan mode."
+    },
+    {
+      "id": "upstream-tool-cross-product-ask-user-question-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger the AskUserQuestion tool to cover the user-inquiry blocking and auto-selection paths."
+    },
+    {
+      "id": "upstream-tool-cross-product-send-message-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger SendMessage's predictable failure path to cover cross-agent message tool history."
+    },
+    {
+      "id": "upstream-tool-cross-product-agent-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger Agent's predictable failure path to cover child-agent tool history."
+    },
+    {
+      "id": "upstream-tool-cross-product-skill-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger Skill's predictable failure path to cover skill tool history."
+    },
+    {
+      "id": "upstream-tool-cross-product-workflow-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger Workflow's predictable failure path to cover workflow tool history."
+    },
+    {
+      "id": "upstream-tool-cross-product-fork-probe-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Hidden tool rows and empty-result tools in the fork child prove history was copied via paired tool_use/tool_result in the provider-visible continuation; child toolCallIds are remapped per the stable fork contract."
+    },
+    {
+      "id": "upstream-tool-cross-product-compact-success",
+      "kind": "compact",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed response for the manually triggered compact via TX, keeping a missing replay fixture from entering provider retry."
+    },
+    {
+      "id": "upstream-tool-cross-product-tool-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "End the current turn stably after the tool result is fed back; real provider text does not affect tool-history assertions."
+    },
+    {
+      "id": "upstream-tool-cross-product-goal-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The goal continuation only needs to complete stably; real provider text does not affect goal-state assertions."
+    }
+  ]
+}

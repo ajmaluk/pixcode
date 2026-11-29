@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plugin-missing-package-workspace",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-plugin-missing-package-workspace.test.ts",
+  "fileFixtures": [],
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plugin-missing-package-workspace.json"
+  ],
+  "requests": [
+    {
+      "id": "conversation-session-plugin-missing-package-workspace-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+    },
+    {
+      "id": "upstream-plugin-missing-package-workspace-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed tool call proving a missing-package declaration does not auto-activate; the plugin enters runtime only after explicit installation."
+    },
+    {
+      "id": "upstream-plugin-missing-package-workspace-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed final response closing the Plugin MCP call after explicit installation."
+    }
+  ]
+}

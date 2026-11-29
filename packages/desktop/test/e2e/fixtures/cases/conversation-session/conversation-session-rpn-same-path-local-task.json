@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-rpn-same-path-local-task",
+  "spec": "./test/e2e/conversation-session/projects/conversation-session-rpn-same-path-local-task.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-rpn-same-path-local-task.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "rpn-same-path-title",
+      "description": "Title helper response for RPN same-path local and remote tasks.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the same-path navigation assertion."
+    },
+    {
+      "id": "rpn-same-path-main",
+      "description": "Generic first-send response for RPN same-path local and remote.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Both first sends only need to complete stably; the navigation target is asserted from tab and pane state."
+    }
+  ]
+}

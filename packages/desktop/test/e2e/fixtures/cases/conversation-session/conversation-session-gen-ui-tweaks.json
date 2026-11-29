@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-gen-ui-tweaks",
+  "spec": "./test/e2e/conversation-session/sharing/conversation-session-gen-ui-tweaks.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-gen-ui-tweaks.json"
+  ],
+  "fileFixtures": [
+    "./test/e2e/fixtures/fs/conversation-session/conversation-session-gen-ui-tweaks/tweaks.html"
+  ],
+  "requests": [
+    {
+      "id": "gen-ui-tweaks-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the title sidecar reply so the state snapshot case does not depend on the external network."
+    },
+    {
+      "id": "gen-ui-tweaks-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix page references and replies; the slider, raw view, and submit are driven by real UI actions, and provider requests verify the submitted content."
+    },
+    {
+      "id": "gen-ui-tweaks-submit",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix page references and replies; the slider, raw view, and submit are driven by real UI actions, and provider requests verify the submitted content."
+    }
+  ]
+}

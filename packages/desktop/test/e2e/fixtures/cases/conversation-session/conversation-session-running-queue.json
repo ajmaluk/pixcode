@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-running-queue",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-running-queue.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-running-queue.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-running-queue-first-slow-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Keep the stream open after the real first-turn output; the user Stop closes it after all queue interactions, without skipping assertions via delays or natural completion."
+    },
+    {
+      "id": "upstream-running-queue-second-queued-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The product semantics of this queued text is not to interrupt the current turn and to defer sending; the fixture only covers the marker contract."
+    },
+    {
+      "id": "upstream-running-queue-third-queued-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The product semantics of this queued text is not to interrupt the current turn and to defer sending; the fixture only covers the marker contract."
+    },
+    {
+      "id": "upstream-running-queue-fourth-queued-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The product semantics of this queued text is not to interrupt the current turn and to defer sending; the fixture only covers the marker contract."
+    },
+    {
+      "id": "upstream-running-queue-fifth-queued-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The product semantics of this queued text is not to interrupt the current turn and to defer sending; the fixture only covers the marker contract."
+    },
+    {
+      "id": "upstream-running-queue-goal-queued-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "While running, /goal only enters the local queue and must not trigger a provider request immediately."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-agent-step-message-scope",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-agent-step-message-scope.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-agent-step-message-scope.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-agent-step-message-scope-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-conversation-agent-step-message-scope-first",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix to a single plain-text content block to reconcile each round's generation step count end to end without depending on the real model's reasoning or tool choice."
+    },
+    {
+      "id": "upstream-conversation-agent-step-message-scope-second",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix to a single plain-text content block so the second-round completion can be deterministically reconciled with the unique generation step for the same messageId."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-compact-timeline-projection",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-compact-timeline-projection.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-compact-timeline-projection.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-compact-timeline-projection-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-compact-timeline-projection-seed",
+      "description": "Two completed history turns provide a compressible prefix and high usage.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "TP's core assertion is the UI projection position of the auto-compact marker; real model token usage is unstable, and DeepSeek v4 may have a 1M context, so sufficiently high provider usage must be synthesized."
+    },
+    {
+      "id": "upstream-compact-timeline-projection-pending",
+      "description": "Fixed reply that continues the pending main request after TP auto compact completes.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "This response only needs to produce a pending assistant reliably; the core assertion is whether the compact marker folds into the same work block."
+    },
+    {
+      "id": "upstream-compact-timeline-projection-manual-split-seed",
+      "description": "Fixed reply for the real task preceding the TP manual failed projection sample.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "After creating a real session, write a native failed compact part while the process exits, then verify the projection with formal cold resume."
+    },
+    {
+      "id": "compact-timeline-projection-controlled-compact",
+      "description": "Controlled summary for auto compact; the test explicitly releases it after verifying the repeated command.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the auto compact busy window so whether a repeated command happens during compaction does not depend on model timing."
+    }
+  ]
+}

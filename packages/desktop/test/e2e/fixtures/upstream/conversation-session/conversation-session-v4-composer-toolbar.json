@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-composer-toolbar",
+  "spec": "./test/e2e/conversation-session/composer/conversation-session-v4-composer-toolbar.test.ts",
+  "fixtures": [
+    {
+      "id": "v4-composer-toolbar-title",
+      "description": "Case-local title-generation response for E2E_V4_COMPOSER_TOOLBAR_SEED's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "E2E_V4_COMPOSER_TOOLBAR_SEED's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_V4_COMPOSER_TOOLBAR_SEED"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-composer-toolbar-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"V4 Composer Toolbar E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "v4-composer-toolbar-seed",
+      "description": "M5 composer toolbar gate: fixed first-turn reply establishing a session whose model/mode can be switched (usage projection is written with ModelComplete).",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Toolbar switching uses an existing session; the catalog owner, desktop config ACK, and mobile same-workspace A/B regression create extra sessions, with fixed first-turn text."
+      },
+      "maxMatches": 5,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_V4_COMPOSER_TOOLBAR_SEED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-composer-toolbar-seed",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "V4_COMPOSER_TOOLBAR_SEED_OK"
+        }
+      }
+    },
+    {
+      "id": "provider-pending-send",
+      "description": "Send regression after provider catalog and cross-session config ACK are held",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fixed reply confirming sending works normally after blocking submission of the old selection"
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PROVIDER_PENDING_SEND"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "provider-pending-send",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "PROVIDER_PENDING_SEND_OK"
+        }
+      }
+    }
+  ]
+}

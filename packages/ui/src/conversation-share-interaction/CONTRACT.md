@@ -1,0 +1,12 @@
+# Share floating window interaction
+
+This module connects to shared floats, scoped transactions, and preflight requests. The public entrances correspond to interface display, store action factory and request response processing respectively; consumers are not allowed to import implementations from unregistered files.
+
+- The only owner of the scope draft is conversationShareSelectionStore: check to only modify pending, confirm submission, and cancel rollback; closing, session switching, and publishing locking follow the existing semantics.
+- The only owner of preflight cache and publishing status is SessionPane. The module receives references and callbacks, does not retain the second cache, and does not write to the database.
+- Requests are invalidated by generation, and effect cleanup prevents old responses from being written back; response processing also verifies the current scope. Meta information is submitted only after the entry is constructed successfully, and abnormal writing can be blocked by retry.
+- Sequence: User check → store draft → SessionPane initiates pre-check → current generation submission cache → display check results; change the final scope after confirmation.
+- The floating window uses external controlled state; it is prohibited to close when published, and Esc only cancels the range draft during selection. Mobile phone remote control does not add a sharing entrance.
+- Validity selection only displays the `ttlOptions` returned by preflight (same authority as publishing), and the draft value belongs to conversationShareSelectionStore; `resolveConversationSharePublishTtlMs` is the only value rule shared by display and publishing, and is not cached in the server scope of the module.
+- Split the entry to prevent the store consumer from loading the React view in order to load the action factory. Shared UI, internationalization, logging and service types are accessed through existing dependencies.
+- Settings page sharing management (`SettingsShareManagement`, desktop only): List, cursor, and row status are held by the component itself, and the server response is the only source of truth. Optimistic updates are not performed; only copying, opening, jumping conversations, stop/resume, and deletion are provided, and permissions and validity periods are not modified. Jump target read-only Host local task index (`taskIds` of `listTaskList`), only displayed when hit, navigation is completed by `onOpenTask` injected by Root.

@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-output-token-preflight-smoke",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-output-token-preflight-smoke.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-output-token-preflight-smoke.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "otb11-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of budget semantics; only its request is isolated so it does not disturb per-round main-request counts."
+    },
+    {
+      "id": "otb11-turn-1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix first-round usage so later mixed-length messages reproducibly cross the cap start within the small window."
+    },
+    {
+      "id": "otb11-turn-2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix 14K usage as the provider anchor for the next round entering the preflight cap range."
+    },
+    {
+      "id": "otb11-turn-3",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "An 18.5K usage anchor keeps later requests inside the cap range while staying below the 30K compact threshold."
+    },
+    {
+      "id": "otb11-turn-4",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A 23.5K usage anchor reliably forms a second different cap, proving this is not a single-boundary sample."
+    },
+    {
+      "id": "otb11-turn-5",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A 28.5K usage anchor plus the sixth fixed-seed message deterministically triggers Auto Compact in the next round."
+    },
+    {
+      "id": "otb11-auto-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The successful summary fixes the compact boundary, verifying the execution order of the original pending message after the 30K threshold."
+    },
+    {
+      "id": "otb11-turn-6-after-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The short success response proves the pending message was not lost and the previous dynamic cap was not persisted into the compacted main request."
+    },
+    {
+      "id": "otb12-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of budget semantics; only its request is isolated so it does not disturb per-round main-request counts."
+    },
+    {
+      "id": "otb12-turn-1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix first-round usage so the 200K/128K scenarios first prove the baseline is still sent before hitting the 71K cap start."
+    },
+    {
+      "id": "otb12-turn-2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix 70K usage as the provider anchor for the next round crossing the 71K preflight cap start."
+    },
+    {
+      "id": "otb12-turn-3",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A 100K usage anchor keeps later requests inside the large-window cap range while staying below the 166K threshold."
+    },
+    {
+      "id": "otb12-turn-4",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A 135K usage anchor forms a second clearly different cap, proving scaling still follows the same formula under the 128K baseline."
+    },
+    {
+      "id": "otb12-turn-5",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A 164K usage anchor makes the next two shorter messages form near-critical caps of about 34.3K and 33.1K before Compact."
+    },
+    {
+      "id": "otb12-turn-6",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A 165.1K usage anchor keeps the next shorter message close to the 33K critical cap while staying below the 166K threshold."
+    },
+    {
+      "id": "otb12-turn-7",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A 165.8K usage anchor plus the last short message makes the next round just cross the 166K threshold and deterministically enter Auto Compact."
+    },
+    {
+      "id": "otb12-auto-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The successful summary fixes the 166K compact boundary, verifying the execution order of the original pending message under the large window."
+    },
+    {
+      "id": "otb12-turn-8-after-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The short success response proves the pending message was not lost and the 128K baseline is recalculated after compaction rather than reusing the old cap."
+    }
+  ]
+}

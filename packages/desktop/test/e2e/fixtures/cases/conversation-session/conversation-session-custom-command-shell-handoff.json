@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-custom-command-shell-handoff",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-custom-command-shell-handoff.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-custom-command-shell-handoff.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "cch-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the title sidecar response so it does not depend on a legacy fixture or trigger background network retries."
+    },
+    {
+      "id": "cch-deny-bash-call",
+      "description": "After receiving the handoff instructions, the model issues a non-read-only Bash call for the steps in the command block.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the Bash tool_use to verify the `!` block can only execute through the model's Bash call and requires approval first."
+    },
+    {
+      "id": "cch-deny-final",
+      "description": "Final reply after receiving the denial result.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the rejection result enters the next request and the session settles normally."
+    },
+    {
+      "id": "cch-approve-bash-call",
+      "description": "After receiving the handoff instructions, the model issues a non-read-only Bash call for the steps in the command block.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the Bash tool_use (command identical to the `!` block) to verify the command runs via Bash after the user allows once and that the session ID and workspace directory are read from the Bash environment."
+    },
+    {
+      "id": "cch-approve-final",
+      "description": "Final reply after receiving the execution result.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the Bash execution result enters the next request and the session settles normally."
+    }
+  ]
+}

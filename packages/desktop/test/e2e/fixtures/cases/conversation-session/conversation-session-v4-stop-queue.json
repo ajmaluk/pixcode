@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-stop-queue",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-v4-stop-queue.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-stop-queue.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-stop-queue-title",
+      "description": "Case-local title-generation response for the E2E_V4_HELD_SLOW first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_HELD_SLOW's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-stop-queue-q1",
+      "description": "Consumption reply for held queue item 1 (visible after sendQueuedNow / drain).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A held queue item needs an assertable reply sentinel after explicit consumption."
+    },
+    {
+      "id": "v4-stop-queue-q2",
+      "description": "FIFO reply for paused queue item 2 after continue automatically consumes it.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "B14 needs a second distinguishable reply sentinel, proving that after clicking continue Q1/Q2 are consumed FIFO to empty by the CLI."
+    },
+    {
+      "id": "v4-stop-queue-keep-send",
+      "description": "Controlled slow-stream reply after choosing keep queue and send in the paused-queue modal.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "B06 needs an assertable keepQueueAndSend reply; B15 also needs a stable running window to click continue before the current stream finishes and prove the old held head does not preempt."
+    },
+    {
+      "id": "v4-stop-queue-clear-send",
+      "description": "New-round reply after choosing \"clear queue\" in the paused-queue modal.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "clearQueueAndSend needs an assertable new reply sentinel with the queue cleared."
+    },
+    {
+      "id": "v4-stop-queue-slow-turn",
+      "description": "B02/B04 held queue gate: controllable slow-stream first round, staying running to stop after enqueue.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The stop-preserves-queue assertion needs a stable running window (queue two items, then stop)."
+    }
+  ]
+}

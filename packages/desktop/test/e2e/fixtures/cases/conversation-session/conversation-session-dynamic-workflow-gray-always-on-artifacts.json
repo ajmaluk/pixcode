@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-artifacts",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-artifacts.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-artifacts.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwk-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwk-a-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwk-b-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwk-c-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwk-a-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwk-a-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwk-a-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwk-b-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwk-b-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwk-b-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwk-c-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwk-c-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwk-c-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+    }
+  ]
+}

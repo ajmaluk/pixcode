@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-stop-tool-results",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-stop-tool-results.test.ts",
+  "fixtures": [
+    {
+      "id": "stop-results-title",
+      "description": "Helper title for this case",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix three real Reads: the first succeeds, the latter two are held by an isolated PreToolUse Hook; click Stop after the model stream completes. Only the first file changes between text and PNG; no tool results or SDK errors are faked."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_STOP_RESULTS_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"msg_upstream_e2e_text\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Stop tool results\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "stop-results-text-tools",
+      "description": "text real Read batch",
+      "metadata": {
+        "kind": "synthetic",
+        "source": "synthetic",
+        "timingPolicy": "controlled-stream",
+        "syntheticReason": "Fix three real Reads: the first succeeds, the latter two are held by an isolated PreToolUse Hook; click Stop after the model stream completes. Only the first file changes between text and PNG; no tool results or SDK errors are faked."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_STOP_RESULTS_TEXT_START"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_stop_results_text_1"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUses": [
+          {
+            "id": "toolu_stop_results_text_1",
+            "name": "Read",
+            "input": {
+              "file_path": "{{e2eRuntimeRoot}}/conversation-session-stop-tool-results/first.txt"
+            }
+          },
+          {
+            "id": "toolu_stop_results_text_2",
+            "name": "Read",
+            "input": {
+              "file_path": "{{e2eRuntimeRoot}}/conversation-session-stop-tool-results/blocked-2.txt"
+            }
+          },
+          {
+            "id": "toolu_stop_results_text_3",
+            "name": "Read",
+            "input": {
+              "file_path": "{{e2eRuntimeRoot}}/conversation-session-stop-tool-results/blocked-3.txt"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "stop-results-text-followup",
+      "description": "text: normal chat continuation after Stop",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix three real Reads: the first succeeds, the latter two are held by an isolated PreToolUse Hook; click Stop after the model stream completes. Only the first file changes between text and PNG; no tool results or SDK errors are faked."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_STOP_RESULTS_TEXT_FOLLOWUP"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "text": "STOP_RESULTS_TEXT_OK",
+          "inputTokens": 96,
+          "outputTokens": 8
+        }
+      }
+    },
+    {
+      "id": "stop-results-image-tools",
+      "description": "image real Read batch",
+      "metadata": {
+        "kind": "synthetic",
+        "source": "synthetic",
+        "timingPolicy": "controlled-stream",
+        "syntheticReason": "Fix three real Reads: the first succeeds, the latter two are held by an isolated PreToolUse Hook; click Stop after the model stream completes. Only the first file changes between text and PNG; no tool results or SDK errors are faked."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_STOP_RESULTS_IMAGE_START"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_stop_results_image_1"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUses": [
+          {
+            "id": "toolu_stop_results_image_1",
+            "name": "Read",
+            "input": {
+              "file_path": "{{e2eRuntimeRoot}}/conversation-session-stop-tool-results/first.png"
+            }
+          },
+          {
+            "id": "toolu_stop_results_image_2",
+            "name": "Read",
+            "input": {
+              "file_path": "{{e2eRuntimeRoot}}/conversation-session-stop-tool-results/blocked-2.txt"
+            }
+          },
+          {
+            "id": "toolu_stop_results_image_3",
+            "name": "Read",
+            "input": {
+              "file_path": "{{e2eRuntimeRoot}}/conversation-session-stop-tool-results/blocked-3.txt"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "stop-results-image-followup",
+      "description": "image: normal chat continuation after Stop",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix three real Reads: the first succeeds, the latter two are held by an isolated PreToolUse Hook; click Stop after the model stream completes. Only the first file changes between text and PNG; no tool results or SDK errors are faked."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_STOP_RESULTS_IMAGE_FOLLOWUP"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "text": "STOP_RESULTS_IMAGE_OK",
+          "inputTokens": 96,
+          "outputTokens": 8
+        }
+      }
+    },
+    {
+      "id": "stop-results-db-tools",
+      "description": "Plain-text Bash tool call",
+      "metadata": {
+        "kind": "synthetic",
+        "source": "synthetic",
+        "timingPolicy": "controlled-stream",
+        "syntheticReason": "Standalone non-media control: real Bash returns only short text; after the PostToolUse barrier it holds an isolated SQLite write lock, and once the failure tail begins it releases the lock and continues from the UI. The control group holds no lock; neither clicks Stop nor fakes tool results or SDK errors."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_STOP_RESULTS_DB_START"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_stop_results_db_bash"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUses": [
+          {
+            "id": "toolu_stop_results_db_bash",
+            "name": "Bash",
+            "input": {
+              "command": "echo E2E_STOP_RESULTS_DB_OUTPUT"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "stop-results-db-initial",
+      "description": "Plain-text Bash initial turn completes normally",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Standalone non-media control: real Bash returns only short text; after the PostToolUse barrier it holds an isolated SQLite write lock, and once the failure tail begins it releases the lock and continues from the UI. The control group holds no lock; neither clicks Stop nor fakes tool results or SDK errors."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_STOP_RESULTS_DB_FOLLOWUP"
+        ],
+        "bodyIncludes": [
+          "E2E_STOP_RESULTS_DB_START",
+          "toolu_stop_results_db_bash",
+          "E2E_STOP_RESULTS_DB_OUTPUT"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "text": "STOP_RESULTS_DB_INITIAL_OK",
+          "inputTokens": 96,
+          "outputTokens": 8
+        }
+      }
+    },
+    {
+      "id": "stop-results-db-followup",
+      "description": "Chat continuation after database recovery",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Standalone non-media control: real Bash returns only short text; after the PostToolUse barrier it holds an isolated SQLite write lock, and once the failure tail begins it releases the lock and continues from the UI. The control group holds no lock; neither clicks Stop nor fakes tool results or SDK errors."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_STOP_RESULTS_DB_FOLLOWUP"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "text": "STOP_RESULTS_DB_OK",
+          "inputTokens": 96,
+          "outputTokens": 8
+        }
+      }
+    }
+  ]
+}

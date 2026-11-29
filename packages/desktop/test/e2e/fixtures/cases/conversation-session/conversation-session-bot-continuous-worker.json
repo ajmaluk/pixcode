@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-bot-continuous-worker",
+  "spec": "./test/e2e/conversation-session/session-control/conversation-session-bot-continuous-worker.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-bot-continuous-worker.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "queue-running",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The real CLI sequentially promotes the group-chat queue while the private chat keeps subscribing; model and platform HTTP are isolated."
+    },
+    {
+      "id": "queue-next",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The real CLI sequentially promotes the group-chat queue while the private chat keeps subscribing; model and platform HTTP are isolated."
+    },
+    {
+      "id": "private-first",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The real CLI sequentially promotes the group-chat queue while the private chat keeps subscribing; model and platform HTTP are isolated."
+    },
+    {
+      "id": "private-next",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The real CLI sequentially promotes the group-chat queue while the private chat keeps subscribing; model and platform HTTP are isolated."
+    }
+  ]
+}

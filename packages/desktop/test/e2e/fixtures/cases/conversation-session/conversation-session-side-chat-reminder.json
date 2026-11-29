@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-side-chat-reminder",
+  "spec": "./test/e2e/conversation-session/branching/conversation-session-side-chat-reminder.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-side-chat-reminder.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-spec",
+      "description": "Real Read tool result in the parent session, used to assert that forked history enters the child provider request."
+    }
+  ],
+  "requests": [
+    {
+      "id": "ssc-reminder-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed responses only close turns; verify side-chat persistence and the provider-visible Attachment shape, without treating response content as evidence of model identity awareness."
+    },
+    {
+      "id": "ssc-reminder-seed-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed responses only close turns; verify side-chat persistence and the provider-visible Attachment shape, without treating response content as evidence of model identity awareness."
+    },
+    {
+      "id": "ssc-reminder-query",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed responses only close turns; verify side-chat persistence and the provider-visible Attachment shape, without treating response content as evidence of model identity awareness."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+/* Radix gives the true expansion direction on the adjacent floating layer; it only flips the end arrow of this component and does not save the positioning state. */
+.file-application-more-trigger:has(+ [data-radix-popper-content-wrapper] > [data-side="left"])
+  > svg:last-child {
+  transform: rotate(180deg);
+}

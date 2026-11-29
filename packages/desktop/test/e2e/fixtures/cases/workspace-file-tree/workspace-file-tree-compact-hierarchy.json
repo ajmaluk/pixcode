@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "workspace-file-tree-compact-hierarchy",
+  "spec": "./test/e2e/workspace/files/workspace-file-tree-compact-hierarchy.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "runtime-workspace-files",
+      "path": "E2E_FILE_TREE_COMPACT_HIERARCHY/",
+      "purpose": "Builds nested api/architecture and chat/transport compact folders to verify first-click collapse after lazy merging and collapsing again after reopening, per-level indentation after reopening sibling files and outer directories, actual guide-line size and visibility, and no extra gap in sticky folders."
+    }
+  ],
+  "requests": []
+}

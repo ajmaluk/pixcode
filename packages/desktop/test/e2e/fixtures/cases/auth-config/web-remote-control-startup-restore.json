@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "web-remote-control-startup-restore",
+  "spec": "./test/e2e/remote-control/connection/web-remote-control-startup-restore.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "app-config-seed",
+      "path": "~/.pixcode/v2/setting.json",
+      "purpose": "Isolated HOME with synthetic OAuth login and loopback V2 relay; the previously enabled target is written as PixCodeProject-previous, which does not open after restart, verifying that auto-restore still connects the device and that restarting after stop stays disabled."
+    }
+  ],
+  "requests": []
+}

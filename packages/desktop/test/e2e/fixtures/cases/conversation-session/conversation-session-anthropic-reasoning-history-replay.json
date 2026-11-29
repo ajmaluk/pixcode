@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-anthropic-reasoning-history-replay",
+  "spec": "./test/e2e/conversation-session/history/conversation-session-anthropic-reasoning-history-replay.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-anthropic-reasoning-history-replay.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "anthropic-reasoning-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of this case's product semantics; the fixed response keeps title requests from accidentally matching the reasoning main request."
+    },
+    {
+      "id": "anthropic-reasoning-signature-start-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The provider wire shape of a real compatibility issue: start has a signature but no native signature_delta."
+    },
+    {
+      "id": "anthropic-reasoning-standard-signature-delta-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Explicitly lock standard native signature_delta parsing so the start-signature compatibility branch is not the only one covered."
+    },
+    {
+      "id": "anthropic-reasoning-native-signature-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Also verify existing native deltas are not duplicated and all three kinds of reasoning metadata can enter live history."
+    },
+    {
+      "id": "anthropic-reasoning-live-replay",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Use an independent provider attempt to prove standard delta, start fallback, and native precedence all entered the multi-round live history."
+    },
+    {
+      "id": "anthropic-reasoning-cold-replay",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response only needs to complete reliably; the core evidence is that the cold request body keeps historical metadata and provenance."
+    },
+    {
+      "id": "anthropic-reasoning-cross-model",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The matcher directly locks the provider wire in which cross-model signed/redacted are removed and unsigned is kept."
+    },
+    {
+      "id": "anthropic-reasoning-orphan-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Need to really persist a reasoning-only turn so the next logical request can verify isolated assistant cleanup."
+    },
+    {
+      "id": "anthropic-reasoning-orphan-follow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The matcher requires the isolated reasoning marker to be removed from the provider request."
+    },
+    {
+      "id": "anthropic-reasoning-empty-envelope-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real turn produces only signed reasoning; after the next-round model switch, core projection should delete this assistant."
+    },
+    {
+      "id": "anthropic-reasoning-empty-envelope-follow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The matcher constrains that signed reasoning is deleted while the seed user remains in the request."
+    },
+    {
+      "id": "anthropic-reasoning-whitespace-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Signed thinking plus whitespace text has no visible content; verify that after the model switch this assistant is deleted and both surrounding user messages are in the request."
+    },
+    {
+      "id": "anthropic-reasoning-whitespace-follow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The matcher constrains both plain user markers to be present together with no signed reasoning."
+    },
+    {
+      "id": "anthropic-reasoning-retry-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After a successful repair the history is marked, while the other error branches need an unmarked copy of the same history, so seed it again in a new session."
+    },
+    {
+      "id": "anthropic-reasoning-http-signature-400",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically trigger a signature rejection before the first token to verify request-copy repair and a single zero-backoff retry."
+    },
+    {
+      "id": "anthropic-reasoning-http-signature-retry-success",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The matcher proves the second attempt removes only signed/redacted and keeps unsigned and the plain answer."
+    },
+    {
+      "id": "anthropic-reasoning-retry-stays-stripped",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The matcher proves the repair result is recorded in history: the next request is sent directly with the repaired prefix and is not rejected again."
+    },
+    {
+      "id": "anthropic-reasoning-retry-stripped-after-restart",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The matcher proves the repair marker is persisted with the assistant and the projection is unchanged after cold resume."
+    },
+    {
+      "id": "anthropic-reasoning-sse-signature-400",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Cover the same signature-repair entry point where the error comes from stream consumption rather than HTTP setup."
+    },
+    {
+      "id": "anthropic-reasoning-sse-signature-retry-success",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The second attempt's matcher is identical to the HTTP branch, ensuring both error entries use the same repair projection."
+    },
+    {
+      "id": "anthropic-reasoning-unrelated-400",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify narrowed error-text matching; other invalid_request errors must not modify history or issue extra requests."
+    },
+    {
+      "id": "anthropic-reasoning-double-signature-400-first",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first leg allows request-local repair, and maxMatches ensures the next physical request enters the second-rejection fixture."
+    },
+    {
+      "id": "anthropic-reasoning-double-signature-400-second",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The second leg requires signed/redacted to be deleted and returns the same 400 again to verify the one-shot limit."
+    },
+    {
+      "id": "anthropic-reasoning-visible-signature-error",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Bug root cause: under coverage instrumentation, 180ms is not enough for the AI SDK to finish consuming the text block, so the error arrives first and is misjudged as pre-output; keep a 5s consumption window before injecting the signature error to verify that a request with committed visible output must not retry."
+    },
+    {
+      "id": "anthropic-reasoning-unsigned-only-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Persist an old session with only unsigned reasoning, then verify cold replay after a full restart."
+    },
+    {
+      "id": "anthropic-reasoning-no-change-signature-400",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Cold-resumed unsigned reasoning is still sent to the provider first; existing cleanup is unchanged, so there must be exactly one physical attempt."
+    }
+  ]
+}

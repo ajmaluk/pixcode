@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "web-remote-control-session-events",
+  "spec": "./test/e2e/remote-control/authentication/web-remote-control-session-events.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "app-config-seed",
+      "path": "~/.pixcode/v2/credentials.json",
+      "purpose": "Isolated HOME with synthetic OAuth login and loopback V2 pairing; setting.json write failures are injected before saving the new device and before sign-out to verify the registration compensation terminal state, manual recovery, and credential events closing old connections."
+    }
+  ],
+  "requests": []
+}

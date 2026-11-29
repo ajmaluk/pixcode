@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-switch-tool-edit-fork",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-switch-tool-edit-fork.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-switch-tool-edit-fork.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "Read-only file read by the real Read tool in the model-switch probe."
+    }
+  ],
+  "requests": [
+    {
+      "id": "title-e2e_",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix upstream completion markers and action windows; model selection, thinking tier, queue, Edit/Fork, and the real Read tool are still executed by the app and checked through request captures."
+    },
+    {
+      "id": "model-switch-readonly-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix upstream completion markers and action windows; model selection, thinking tier, queue, Edit/Fork, and the real Read tool are still executed by the app and checked through request captures."
+    },
+    {
+      "id": "reply-e2e_msw_edit_",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix upstream completion markers and action windows; model selection, thinking tier, queue, Edit/Fork, and the real Read tool are still executed by the app and checked through request captures."
+    },
+    {
+      "id": "reply-e2e_msw_fork_",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix upstream completion markers and action windows; model selection, thinking tier, queue, Edit/Fork, and the real Read tool are still executed by the app and checked through request captures."
+    },
+    {
+      "id": "upstream-conversation-readonly-tool-call",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The read-only tool first stage builds stable tool_use/tool_result history; tool behavior is determined by the local file fixture and does not depend on real model selection."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-streaming-word-reveal",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-streaming-word-reveal.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-streaming-word-reveal.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "streaming-word-reveal-paced-segments",
+      "description": "SWR01: slow segment two characters per 100ms; list segment (with inline code, unordered and ordered lists) one segment per 100ms; fast segment eight characters per 30ms; after a 600ms pause a burst segment arrives as a whole sentence. Verify word-by-word reveal adjusts fade duration and lag by arrival speed, across blocks, burst spread, and inline code and list bullet fades.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Word reveal needs streaming text spanning multiple 30ms render frames at clearly different speeds, plus deterministic paragraph and list boundaries and one reproducible post-pause burst: real provider chunk pacing cannot reliably reproduce these schedules."
+    },
+    {
+      "id": "streaming-word-reveal-second-round",
+      "description": "SWR01: the second round of the same session streams in batches, verifying that the second and later streaming messages also fade in word by word.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The second turn needs deterministic streaming text spanning multiple 30ms render frames; real provider chunk pacing cannot reproduce it reliably. Whether state played in the first turn leaks into the second can only be verified with two consecutive turns in the same session."
+    }
+  ]
+}

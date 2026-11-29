@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-agent-step-message-scope",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-agent-step-message-scope.test.ts",
+  "fixtures": [
+    {
+      "id": "conversation-session-agent-step-message-scope-title-sidecar",
+      "description": "Title sidecar response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-conversation-agent-step-message-scope-first",
+      "description": "Agent step message scope first-round text response; each round produces exactly one generation step.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix to a single plain-text content block to reconcile each round's generation step count end to end without depending on the real model's reasoning or tool choice."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AGENT_STEP_MESSAGE_SCOPE_FIRST_"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-agent-step-message-scope-first",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "agent-step-scope-first-ok"
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-agent-step-message-scope-second",
+      "description": "Agent step message scope second-round text response; verifies completion does not accumulate first-round steps.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix to a single plain-text content block so the second-round completion can be deterministically reconciled with the unique generation step for the same messageId."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AGENT_STEP_MESSAGE_SCOPE_SECOND_"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-agent-step-message-scope-second",
+          "inputTokens": 112,
+          "outputTokens": 8,
+          "text": "agent-step-scope-second-ok"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-automation-run-unread-clear",
+  "spec": "./test/e2e/conversation-session/automations/conversation-session-automation-run-unread-clear.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-automation-run-unread-clear.json"
+  ],
+  "requests": [
+    {
+      "id": "upstream-conversation-automation-run-unread-clear-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix a match on the scheduled task's prompt and finish quickly to reliably verify the background terminal state is written as unread and the read loop closes after the user clicks the run session."
+    }
+  ]
+}

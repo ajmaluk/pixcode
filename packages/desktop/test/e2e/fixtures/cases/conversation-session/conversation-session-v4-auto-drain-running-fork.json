@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-auto-drain-running-fork",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-v4-auto-drain-running-fork.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-auto-drain-running-fork.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-auto-drain-running-fork-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the session_title sidecar lacks a fixture; fix the title response to isolate title generation, since the main case does not verify title content."
+    },
+    {
+      "id": "v4-auto-drain-fork-q0-controlled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Q1/Q2 must enter the CLI authoritative queue while Q0 is running; real provider speed cannot reliably guarantee the admission window."
+    },
+    {
+      "id": "v4-auto-drain-fork-q1-stable-a1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A deterministic completedSuccess A1 logical boundary is needed before Q2 is promoted to running."
+    },
+    {
+      "id": "v4-auto-drain-fork-q2-controlled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Running stable fork needs Q2 to stay active controllably; a real provider may finish before A1 is clicked."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-goal",
+  "spec": "./test/e2e/conversation-session/goals/conversation-session-goal.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-goal.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-goal-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-goal-set-continuation-slow",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "After the goal is set, a brief streaming window verifies the active target without a validating lock, then it enters the completed state naturally to cover H02."
+    },
+    {
+      "id": "upstream-goal-set-verifier-passed",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "GL/H02 needs to update the goal from a real completed-target state, avoiding dependence on post-stop runtime settling timing."
+    },
+    {
+      "id": "upstream-goal-update-continuation-slow",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "After the goal update, a brief streaming window verifies the new target takes effect without a validating lock, then it enters the completed state naturally to settle the case."
+    },
+    {
+      "id": "upstream-goal-update-verifier-passed",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "After updating the goal, let the case reach the completed state naturally, then switch to the later running/held queue branches."
+    },
+    {
+      "id": "upstream-goal-running-slow-stream",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The running /goal queue assertion needs the plain message to keep streaming; the real model may finish too quickly."
+    },
+    {
+      "id": "upstream-goal-running-queued-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The product semantics of /goal while running are to enter the queue and not trigger a provider request immediately."
+    },
+    {
+      "id": "upstream-goal-held-continuation",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "After explicit keepQueueAndSend, verify the goal completes naturally and the original held queue is neither cleared nor auto-consumed."
+    },
+    {
+      "id": "upstream-goal-held-verifier",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "After explicit keepQueueAndSend, verify the goal completes naturally and the original held queue is neither cleared nor auto-consumed."
+    },
+    {
+      "id": "upstream-goal-slow-stream-marker-contract",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Used so the fixture check explicitly covers the generic E2E_SLOW_STREAM marker in the spec."
+    }
+  ]
+}

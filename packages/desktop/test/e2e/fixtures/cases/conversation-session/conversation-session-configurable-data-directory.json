@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-configurable-data-directory",
+  "spec": "./test/e2e/conversation-session/runtime/conversation-session-configurable-data-directory.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-configurable-data-directory.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "cdd01-before-migration-title",
+      "description": "Stable title response for the pre-migration task.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Use the CDD01 marker to isolate title requests so title generation does not affect the main-path replay."
+    },
+    {
+      "id": "cdd01-before-migration-main",
+      "description": "Complete one ordinary conversation turn before migration, forming a recoverable historical task.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the pre-migration completed assistant marker to avoid depending on real model text."
+    },
+    {
+      "id": "cdd01-after-migration-main",
+      "description": "Complete the follow-up in the same task after cold restart.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the post-migration completed assistant marker to prove the original task can continue under the new App root."
+    }
+  ]
+}

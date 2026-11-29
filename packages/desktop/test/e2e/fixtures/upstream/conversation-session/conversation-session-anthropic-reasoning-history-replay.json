@@ -1,0 +1,783 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-anthropic-reasoning-history-replay",
+  "spec": "./test/e2e/conversation-session/history/conversation-session-anthropic-reasoning-history-replay.test.ts",
+  "fixtures": [
+    {
+      "id": "anthropic-reasoning-title",
+      "description": "Fixed title-generation response in the reasoning history case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of this case's product semantics; the fixed response keeps title requests from accidentally matching the reasoning main request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "anthropic-reasoning-title",
+          "model": "deepseek-v4-flash",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"Reasoning Replay\"}"
+        }
+      }
+    },
+    {
+      "id": "anthropic-reasoning-signature-start-seed",
+      "description": "I70 first round puts the signature only in thinking content_block_start; verifies the compat layer adds the standard signature_delta.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The provider wire shape of a real compatibility issue: start has a signature but no native signature_delta."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_SIGNATURE_START_SEED"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"anthropic-reasoning-signature-start-seed\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":128,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"e2e-ar-signature-from-start\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"E2E_AR_SIGNATURE_START_THINKING\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_AR_SIGNATURE_START_REPLY\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":128,\"output_tokens\":24}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-standard-signature-delta-seed",
+      "description": "I70 standard Anthropic stream: thinking start is empty and signatures come only through native signature_delta.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Explicitly lock standard native signature_delta parsing so the start-signature compatibility branch is not the only one covered."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_STANDARD_SIGNATURE_DELTA_SEED"],
+        "bodyIncludes": ["E2E_AR_SIGNATURE_START_THINKING", "e2e-ar-signature-from-start"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"anthropic-reasoning-standard-signature-delta-seed\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":144,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"E2E_AR_STANDARD_SIGNATURE_DELTA_THINKING\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"e2e-ar-standard-signature-delta\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_AR_STANDARD_SIGNATURE_DELTA_REPLY\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":144,\"output_tokens\":24}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-native-signature-seed",
+      "description": "I70 returns both a start signature and native signature_delta, carrying unsigned/redacted thinking.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Also verify existing native deltas are not duplicated and all three kinds of reasoning metadata can enter live history."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_NATIVE_SIGNATURE_SEED"],
+        "bodyIncludes": [
+          "E2E_AR_SIGNATURE_START_THINKING",
+          "e2e-ar-signature-from-start",
+          "E2E_AR_STANDARD_SIGNATURE_DELTA_THINKING",
+          "e2e-ar-standard-signature-delta"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"anthropic-reasoning-native-signature-seed\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":160,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"e2e-ar-native-start-must-not-survive\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"E2E_AR_NATIVE_SIGNATURE_THINKING\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"e2e-ar-native-signature\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"E2E_AR_UNSIGNED_THINKING\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":2,\"content_block\":{\"type\":\"redacted_thinking\",\"data\":\"E2E_AR_REDACTED_DATA\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":2}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":3,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_AR_NATIVE_SIGNATURE_REPLY\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":3}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":160,\"output_tokens\":40}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-live-replay",
+      "maxMatches": 1,
+      "description": "I70 multiple same-model follow-ups before reload; verify the three final signature kinds and unsigned/redacted together.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Use an independent provider attempt to prove standard delta, start fallback, and native precedence all entered the multi-round live history."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_LIVE_REPLAY"],
+        "bodyIncludes": [
+          "e2e-ar-signature-from-start",
+          "e2e-ar-standard-signature-delta",
+          "e2e-ar-native-signature",
+          "E2E_AR_UNSIGNED_THINKING",
+          "E2E_AR_REDACTED_DATA"
+        ],
+        "bodyExcludes": ["e2e-ar-native-start-must-not-survive", "Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "anthropic-reasoning-live-replay",
+          "model": "deepseek-v4-flash",
+          "inputTokens": 240,
+          "outputTokens": 12,
+          "text": "E2E_AR_LIVE_REPLAY_OK"
+        }
+      }
+    },
+    {
+      "id": "anthropic-reasoning-cold-replay",
+      "maxMatches": 1,
+      "description": "I70 continue with the same model after a full restart; the fixture matcher constrains signed/unsigned/redacted history at the same time.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The response only needs to complete reliably; the core evidence is that the cold request body keeps historical metadata and provenance."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_COLD_REPLAY"],
+        "bodyIncludes": [
+          "e2e-ar-signature-from-start",
+          "e2e-ar-standard-signature-delta",
+          "e2e-ar-native-signature",
+          "E2E_AR_UNSIGNED_THINKING",
+          "E2E_AR_REDACTED_DATA",
+          "E2E_AR_LIVE_REPLAY_OK"
+        ],
+        "bodyExcludes": ["e2e-ar-native-start-must-not-survive", "Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "anthropic-reasoning-cold-replay",
+          "model": "deepseek-v4-flash",
+          "inputTokens": 220,
+          "outputTokens": 12,
+          "text": "E2E_AR_COLD_REPLAY_OK"
+        }
+      }
+    },
+    {
+      "id": "anthropic-reasoning-cross-model",
+      "maxMatches": 1,
+      "description": "I70 after a model switch, only unsigned thinking and plain text may enter the request.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The matcher directly locks the provider wire in which cross-model signed/redacted are removed and unsigned is kept."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_CROSS_MODEL"],
+        "bodyIncludes": [
+          "deepseek-v4-pro",
+          "E2E_AR_UNSIGNED_THINKING",
+          "E2E_AR_SIGNATURE_START_REPLY",
+          "E2E_AR_STANDARD_SIGNATURE_DELTA_REPLY",
+          "E2E_AR_NATIVE_SIGNATURE_REPLY",
+          "E2E_AR_LIVE_REPLAY_OK"
+        ],
+        "bodyExcludes": [
+          "E2E_AR_SIGNATURE_START_THINKING",
+          "e2e-ar-signature-from-start",
+          "E2E_AR_STANDARD_SIGNATURE_DELTA_THINKING",
+          "e2e-ar-standard-signature-delta",
+          "E2E_AR_NATIVE_SIGNATURE_THINKING",
+          "e2e-ar-native-signature",
+          "E2E_AR_REDACTED_DATA",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "anthropic-reasoning-cross-model",
+          "model": "deepseek-v4-pro",
+          "inputTokens": 240,
+          "outputTokens": 12,
+          "text": "E2E_AR_CROSS_MODEL_OK"
+        }
+      }
+    },
+    {
+      "id": "anthropic-reasoning-orphan-seed",
+      "maxMatches": 1,
+      "description": "I71 construct an assistant with only unsigned reasoning and no text/tool call.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Need to really persist a reasoning-only turn so the next logical request can verify isolated assistant cleanup."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_ORPHAN_SEED"],
+        "bodyIncludes": ["deepseek-v4-flash"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"anthropic-reasoning-orphan-seed\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":96,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"E2E_AR_ORPHAN_UNSIGNED_THINKING\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":96,\"output_tokens\":8}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-orphan-follow",
+      "maxMatches": 1,
+      "description": "I71 successful next-round response after cleaning the reasoning-only assistant.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The matcher requires the isolated reasoning marker to be removed from the provider request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_ORPHAN_FOLLOW"],
+        "bodyExcludes": ["E2E_AR_ORPHAN_UNSIGNED_THINKING", "Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": "E2E_AR_ORPHAN_OK"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-empty-envelope-seed",
+      "maxMatches": 1,
+      "description": "I71 construct an assistant with only signed reasoning.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The real turn produces only signed reasoning; after the next-round model switch, core projection should delete this assistant."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_EMPTY_ENVELOPE_SEED"],
+        "bodyIncludes": ["deepseek-v4-flash"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"anthropic-reasoning-empty-envelope-seed\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":96,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"e2e-ar-empty-envelope-signature\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"E2E_AR_EMPTY_ENVELOPE_SIGNED\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":96,\"output_tokens\":8}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-empty-envelope-follow",
+      "maxMatches": 1,
+      "description": "I71 the signed-only assistant is deleted after the model switch; both seed and follow user messages are in the request.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The matcher constrains that signed reasoning is deleted while the seed user remains in the request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_EMPTY_ENVELOPE_FOLLOW"],
+        "bodyIncludes": ["deepseek-v4-pro", "E2E_AR_EMPTY_ENVELOPE_SEED"],
+        "bodyExcludes": [
+          "E2E_AR_EMPTY_ENVELOPE_SIGNED",
+          "e2e-ar-empty-envelope-signature",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "model": "deepseek-v4-pro",
+          "text": "E2E_AR_EMPTY_ENVELOPE_OK"
+        }
+      }
+    },
+    {
+      "id": "anthropic-reasoning-whitespace-seed",
+      "maxMatches": 1,
+      "description": "I71 construct an assistant with signed reasoning + whitespace text.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Signed thinking plus whitespace text has no visible content; verify that after the model switch this assistant is deleted and both surrounding user messages are in the request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_WHITESPACE_SEED"],
+        "bodyIncludes": ["deepseek-v4-pro"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"anthropic-reasoning-whitespace-seed\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-pro\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":96,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"e2e-ar-whitespace-signature\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"E2E_AR_WHITESPACE_SIGNED\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"   \\n\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":96,\"output_tokens\":9}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-whitespace-follow",
+      "maxMatches": 1,
+      "description": "I71 successful cross-model response after the signed reasoning + whitespace assistant is deleted.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The matcher constrains both plain user markers to be present together with no signed reasoning."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_WHITESPACE_FOLLOW"],
+        "bodyIncludes": ["deepseek-v4-flash", "E2E_AR_WHITESPACE_SEED", "E2E_AR_WHITESPACE_FOLLOW"],
+        "bodyExcludes": [
+          "E2E_AR_WHITESPACE_SIGNED",
+          "e2e-ar-whitespace-signature",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "model": "deepseek-v4-flash",
+          "text": "E2E_AR_WHITESPACE_OK"
+        }
+      }
+    },
+    {
+      "id": "anthropic-reasoning-retry-seed",
+      "maxMatches": 2,
+      "description": "I72 construct canonical same-model signed/unsigned/redacted reasoning history; once for the repaired session and once for each of the remaining branch sessions.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "After a successful repair the history is marked, while the other error branches need an unmarked copy of the same history, so seed it again in a new session."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_RETRY_SEED"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"anthropic-reasoning-retry-seed\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":128,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"e2e-ar-retry-signature\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"E2E_AR_RETRY_SIGNED\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"E2E_AR_RETRY_UNSIGNED\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":2,\"content_block\":{\"type\":\"redacted_thinking\",\"data\":\"E2E_AR_RETRY_REDACTED\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":2}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":3,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_AR_RETRY_SEED_REPLY\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":3}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":128,\"output_tokens\":36}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-http-signature-400",
+      "description": "I72 the first HTTP attempt returns a 400 for the narrowed thinking signature.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Deterministically trigger a signature rejection before the first token to verify request-copy repair and a single zero-backoff retry."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_HTTP_SIGNATURE_RETRY"],
+        "bodyIncludes": [
+          "e2e-ar-retry-signature",
+          "E2E_AR_RETRY_UNSIGNED",
+          "E2E_AR_RETRY_REDACTED"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 400,
+        "statusMessage": "Bad Request",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"signature in thinking block is invalid\"}}"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-http-signature-retry-success",
+      "maxMatches": 1,
+      "description": "I72 second attempt after the HTTP signature repair.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The matcher proves the second attempt removes only signed/redacted and keeps unsigned and the plain answer."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_HTTP_SIGNATURE_RETRY"],
+        "bodyIncludes": ["E2E_AR_RETRY_UNSIGNED", "E2E_AR_RETRY_SEED_REPLY"],
+        "bodyExcludes": [
+          "E2E_AR_RETRY_SIGNED",
+          "e2e-ar-retry-signature",
+          "E2E_AR_RETRY_REDACTED",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": "E2E_AR_HTTP_SIGNATURE_RETRY_OK"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-retry-stays-stripped",
+      "maxMatches": 1,
+      "description": "I72 after a successful repair, the next logical request no longer sends the removed signed/redacted reasoning and there is only one physical request.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The matcher proves the repair result is recorded in history: the next request is sent directly with the repaired prefix and is not rejected again."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_RETRY_STAYS_STRIPPED"],
+        "bodyIncludes": ["E2E_AR_RETRY_UNSIGNED", "E2E_AR_RETRY_SEED_REPLY"],
+        "bodyExcludes": [
+          "E2E_AR_RETRY_SIGNED",
+          "e2e-ar-retry-signature",
+          "E2E_AR_RETRY_REDACTED",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": "E2E_AR_RETRY_STAYS_STRIPPED_OK"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-retry-stripped-after-restart",
+      "maxMatches": 1,
+      "description": "I72 after a full restart and restoring the repaired session, the first request still does not send the removed reasoning.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The matcher proves the repair marker is persisted with the assistant and the projection is unchanged after cold resume."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_RETRY_AFTER_RESTART"],
+        "bodyIncludes": ["E2E_AR_RETRY_UNSIGNED", "E2E_AR_RETRY_SEED_REPLY"],
+        "bodyExcludes": [
+          "E2E_AR_RETRY_SIGNED",
+          "e2e-ar-retry-signature",
+          "E2E_AR_RETRY_REDACTED",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": "E2E_AR_RETRY_AFTER_RESTART_OK"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-sse-signature-400",
+      "description": "I72 HTTP 200 SSE throws a code=400 signature error before the first visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Cover the same signature-repair entry point where the error comes from stream consumption rather than HTTP setup."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_SSE_SIGNATURE_RETRY"],
+        "bodyIncludes": ["e2e-ar-retry-signature"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: error\ndata: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"code\":400,\"message\":\"thinking block cannot be modified\"}}\n\n"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-sse-signature-retry-success",
+      "maxMatches": 1,
+      "description": "I72 second attempt after the SSE signature error repair.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The second attempt's matcher is identical to the HTTP branch, ensuring both error entries use the same repair projection."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_SSE_SIGNATURE_RETRY"],
+        "bodyIncludes": ["E2E_AR_RETRY_UNSIGNED"],
+        "bodyExcludes": [
+          "e2e-ar-retry-signature",
+          "E2E_AR_RETRY_REDACTED",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": "E2E_AR_SSE_SIGNATURE_RETRY_OK"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-unrelated-400",
+      "maxMatches": 1,
+      "description": "I72 disable signature repair when signed history hits an unrelated 400.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify narrowed error-text matching; other invalid_request errors must not modify history or issue extra requests."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_UNRELATED_400"],
+        "bodyIncludes": ["e2e-ar-retry-signature"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 400,
+        "statusMessage": "Bad Request",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"unrelated invalid request\"}}"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-double-signature-400-first",
+      "description": "I72 first attempt of consecutive signature rejections.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The first leg allows request-local repair, and maxMatches ensures the next physical request enters the second-rejection fixture."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_DOUBLE_SIGNATURE_400"],
+        "bodyIncludes": ["e2e-ar-retry-signature"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 400,
+        "statusMessage": "Bad Request",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"signature in thinking block is invalid\"}}"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-double-signature-400-second",
+      "maxMatches": 1,
+      "description": "I72 request-local repair is still rejected; it must terminate and must not make a third request.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The second leg requires signed/redacted to be deleted and returns the same 400 again to verify the one-shot limit."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_DOUBLE_SIGNATURE_400"],
+        "bodyIncludes": ["E2E_AR_RETRY_UNSIGNED"],
+        "bodyExcludes": [
+          "e2e-ar-retry-signature",
+          "E2E_AR_RETRY_REDACTED",
+          "Generate a concise title"
+        ]
+      },
+      "response": {
+        "statusCode": 400,
+        "statusMessage": "Bad Request",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"signature in thinking block is invalid\"}}"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-visible-signature-error",
+      "maxMatches": 1,
+      "description": "I72 submit visible text first, then throw the signature 400 from the SSE.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "Bug root cause: under coverage instrumentation, 180ms is not enough for the AI SDK to finish consuming the text block, so the error arrives first and is misjudged as pre-output; keep a 5s consumption window before injecting the signature error to verify that a request with committed visible output must not retry."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_VISIBLE_THEN_SIGNATURE_ERROR"],
+        "bodyIncludes": ["e2e-ar-retry-signature"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "events": [
+          {
+            "sequence": 0,
+            "offsetMs": 0,
+            "byteLength": 265,
+            "text": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"anthropic-reasoning-visible-signature-error\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":128,\"output_tokens\":0}}}\n\n"
+          },
+          {
+            "sequence": 1,
+            "offsetMs": 10,
+            "byteLength": 139,
+            "text": "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"
+          },
+          {
+            "sequence": 2,
+            "offsetMs": 30,
+            "byteLength": 154,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_AR_VISIBLE_PARTIAL\"}}\n\n"
+          },
+          {
+            "sequence": 3,
+            "offsetMs": 60,
+            "byteLength": 73,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"
+          },
+          {
+            "sequence": 4,
+            "offsetMs": 5000,
+            "byteLength": 161,
+            "text": "event: error\ndata: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"code\":400,\"message\":\"thinking block cannot be modified\"}}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anthropic-reasoning-unsigned-only-seed",
+      "maxMatches": 1,
+      "description": "I72 construct history with only unsigned reasoning.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Persist an old session with only unsigned reasoning, then verify cold replay after a full restart."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_UNSIGNED_ONLY_SEED"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"anthropic-reasoning-unsigned-only-seed\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":96,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"E2E_AR_UNSIGNED_ONLY_THINKING\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_AR_UNSIGNED_ONLY_REPLY\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":96,\"output_tokens\":20}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+      }
+    },
+    {
+      "id": "anthropic-reasoning-no-change-signature-400",
+      "maxMatches": 1,
+      "description": "I72 exact signature 400, but history has no signed/redacted block.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Cold-resumed unsigned reasoning is still sent to the provider first; existing cleanup is unchanged, so there must be exactly one physical attempt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AR_NO_CHANGE_SIGNATURE_400"],
+        "bodyIncludes": ["E2E_AR_UNSIGNED_ONLY_THINKING"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 400,
+        "statusMessage": "Bad Request",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"signature in thinking block is invalid\"}}"
+      }
+    }
+  ]
+}

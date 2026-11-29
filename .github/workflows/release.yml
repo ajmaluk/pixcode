@@ -1,0 +1,261 @@
+name: Release
+
+# Builds PixCode desktop installers, publishes them to GitHub Releases, and
+# pushes the auto-update manifests to the Cloudflare update API
+# (workers/update-api). Artefacts are unsigned until signing credentials are
+# configured as repository secrets.
+#
+# Cost control: tag pushes always build every platform and publish. Manual
+# runs default to a single Linux smoke build and never publish unless the
+# full matrix is selected and publish_release is explicitly enabled.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Release channel (1 = stable, 3 = preview)"
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "3"
+      platforms:
+        description: "Platforms to build (smoke = Linux x64 only)"
+        required: true
+        default: "smoke"
+        type: choice
+        options:
+          - "smoke"
+          - "all"
+          - "mac"
+          - "win"
+          - "linux"
+      publish_release:
+        description: "Publish a GitHub release (only honoured with platforms=all)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}-${{ github.event.inputs.channel || '1' }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
+
+env:
+  CHANNEL: ${{ github.event.inputs.channel || '1' }}
+
+jobs:
+  setup:
+    name: Select build matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      publish: ${{ steps.select.outputs.publish }}
+    steps:
+      - name: Select matrix and publish mode
+        id: select
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PLATFORMS_INPUT: ${{ github.event.inputs.platforms || 'all' }}
+          PUBLISH_INPUT: ${{ github.event.inputs.publish_release || 'false' }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const all = [
+            { runner: "macos-15", os: "mac", arch: "arm64" },
+            { runner: "macos-15-intel", os: "mac", arch: "x64" },
+            { runner: "windows-latest", os: "win", arch: "x64" },
+            { runner: "windows-11-arm", os: "win", arch: "arm64" },
+            { runner: "ubuntu-latest", os: "linux", arch: "x64" },
+            { runner: "ubuntu-24.04-arm", os: "linux", arch: "arm64" },
+          ];
+          const eventName = process.env.EVENT_NAME;
+          const platforms = eventName === "push" ? "all" : process.env.PLATFORMS_INPUT;
+          const publishInput = process.env.PUBLISH_INPUT === "true";
+          let matrix;
+          if (platforms === "all") matrix = all;
+          else if (platforms === "smoke") matrix = all.filter((entry) => entry.os === "linux" && entry.arch === "x64");
+          else matrix = all.filter((entry) => entry.os === platforms);
+          if (matrix.length === 0) throw new Error(`No build targets selected for platforms=${platforms}`);
+          const publish = eventName === "push" || (platforms === "all" && publishInput);
+          if (publishInput && !publish) {
+            console.log("publish_release ignored: partial platform builds never publish a release.");
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify(matrix)}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `publish=${publish}\n`);
+          console.log(`Selected ${matrix.length} build target(s); publish=${publish}`);
+          NODE
+
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.0
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Check version matches tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "Tag $TAG_VERSION does not match package.json version $PKG_VERSION"
+            exit 1
+          fi
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - name: Build contracts package for engineering tests
+        run: pnpm --filter @pixcode/contracts build
+      - run: pnpm test:engineering
+
+  verify-windows:
+    name: Verify Windows tests
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.0
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies (retry once on transient failure)
+        shell: bash
+        run: pnpm install --frozen-lockfile || pnpm install --frozen-lockfile
+      - name: Build Windows runtime host helper
+        run: pnpm --dir packages/desktop prepare:windows-runtime-host
+      - name: Run Windows-gated engineering tests
+        run: >-
+          pnpm exec vitest run --project engineering
+          packages/desktop/test/preinstalledEntryShim.test.ts
+          packages/desktop/test/windowsInstallerNshSmoke.test.ts
+          packages/desktop/test/windowsInstallerPreserveFiles.test.ts
+          packages/desktop/test/powershell-command.test.ts
+          packages/desktop/test/upstreamReplayServer.test.ts
+          packages/desktop/test/e2eAtomicJsonFile.test.ts
+
+  build:
+    name: Build ${{ matrix.os }}-${{ matrix.arch }}
+    needs: [setup, verify, verify-windows]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.0
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies (retry once on transient failure)
+        shell: bash
+        run: pnpm install --frozen-lockfile || pnpm install --frozen-lockfile
+      - name: Install Linux packaging tools
+        if: matrix.os == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm xz-utils libarchive-tools
+
+      - name: Build desktop installer
+        run: pnpm bundle:desktop -- --os ${{ matrix.os }} --arch ${{ matrix.arch }}
+        env:
+          PIXCODE_ENV: production
+          PIXCODE_PREVIEW_IDENTITY: ${{ env.CHANNEL == '3' && '1' || '0' }}
+          # Public CI has no intranet dependency mirror; unpack the archives committed under
+          # apps/pixcode-cli/dependencies/native-search instead of the placeholder host.
+          NATIVE_SEARCH_TOOLS_ARTIFACT_SOURCE: repository
+          # Skip the unreachable intranet placeholder and download builder tools from the
+          # official electron-builder-binaries releases.
+          ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
+          # Unsigned builds until signing secrets exist; electron-builder
+          # skips signing when no certificate is configured.
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pixcode-${{ matrix.os }}-${{ matrix.arch }}
+          path: packages/desktop/dist/PixCode*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    name: Publish release
+    if: needs.setup.outputs.publish == 'true'
+    needs: [setup, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.0
+      - uses: actions/download-artifact@v4
+        with:
+          path: artefacts
+          merge-multiple: true
+      - name: Resolve version
+        id: version
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            V="$(node -p "require('./package.json').version")"
+            echo "version=$V" >> "$GITHUB_OUTPUT"
+            echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: PixCode ${{ steps.version.outputs.version }}
+          prerelease: ${{ env.CHANNEL == '3' }}
+          generate_release_notes: true
+          files: artefacts/PixCode-*
+      - name: Generate update manifests
+        run: |
+          node scripts/publish-release.mjs \
+            --version "${{ steps.version.outputs.version }}" \
+            --dir artefacts \
+            --channel "${CHANNEL}" \
+            --require-all \
+            --asset-base "https://github.com/${{ github.repository }}/releases/download/${{ steps.version.outputs.tag }}"
+      - name: Publish manifests to update API
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN secret not set; skipping manifest publish."
+            echo "Desktop auto-update stays on the previous release until manifests are published."
+            exit 0
+          fi
+          for manifest in dist-release/manifests/*.yml; do
+            platform="$(basename "$manifest" .yml)"
+            npx --yes wrangler@4 kv key put --remote --namespace-id 660e31cdef594c5bbc5a5bc82f2e3a12 \
+              "manifest:${CHANNEL}:${platform}" --path "$manifest"
+          done

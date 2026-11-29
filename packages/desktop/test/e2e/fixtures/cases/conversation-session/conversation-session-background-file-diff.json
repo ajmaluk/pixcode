@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-background-file-diff",
+  "spec": "./test/e2e/conversation-session/background/conversation-session-background-file-diff.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-background-file-diff.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "background-file-diff-e2e/result.md",
+      "source": "created-by-spec",
+      "description": "Single-line Markdown created by the spec in the default workspace; the notification product turn reads it, then Edit replaces +1 with -1."
+    }
+  ],
+  "requests": [
+    {
+      "id": "upstream-background-file-diff-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of model-only file checkpoint semantics; a case marker alone isolates the request."
+    },
+    {
+      "id": "upstream-background-file-diff-agent-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Fix Agent(run_in_background=true) to create the parent launch turn and the later model-only notification turn."
+    },
+    {
+      "id": "upstream-background-file-diff-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the parent turn reliably idle before the child completes so the later wake uses a separate model-only path."
+    },
+    {
+      "id": "upstream-background-file-diff-child-result",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-text",
+      "syntheticReason": "A six-second delay ensures the UI first observes canStop=false stably, then triggers an independent notification wake."
+    },
+    {
+      "id": "upstream-background-file-diff-read",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Fix the Read to establish the read-before-edit precondition and make the checkpoint anchor come from the hidden notification messageId."
+    },
+    {
+      "id": "upstream-background-file-diff-edit",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Fix the single-line replacement to assert summary +1/-1 and Review before/after content precisely."
+    },
+    {
+      "id": "upstream-background-file-diff-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final marker to confirm the file summary and the background result assistant belong to the same product round."
+    }
+  ]
+}

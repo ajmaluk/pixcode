@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-first-send",
+  "spec": "./test/e2e/conversation-session/composer/conversation-session-first-send.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-first-send.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "Read-only file read by the real Read tool."
+    }
+  ],
+  "requests": [
+    {
+      "id": "first-send-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model reply to verify the real send, attachment submission, and session completion path; application state is not simulated."
+    },
+    {
+      "id": "upstream-conversation-readonly-first-send-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the post-Read response from the old shared replay so the first-send case still runs the real readonly tool under case-local replay."
+    },
+    {
+      "id": "first-send-second-turn",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model reply to verify the real send, attachment submission, and session completion path; application state is not simulated."
+    },
+    {
+      "id": "upstream-conversation-readonly-tool-call",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The read-only tool first stage builds stable tool_use/tool_result history; tool behavior is determined by the local file fixture and does not depend on real model selection."
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-output-limit-continue-markdown-protocols",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-output-limit-continue-markdown-protocols.test.ts",
+  "fixtures": [
+    {
+      "id": "otc11-chat-title",
+      "description": "Fixed title sidecar response for the Chat Completions subcase.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of the Continue protocol normalization probe; the fixed response avoids occupying the four-main-request fixture."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": [
+          "Generate a concise title",
+          "E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_PROTOCOLS",
+          "OTC11_CHAT_COMPLETIONS"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"otc11-chat-title\",\"object\":\"chat.completion\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"title\\\":\\\"OTC11 Chat Protocol\\\"}\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":4,\"total_tokens\":14}}"
+      }
+    },
+    {
+      "id": "otc11-chat-partial-p1",
+      "description": "Chat Completions p1 truncates with the standard finish_reason=length.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Deterministically prove the standard Chat Completions length triggers the first Continue and preserves the Markdown splice seam."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_PROTOCOLS", "OTC11_CHAT_COMPLETIONS"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"otc11-chat-p1\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"## Continue Markdown full boundaries\\n\\nThe opening paragraph includes **bold boundary**, *italic boundary*, ~~strikethrough boundary~~, and `inline-boundary`.\\n\\n- [x] Completed task\\n- [ ] **Cross-seam [link\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"otc11-chat-p1\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"length\"}]}\n\ndata: {\"id\":\"otc11-chat-p1\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[],\"usage\":{\"prompt_tokens\":12,\"completion_tokens\":8,\"total_tokens\":20}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otc11-chat-partial-p2",
+      "description": "Chat Completions p2 truncates with the standard finish_reason=length.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Deterministically prove the standard Chat Completions length triggers the second Continue."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_PROTOCOLS", "OTC11_CHAT_COMPLETIONS"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"otc11-chat-p2\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"](https://example.com/continue-edge)** stays intact\\n- Plain bullet preserved across Continue\\n\\n1. *~~Ordered item image ![Cross-seam image\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"otc11-chat-p2\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"length\"}]}\n\ndata: {\"id\":\"otc11-chat-p2\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[],\"usage\":{\"prompt_tokens\":20,\"completion_tokens\":8,\"total_tokens\":28}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otc11-chat-partial-p3",
+      "description": "Chat Completions p3 truncates with the standard finish_reason=length.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Deterministically prove the standard Chat Completions length triggers the third Continue."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_PROTOCOLS", "OTC11_CHAT_COMPLETIONS"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"otc11-chat-p3\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"](.pixcode-e2e/continue-markdown-protocols/cross-seam.svg)~~* stays intact\\n2. Second ordered item\\n\\n| Source | Result |\\n| --- | --- |\\n| p3 | p4 |\\n\\n---\\n\\n```ts\\nconst beforeBoundary = \\\"P3\\\";\\n\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"otc11-chat-p3\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"length\"}]}\n\ndata: {\"id\":\"otc11-chat-p3\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[],\"usage\":{\"prompt_tokens\":28,\"completion_tokens\":8,\"total_tokens\":36}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otc11-chat-final-p4",
+      "description": "Chat Completions p4 ends normally with finish_reason=stop.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "End the Chat Completions Continue chain normally and provide the final accumulated Markdown DOM."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_PROTOCOLS", "OTC11_CHAT_COMPLETIONS"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"otc11-chat-p4\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"const afterBoundary = \\\"P4\\\";\\nconsole.log(beforeBoundary + afterBoundary);\\n```\\n\\n> The blockquote after the fence closes still works.\\n\\nHard break first line  \\nHard break second line.\\n\\nInline formula $E = mc^2$.\\n\\n$$\\na^2 + b^2 = c^2\\n$$\\n\\n```mermaid\\ngraph TD\\n  A[Continue] --> B[One assistant]\\n```\\n\\nAutolink <https://example.com/autolink>\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"otc11-chat-p4\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: {\"id\":\"otc11-chat-p4\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"otc-protocol-chat\",\"choices\":[],\"usage\":{\"prompt_tokens\":36,\"completion_tokens\":12,\"total_tokens\":48}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otc11-responses-title",
+      "description": "Fixed title sidecar response for the Responses API subcase.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of the Continue protocol normalization probe; the fixed response avoids occupying the four-main-request fixture."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/responses",
+        "bodyIncludes": [
+          "Generate a concise title",
+          "E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_PROTOCOLS",
+          "OTC11_RESPONSES_API"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"otc11-responses-title\",\"created_at\":1,\"model\":\"otc-protocol-responses\",\"service_tier\":null,\"incomplete_details\":null,\"usage\":{\"input_tokens\":10,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":4,\"output_tokens_details\":{\"reasoning_tokens\":0}},\"object\":\"response\",\"status\":\"completed\",\"error\":null,\"output\":[{\"id\":\"otc11-responses-title-message\",\"type\":\"message\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"{\\\"title\\\":\\\"OTC11 Responses Protocol\\\"}\",\"annotations\":[]}]}]}"
+      }
+    },
+    {
+      "id": "otc11-responses-partial-p1",
+      "description": "Responses p1 truncates with response.incomplete/max_output_tokens.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Deterministically prove the standard Responses incomplete reason is normalized to length and triggers the first Continue."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/responses",
+        "bodyIncludes": ["E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_PROTOCOLS", "OTC11_RESPONSES_API"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"type\":\"response.created\",\"response\":{\"id\":\"otc11-responses-p1\",\"created_at\":1,\"model\":\"otc-protocol-responses\",\"service_tier\":null}}\n\ndata: {\"type\":\"response.output_item.added\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"otc11-responses-p1-message\",\"phase\":\"final_answer\"}}\n\ndata: {\"type\":\"response.output_text.delta\",\"item_id\":\"otc11-responses-p1-message\",\"delta\":\"## Continue Markdown full boundaries\\n\\nThe opening paragraph includes **bold boundary**, *italic boundary*, ~~strikethrough boundary~~, and `inline-boundary`.\\n\\n- [x] Completed task\\n- [ ] **Cross-seam [link\"}\n\ndata: {\"type\":\"response.output_item.done\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"otc11-responses-p1-message\",\"phase\":\"final_answer\"}}\n\ndata: {\"type\":\"response.incomplete\",\"response\":{\"incomplete_details\":{\"reason\":\"max_output_tokens\"},\"usage\":{\"input_tokens\":12,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":8,\"output_tokens_details\":{\"reasoning_tokens\":0}},\"service_tier\":null}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otc11-responses-partial-p2",
+      "description": "Responses p2 truncates with response.incomplete/max_output_tokens.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Deterministically prove the standard Responses incomplete reason triggers the second Continue."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/responses",
+        "bodyIncludes": ["E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_PROTOCOLS", "OTC11_RESPONSES_API"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"type\":\"response.created\",\"response\":{\"id\":\"otc11-responses-p2\",\"created_at\":1,\"model\":\"otc-protocol-responses\",\"service_tier\":null}}\n\ndata: {\"type\":\"response.output_item.added\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"otc11-responses-p2-message\",\"phase\":\"final_answer\"}}\n\ndata: {\"type\":\"response.output_text.delta\",\"item_id\":\"otc11-responses-p2-message\",\"delta\":\"](https://example.com/continue-edge)** stays intact\\n- Plain bullet preserved across Continue\\n\\n1. *~~Ordered item image ![Cross-seam image\"}\n\ndata: {\"type\":\"response.output_item.done\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"otc11-responses-p2-message\",\"phase\":\"final_answer\"}}\n\ndata: {\"type\":\"response.incomplete\",\"response\":{\"incomplete_details\":{\"reason\":\"max_output_tokens\"},\"usage\":{\"input_tokens\":20,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":8,\"output_tokens_details\":{\"reasoning_tokens\":0}},\"service_tier\":null}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otc11-responses-partial-p3",
+      "description": "Responses p3 truncates with response.incomplete/max_output_tokens.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Deterministically prove the standard Responses incomplete reason triggers the third Continue."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/responses",
+        "bodyIncludes": ["E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_PROTOCOLS", "OTC11_RESPONSES_API"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"type\":\"response.created\",\"response\":{\"id\":\"otc11-responses-p3\",\"created_at\":1,\"model\":\"otc-protocol-responses\",\"service_tier\":null}}\n\ndata: {\"type\":\"response.output_item.added\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"otc11-responses-p3-message\",\"phase\":\"final_answer\"}}\n\ndata: {\"type\":\"response.output_text.delta\",\"item_id\":\"otc11-responses-p3-message\",\"delta\":\"](.pixcode-e2e/continue-markdown-protocols/cross-seam.svg)~~* stays intact\\n2. Second ordered item\\n\\n| Source | Result |\\n| --- | --- |\\n| p3 | p4 |\\n\\n---\\n\\n```ts\\nconst beforeBoundary = \\\"P3\\\";\\n\"}\n\ndata: {\"type\":\"response.output_item.done\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"otc11-responses-p3-message\",\"phase\":\"final_answer\"}}\n\ndata: {\"type\":\"response.incomplete\",\"response\":{\"incomplete_details\":{\"reason\":\"max_output_tokens\"},\"usage\":{\"input_tokens\":28,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":8,\"output_tokens_details\":{\"reasoning_tokens\":0}},\"service_tier\":null}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otc11-responses-final-p4",
+      "description": "Responses p4 ends normally with response.completed.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "End the Responses Continue chain normally and provide the final accumulated Markdown DOM."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/responses",
+        "bodyIncludes": ["E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_PROTOCOLS", "OTC11_RESPONSES_API"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"type\":\"response.created\",\"response\":{\"id\":\"otc11-responses-p4\",\"created_at\":1,\"model\":\"otc-protocol-responses\",\"service_tier\":null}}\n\ndata: {\"type\":\"response.output_item.added\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"otc11-responses-p4-message\",\"phase\":\"final_answer\"}}\n\ndata: {\"type\":\"response.output_text.delta\",\"item_id\":\"otc11-responses-p4-message\",\"delta\":\"const afterBoundary = \\\"P4\\\";\\nconsole.log(beforeBoundary + afterBoundary);\\n```\\n\\n> The blockquote after the fence closes still works.\\n\\nHard break first line  \\nHard break second line.\\n\\nInline formula $E = mc^2$.\\n\\n$$\\na^2 + b^2 = c^2\\n$$\\n\\n```mermaid\\ngraph TD\\n  A[Continue] --> B[One assistant]\\n```\\n\\nAutolink <https://example.com/autolink>\"}\n\ndata: {\"type\":\"response.output_item.done\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"otc11-responses-p4-message\",\"phase\":\"final_answer\"}}\n\ndata: {\"type\":\"response.completed\",\"response\":{\"incomplete_details\":null,\"usage\":{\"input_tokens\":36,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":12,\"output_tokens_details\":{\"reasoning_tokens\":0}},\"service_tier\":null}}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

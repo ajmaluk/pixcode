@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ssh-remote-local-download-proxy",
+  "spec": "./test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-local-download-proxy.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ssh-remote-local-download-proxy.json"
+  ],
+  "fileFixtures": [],
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "SSH-P0-CONN-04 only verifies the Host proxy in local download mode, remote deployment, and workspace opening; no model requests are started.",
+  "requests": []
+}

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-restart",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-restart.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-restart.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwp-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the subagent answers; real workflow compilation, approval, running, engine settling on restart, cold replay, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwp-a-agent",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the subagent answers; real workflow compilation, approval, running, engine settling on restart, cold replay, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwp-a-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the subagent answers; real workflow compilation, approval, running, engine settling on restart, cold replay, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwp-a-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the subagent answers; real workflow compilation, approval, running, engine settling on restart, cold replay, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwp-a-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the subagent answers; real workflow compilation, approval, running, engine settling on restart, cold replay, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwp-a-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the subagent answers; real workflow compilation, approval, running, engine settling on restart, cold replay, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwp-b-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the subagent answers; real workflow compilation, approval, running, engine settling on restart, cold replay, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwp-b-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the subagent answers; real workflow compilation, approval, running, engine settling on restart, cold replay, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwp-b-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the subagent answers; real workflow compilation, approval, running, engine settling on restart, cold replay, and notifications go through the product pipeline."
+    }
+  ]
+}

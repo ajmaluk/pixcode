@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-composer-toolbar",
+  "spec": "./test/e2e/conversation-session/composer/conversation-session-v4-composer-toolbar.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-composer-toolbar.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "~/.pixcode/commands/e2e-draft-catalog.md",
+      "source": "created-by-spec",
+      "description": "S02/S03 write a real user-scope custom command under the isolated E2E HOME, used to verify independent hydration from completed task to draft and workspace directory preservation from draft to a known completed task."
+    }
+  ],
+  "requests": [
+    {
+      "id": "v4-composer-toolbar-title",
+      "description": "Case-local title-generation response for the E2E_V4_COMPOSER_TOOLBAR_SEED first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_COMPOSER_TOOLBAR_SEED's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-composer-toolbar-seed",
+      "description": "M5 composer toolbar gate: the first round uses a fixed reply to establish a session that can switch models/modes (usage projection is written with ModelComplete).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Toolbar switching uses an existing session; the catalog owner, desktop config ACK, and mobile same-workspace A/B regression create extra sessions, with fixed first-turn text."
+    },
+    {
+      "id": "provider-pending-send",
+      "description": "Send regression after the Provider catalog and cross-session config ACK are suspended",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed reply confirming sending works normally after blocking submission of the old selection"
+    }
+  ]
+}

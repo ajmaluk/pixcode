@@ -1,0 +1,6 @@
+# Reason for repair: When explicitly turning on automatic update of development status electron-updater will read dev-app-update.yml initializes the download cache.
+# The server-side manifest provider is still responsible for returning the real installation package URL; the generic URL here is only used as a local configuration placeholder.
+provider: generic
+url: http://localhost:8081
+useMultipleRangeRequest: false
+updaterCacheDirName: pixcode-dev-updater

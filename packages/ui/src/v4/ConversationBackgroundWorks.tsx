@@ -1,0 +1,93 @@
+import { memo, useCallback } from "react";
+import {
+  TID_V4_BACKGROUND_WORKS,
+  TID_V4_BACKGROUND_WORK_CANCEL,
+  TID_V4_BACKGROUND_WORK_ITEM,
+  testId,
+} from "@pixcode/shared/test-ids";
+import type { BackgroundWorkSummary } from "@pixcode/shared/pixcode-protocol-v4";
+import { runUserAction } from "@/lib/userActionTelemetry.js";
+
+export interface ConversationBackgroundWorksProps {
+  works: readonly BackgroundWorkSummary[];
+  /** Cancel a running background work item. */
+  onCancel: (workId: string) => void;
+}
+
+/**
+ * Background work panel: renders projection.backgroundWorks and cancel actions for running items.
+ */
+function ConversationBackgroundWorksImpl({ works, onCancel }: ConversationBackgroundWorksProps) {
+  if (works.length === 0) return null;
+  return (
+    <div
+      data-testid={TID_V4_BACKGROUND_WORKS}
+      className="border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2"
+    >
+      <div className="mb-1 text-ui-sm text-[var(--color-foreground-subtle)]">
+        Background work · {works.length}
+      </div>
+      <ul className="flex flex-col gap-1">
+        {works.map((work) => (
+          <BackgroundWorkRow key={work.workId} work={work} onCancel={onCancel} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Memoized row component to avoid re-rendering unchanged items. */
+const BackgroundWorkRow = memo(function BackgroundWorkRow({
+  work,
+  onCancel,
+}: {
+  work: BackgroundWorkSummary;
+  onCancel: (workId: string) => void;
+}) {
+  return (
+    <li
+      data-testid={testId(TID_V4_BACKGROUND_WORK_ITEM, work.workId)}
+      data-work-id={work.workId}
+      data-work-status={work.status}
+      className="flex items-center justify-between gap-2 rounded border border-[var(--color-border)] px-2 py-1 text-ui-sm"
+    >
+      <span className="min-w-0 flex-1 truncate text-[var(--color-foreground)]">
+        {work.kind} · {work.title}
+      </span>
+      <span className="shrink-0 text-[var(--color-foreground-subtle)]">{work.status}</span>
+      {work.status === "running" ? <CancelButton workId={work.workId} onCancel={onCancel} /> : null}
+    </li>
+  );
+});
+
+/** Cancel button with bound workId closure. */
+const CancelButton = memo(function CancelButton({
+  workId,
+  onCancel,
+}: {
+  workId: string;
+  onCancel: (workId: string) => void;
+}) {
+  const handleClick = useCallback(
+    () =>
+      runUserAction({
+        input: { featureId: "conversation.background_work", action: "cancel", trigger: "button" },
+        operation: () => onCancel(workId),
+        completed: { resultSource: "optimistic_projection" },
+        failureStage: "background_work_cancel",
+      }),
+    [onCancel, workId],
+  );
+  return (
+    <button
+      type="button"
+      data-testid={testId(TID_V4_BACKGROUND_WORK_CANCEL, workId)}
+      onClick={handleClick}
+      className="shrink-0 rounded border border-[var(--color-border)] px-1.5 py-0.5 text-[var(--color-danger)] hover:bg-[var(--color-surface-hover)]"
+    >
+      Cancel
+    </button>
+  );
+});
+
+export const ConversationBackgroundWorks = memo(ConversationBackgroundWorksImpl);

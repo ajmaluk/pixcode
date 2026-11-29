@@ -1,0 +1,499 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-browser-zoom-coordinates",
+  "spec": "./test/e2e/conversation-session/browser-use/conversation-session-browser-zoom-coordinates.test.ts",
+  "fixtures": [
+    {
+      "id": "zoom-title",
+      "description": "Fixed title response in the Browser Use case so asynchronous title requests do not pollute the main-chain matcher.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of this case's product semantics; it only needs a stable reply isolated from the Browser tool continuation."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_BROWSER_ZOOM_COORDINATES"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-browser-use-iab-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Browser Use IAB\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "zoom-action-0",
+      "description": "Zoom regression round 0 screenshot and fixed-coordinate click",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "E2E_ZOOM_ROUND_0", "mcp__node_repl__js"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_zoom_0"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_zoom_0",
+          "name": "mcp__node_repl__js",
+          "input": {
+            "code": "const { Buffer } = await import('node:buffer');\nconst { join } = await import('node:path');\nconst { pathToFileURL } = await import('node:url');\nconst root = process.env.PIXCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT;\nconst { setupBrowserRuntime } = await import(pathToFileURL(join(root, 'scripts', 'browser-client.mjs')).href);\nawait setupBrowserRuntime({ globals: globalThis });\nconst browser = await agent.browsers.get('iab');\nconst tab = await browser.tabs.new();\nawait tab.goto('{{browserFixtureUrl}}');\nawait tab.setViewportSize({ width: 1280, height: 720 });\nawait new Promise(resolve => setTimeout(resolve, 1200));\nconst png = await tab.screenshot();\nawait nodeRepl.emitImage(png);\nfor (const point of [{x:300,y:200},{x:600,y:400},{x:1000,y:600}]) await tab.cua.click(point);\nconst page = await tab.playwright.evaluate(() => ({ events: window.zoomEvents, width: innerWidth, height: innerHeight, dpr: devicePixelRatio }));\nconst { request } = await import('node:http');\nawait new Promise((resolve, reject) => { const req = request('{{browserFixtureUrl}}result/0', { method: 'POST' }, res => { res.resume(); res.on('end', resolve); }); req.on('error', reject); req.end(JSON.stringify({ png: Buffer.from(png).toString('base64'), page, tabId: tab.id })); });\n({ marker: 'E2E_ZOOM_RESULT_0', e2eBrowserTabId: tab.id });",
+            "title": "Zoom coordinates regression 0"
+          }
+        }
+      }
+    },
+    {
+      "id": "zoom-action-0-mcp-wait-1",
+      "description": "Run bounded wait 1 while Browser MCP is not ready; once the tool appears, proceed directly with the original business action.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "E2E_ZOOM_ROUND_0", "WaitForMcpServers"],
+        "bodyExcludes": [
+          "mcp__node_repl__js",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_zoom_0"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_zoom_action_0_mcp_wait_1",
+          "name": "WaitForMcpServers",
+          "input": {
+            "servers": ["node_repl"]
+          }
+        }
+      }
+    },
+    {
+      "id": "zoom-action-0-mcp-wait-2",
+      "description": "Run bounded wait 2 while Browser MCP is not ready; once the tool appears, proceed directly with the original business action.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_BROWSER_ZOOM_COORDINATES",
+          "E2E_ZOOM_ROUND_0",
+          "WaitForMcpServers",
+          "toolu_zoom_action_0_mcp_wait_1"
+        ],
+        "bodyExcludes": [
+          "mcp__node_repl__js",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_zoom_0"
+        ],
+        "lastUserMessageIncludes": ["Still connecting"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_zoom_action_0_mcp_wait_2",
+          "name": "WaitForMcpServers",
+          "input": {
+            "servers": ["node_repl"]
+          }
+        }
+      }
+    },
+    {
+      "id": "zoom-action-0-mcp-wait-3",
+      "description": "Run bounded wait 3 while Browser MCP is not ready; once the tool appears, proceed directly with the original business action.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_BROWSER_ZOOM_COORDINATES",
+          "E2E_ZOOM_ROUND_0",
+          "WaitForMcpServers",
+          "toolu_zoom_action_0_mcp_wait_2"
+        ],
+        "bodyExcludes": [
+          "mcp__node_repl__js",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_zoom_0"
+        ],
+        "lastUserMessageIncludes": ["Still connecting"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_zoom_action_0_mcp_wait_3",
+          "name": "WaitForMcpServers",
+          "input": {
+            "servers": ["node_repl"]
+          }
+        }
+      }
+    },
+    {
+      "id": "zoom-final-0",
+      "description": "Round 0 completes normally",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "toolu_zoom_0", "E2E_ZOOM_RESULT_0"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_ZOOM_DONE_0"
+      }
+    },
+    {
+      "id": "zoom-action-1",
+      "description": "Zoom regression round 1 screenshot and fixed-coordinate click",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "E2E_ZOOM_ROUND_1"],
+        "bodyIncludes": ["mcp__node_repl__js"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_zoom_1",
+          "name": "mcp__node_repl__js",
+          "input": {
+            "code": "const { Buffer } = await import('node:buffer');\nconst { join } = await import('node:path');\nconst { pathToFileURL } = await import('node:url');\nconst root = process.env.PIXCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT;\nconst { setupBrowserRuntime } = await import(pathToFileURL(join(root, 'scripts', 'browser-client.mjs')).href);\nawait setupBrowserRuntime({ globals: globalThis });\nconst browser = await agent.browsers.get('iab');\nconst tab = await browser.tabs.get('{{latestBrowserTabId}}');\nconst png = await tab.screenshot();\nawait nodeRepl.emitImage(png);\nfor (const point of [{x:300,y:200},{x:600,y:400},{x:1000,y:600}]) await tab.cua.click(point);\nconst page = await tab.playwright.evaluate(() => ({ events: window.zoomEvents, width: innerWidth, height: innerHeight, dpr: devicePixelRatio }));\nconst { request } = await import('node:http');\nawait new Promise((resolve, reject) => { const req = request('{{browserFixtureUrl}}result/1', { method: 'POST' }, res => { res.resume(); res.on('end', resolve); }); req.on('error', reject); req.end(JSON.stringify({ png: Buffer.from(png).toString('base64'), page, tabId: tab.id })); });\n({ marker: 'E2E_ZOOM_RESULT_1', e2eBrowserTabId: tab.id });",
+            "title": "Zoom coordinates regression 1"
+          }
+        }
+      }
+    },
+    {
+      "id": "zoom-final-1",
+      "description": "Round 1 completes normally",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "toolu_zoom_1", "E2E_ZOOM_RESULT_1"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_ZOOM_DONE_1"
+      }
+    },
+    {
+      "id": "zoom-action-2",
+      "description": "Zoom regression round 2 screenshot and fixed-coordinate click",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "E2E_ZOOM_ROUND_2"],
+        "bodyIncludes": ["mcp__node_repl__js"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_zoom_2",
+          "name": "mcp__node_repl__js",
+          "input": {
+            "code": "const { Buffer } = await import('node:buffer');\nconst { join } = await import('node:path');\nconst { pathToFileURL } = await import('node:url');\nconst root = process.env.PIXCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT;\nconst { setupBrowserRuntime } = await import(pathToFileURL(join(root, 'scripts', 'browser-client.mjs')).href);\nawait setupBrowserRuntime({ globals: globalThis });\nconst browser = await agent.browsers.get('iab');\nconst tab = await browser.tabs.get('{{latestBrowserTabId}}');\nconst png = await tab.screenshot();\nawait nodeRepl.emitImage(png);\nfor (const point of [{x:300,y:200},{x:600,y:400},{x:1000,y:600}]) await tab.cua.click(point);\nconst page = await tab.playwright.evaluate(() => ({ events: window.zoomEvents, width: innerWidth, height: innerHeight, dpr: devicePixelRatio }));\nconst { request } = await import('node:http');\nawait new Promise((resolve, reject) => { const req = request('{{browserFixtureUrl}}result/2', { method: 'POST' }, res => { res.resume(); res.on('end', resolve); }); req.on('error', reject); req.end(JSON.stringify({ png: Buffer.from(png).toString('base64'), page, tabId: tab.id })); });\n({ marker: 'E2E_ZOOM_RESULT_2', e2eBrowserTabId: tab.id });",
+            "title": "Zoom coordinates regression 2"
+          }
+        }
+      }
+    },
+    {
+      "id": "zoom-final-2",
+      "description": "Round 2 completes normally",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "toolu_zoom_2", "E2E_ZOOM_RESULT_2"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_ZOOM_DONE_2"
+      }
+    },
+    {
+      "id": "zoom-action-3",
+      "description": "Zoom regression round 3 screenshot and fixed-coordinate click",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "E2E_ZOOM_ROUND_3"],
+        "bodyIncludes": ["mcp__node_repl__js"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_zoom_3",
+          "name": "mcp__node_repl__js",
+          "input": {
+            "code": "const { Buffer } = await import('node:buffer');\nconst { join } = await import('node:path');\nconst { pathToFileURL } = await import('node:url');\nconst root = process.env.PIXCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT;\nconst { setupBrowserRuntime } = await import(pathToFileURL(join(root, 'scripts', 'browser-client.mjs')).href);\nawait setupBrowserRuntime({ globals: globalThis });\nconst browser = await agent.browsers.get('iab');\nconst tab = await browser.tabs.get('{{latestBrowserTabId}}');\nconst png = await tab.screenshot();\nawait nodeRepl.emitImage(png);\nfor (const point of [{x:300,y:200},{x:600,y:400},{x:1000,y:600}]) await tab.cua.click(point);\nconst page = await tab.playwright.evaluate(() => ({ events: window.zoomEvents, width: innerWidth, height: innerHeight, dpr: devicePixelRatio }));\nconst { request } = await import('node:http');\nawait new Promise((resolve, reject) => { const req = request('{{browserFixtureUrl}}result/3', { method: 'POST' }, res => { res.resume(); res.on('end', resolve); }); req.on('error', reject); req.end(JSON.stringify({ png: Buffer.from(png).toString('base64'), page, tabId: tab.id })); });\n({ marker: 'E2E_ZOOM_RESULT_3', e2eBrowserTabId: tab.id });",
+            "title": "Zoom coordinates regression 3"
+          }
+        }
+      }
+    },
+    {
+      "id": "zoom-final-3",
+      "description": "Round 3 completes normally",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "toolu_zoom_3", "E2E_ZOOM_RESULT_3"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_ZOOM_DONE_3"
+      }
+    },
+    {
+      "id": "zoom-action-4",
+      "description": "Zoom regression round 4 screenshot and fixed-coordinate click",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "E2E_ZOOM_ROUND_4"],
+        "bodyIncludes": ["mcp__node_repl__js"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_zoom_4",
+          "name": "mcp__node_repl__js",
+          "input": {
+            "code": "const { Buffer } = await import('node:buffer');\nconst { join } = await import('node:path');\nconst { pathToFileURL } = await import('node:url');\nconst root = process.env.PIXCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT;\nconst { setupBrowserRuntime } = await import(pathToFileURL(join(root, 'scripts', 'browser-client.mjs')).href);\nawait setupBrowserRuntime({ globals: globalThis });\nconst browser = await agent.browsers.get('iab');\nconst tab = await browser.tabs.get('{{latestBrowserTabId}}');\nconst png = await tab.screenshot();\nawait nodeRepl.emitImage(png);\nfor (const point of [{x:300,y:200},{x:600,y:400},{x:1000,y:600}]) await tab.cua.click(point);\nconst page = await tab.playwright.evaluate(() => ({ events: window.zoomEvents, width: innerWidth, height: innerHeight, dpr: devicePixelRatio }));\nconst { request } = await import('node:http');\nawait new Promise((resolve, reject) => { const req = request('{{browserFixtureUrl}}result/4', { method: 'POST' }, res => { res.resume(); res.on('end', resolve); }); req.on('error', reject); req.end(JSON.stringify({ png: Buffer.from(png).toString('base64'), page, tabId: tab.id })); });\n({ marker: 'E2E_ZOOM_RESULT_4', e2eBrowserTabId: tab.id });",
+            "title": "Zoom coordinates regression 4"
+          }
+        }
+      }
+    },
+    {
+      "id": "zoom-final-4",
+      "description": "Round 4 completes normally",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "toolu_zoom_4", "E2E_ZOOM_RESULT_4"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_ZOOM_DONE_4"
+      }
+    },
+    {
+      "id": "zoom-natural-action",
+      "description": "Natural viewport, media query, screenshot pixels, and trusted click after plain foreground zoom-out",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "E2E_ZOOM_NATURAL"],
+        "bodyIncludes": ["mcp__node_repl__js"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_zoom_natural",
+          "name": "mcp__node_repl__js",
+          "input": {
+            "code": "const { Buffer } = await import('node:buffer');\nconst { join } = await import('node:path');\nconst { pathToFileURL } = await import('node:url');\nconst root = process.env.PIXCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT;\nconst { setupBrowserRuntime } = await import(pathToFileURL(join(root, 'scripts', 'browser-client.mjs')).href);\nawait setupBrowserRuntime({ globals: globalThis });\nconst browser = await agent.browsers.get('iab');\nconst tab = await browser.tabs.get('{{latestBrowserTabId}}');\nawait tab.goto('{{browserFixtureUrl}}natural');\nawait new Promise(resolve => setTimeout(resolve, 400));\nconst before = await tab.playwright.evaluate(() => window.arm());\nconst png = await tab.screenshot();\nawait nodeRepl.emitImage(png);\nawait new Promise(resolve => setTimeout(resolve, 250));\nconst after = await tab.playwright.evaluate(() => window.facts());\nawait tab.cua.click({x:Math.round(before.target.x), y:Math.round(before.target.y)});\nconst events = await tab.playwright.evaluate(() => window.events);\nconst { request } = await import('node:http');\nawait new Promise((resolve, reject) => { const req = request('{{browserFixtureUrl}}natural-result', { method: 'POST' }, res => { res.resume(); res.on('end', resolve); }); req.on('error', reject); req.end(JSON.stringify({ png: Buffer.from(png).toString('base64'), before, after, events, tabId: tab.id })); });\n({ marker: 'E2E_ZOOM_NATURAL_RESULT', e2eBrowserTabId: tab.id });",
+            "title": "Natural viewport screenshot regression"
+          }
+        }
+      }
+    },
+    {
+      "id": "zoom-natural-final",
+      "description": "Natural viewport regression completes normally",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_BROWSER_ZOOM_COORDINATES",
+          "toolu_zoom_natural",
+          "E2E_ZOOM_NATURAL_RESULT"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_ZOOM_NATURAL_DONE"
+      }
+    },
+    {
+      "id": "zoom-recovery-action",
+      "description": "At 110% zoom, screenshot then pause the tool, and resume clicking the natural viewport after the real guest is rebuilt",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls and failure timing; background screenshots, guest crash rebuilds, and mouse input use the real Electron product path."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BROWSER_ZOOM_COORDINATES", "E2E_ZOOM_RECOVERY"],
+        "bodyIncludes": ["mcp__node_repl__js"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_zoom_recovery",
+          "name": "mcp__node_repl__js",
+          "input": {
+            "code": "const { Buffer } = await import('node:buffer');\nconst { join } = await import('node:path');\nconst { pathToFileURL } = await import('node:url');\nconst root = process.env.PIXCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT;\nconst { setupBrowserRuntime } = await import(pathToFileURL(join(root, 'scripts', 'browser-client.mjs')).href);\nawait setupBrowserRuntime({ globals: globalThis });\nconst browser = await agent.browsers.get('iab');\nconst tab = await browser.tabs.get('{{latestBrowserTabId}}');\nconst png = await tab.screenshot();\nconst before = await tab.playwright.evaluate(() => window.facts());\nconst { request } = await import('node:http');\nconst post = (path, data) => new Promise((resolve, reject) => { const req = request('{{browserFixtureUrl}}' + path, { method: 'POST' }, res => { res.resume(); res.on('end', resolve); }); req.on('error', reject); req.end(JSON.stringify(data)); });\nawait post('recovery-prepare', { png: Buffer.from(png).toString('base64'), before, tabId: tab.id });\nawait tab.cua.click({x:100, y:200});\nconst after = await tab.playwright.evaluate(() => window.facts());\nconst events = await tab.playwright.evaluate(() => window.events);\nawait post('recovery-result', { after, events, tabId: tab.id });\n({ marker: 'E2E_ZOOM_RECOVERY_RESULT', e2eBrowserTabId: tab.id });",
+            "title": "Guest replacement coordinates regression"
+          }
+        }
+      }
+    },
+    {
+      "id": "zoom-recovery-final",
+      "description": "Guest-generation coordinate regression completes normally",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the model tool calls and failure timing; background screenshots, guest crash rebuilds, and mouse input use the real Electron product path."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_BROWSER_ZOOM_COORDINATES",
+          "toolu_zoom_recovery",
+          "E2E_ZOOM_RECOVERY_RESULT"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_ZOOM_RECOVERY_DONE"
+      }
+    }
+  ]
+}

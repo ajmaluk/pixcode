@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-turn-error-queue-preserved",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-turn-error-queue-preserved.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-turn-error-queue-preserved.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "turn-error-queue-preserved-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the session_title sidecar lacks a fixture; fix the title response to isolate title generation, since the main case does not verify title content."
+    },
+    {
+      "id": "turn-error-queue-preserved-source-500",
+      "description": "N05: the main turn returns a 500 JSON error after the queue admission window.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fault-stream",
+      "syntheticReason": "Real provider 500 response timing is unpredictable; delayMs only reliably creates the running admission window to verify the queue-retention contract of the error terminal state."
+    },
+    {
+      "id": "turn-error-queue-preserved-followup",
+      "description": "NQ: the failed head input is explicitly continued and consumed successfully.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The recovery path needs a fixed assistant sentinel, proving the queue is not lost and is sent only after explicit continuation."
+    }
+  ]
+}

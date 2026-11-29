@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "caseName": "provider-readiness-agent-startup",
+  "spec": "./test/e2e/workspace/runtime/provider-readiness-agent-startup.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "cli-session-seed",
+      "path": "~/.pixcode/cli/db/db.sqlite",
+      "purpose": "Seeds interactive Agent history; the body is read through a real read-only conversation subscription."
+    },
+    {
+      "kind": "tasks-index-seed",
+      "path": "~/.pixcode/v2/tasks-index.sqlite",
+      "purpose": "Seeds the App membership of the same historical task so the sidebar does not depend on reverse recovery from CLI-only history."
+    }
+  ],
+  "requests": []
+}

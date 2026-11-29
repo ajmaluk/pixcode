@@ -1,0 +1,7 @@
+{
+  "caseId": "BOT-E2E-RD-02",
+  "classification": "synthetic",
+  "timing": "fault-stream",
+  "syntheticReason": "Needs WeChat getupdates and Telegram business callbacks to keep failing so runtime logs and retry intervals can be observed. Real channels cannot reliably inject persistent failures, so the lock and logger use dependency-injected stand-ins.",
+  "promptMarker": "E2E_BOT_POLLING_RETRY"
+}

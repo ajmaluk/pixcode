@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-openrouter-model-id-colon",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-openrouter-model-id-colon.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-openrouter-model-id-colon.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "openrouter-model-id-colon-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of colon-containing modelId product semantics."
+    },
+    {
+      "id": "openrouter-model-id-colon-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the UI, V4 config, and request propagation of the full OpenRouter modelId; the response only settles the turn reliably."
+    }
+  ]
+}

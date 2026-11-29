@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "caseName": "plugin-subagent-override-cold",
+  "spec": "./test/e2e/plugins/runtime/plugin-subagent-override-cold.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/plugin-management/plugin-subagent-override-cold.json"
+  ],
+  "fileFixtures": [
+    "./test/e2e/fixtures/subagent-refresh-plugin/agents/reviewer.md",
+    {
+      "kind": "app-config",
+      "path": "~/.pixcode/v2/agents-state.json",
+      "description": "Structured plugin override already verified by SE-04; the test copy specifies alternate/high for the fixture plugin e2e-subagent-refresh:reviewer and does not rewrite the plugin Markdown after cold start.",
+      "source": "created-by-helper"
+    }
+  ],
+  "requests": [
+    {
+      "id": "plugin-subagent-override-cold-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title side path has no response; register a fixed title explicitly in this case to avoid depending on the legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "plugin-override-cold-parent",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Deterministically triggers the plugin child; the model and effort level are evidenced by the actual request."
+    },
+    {
+      "id": "plugin-override-cold-child",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Checks the child's real model and high parameter without depending on model output randomness."
+    },
+    {
+      "id": "plugin-override-cold-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Verifies that the child result returns to the parent run and that the parent continuation does not inherit the child model or effort level."
+    }
+  ]
+}

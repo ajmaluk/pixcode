@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-provider-retry-status",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-provider-retry-status.test.ts",
+  "fixtures": [
+    {
+      "id": "subagent-provider-retry-title",
+      "description": "Fixed title response for the Subagent retry case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of this case; it only needs a stable response."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_SUBAGENT_PROVIDER_RETRY_PARENT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-subagent-provider-retry-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Subagent Provider Retry\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":128,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":12,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "subagent-provider-retry-main-first-429",
+      "description": "The Main first request returns a retryable 429 after a delay.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fault-stream",
+        "source": "synthetic",
+        "syntheticReason": "The first Main request returns a retryable 429, verifying the main session's apiRetry display for the current turn."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROVIDER_RETRY_PARENT"],
+        "lastUserMessageExcludes": ["<task-notification>"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROVIDER_RETRY_PARENT",
+          "E2E_SUBAGENT_PROVIDER_RETRY_PARENT_DONE"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 429,
+        "statusMessage": "Too Many Requests",
+        "delayMs": 1200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "retry-after": "0"
+        },
+        "body": "{\"error\":{\"code\":\"AccountRateLimitExceeded\",\"message\":\"retry once for the E2E main session\",\"type\":\"TooManyRequests\"}}"
+      }
+    },
+    {
+      "id": "subagent-provider-retry-main-second-429",
+      "description": "The second Main request also returns a retryable 429, keeping early retries displayed as loading.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fault-stream",
+        "source": "synthetic",
+        "syntheticReason": "The second Main retry still fails, ensuring attempt=2 shows no count."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROVIDER_RETRY_PARENT"],
+        "lastUserMessageExcludes": ["<task-notification>"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROVIDER_RETRY_PARENT",
+          "E2E_SUBAGENT_PROVIDER_RETRY_PARENT_DONE"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 429,
+        "statusMessage": "Too Many Requests",
+        "delayMs": 1200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "retry-after": "0"
+        },
+        "body": "{\"error\":{\"code\":\"AccountRateLimitExceeded\",\"message\":\"retry twice for the E2E main session\",\"type\":\"TooManyRequests\"}}"
+      }
+    },
+    {
+      "id": "subagent-provider-retry-main-third-429",
+      "description": "The third Main request still returns a retryable 429, then enters the visible 3/10 retry.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fault-stream",
+        "source": "synthetic",
+        "syntheticReason": "The third Main retry still fails, ensuring attempt=3 reaches the UI display threshold."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROVIDER_RETRY_PARENT"],
+        "lastUserMessageExcludes": ["<task-notification>"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROVIDER_RETRY_PARENT",
+          "E2E_SUBAGENT_PROVIDER_RETRY_PARENT_DONE"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 429,
+        "statusMessage": "Too Many Requests",
+        "delayMs": 1200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "retry-after": "0"
+        },
+        "body": "{\"error\":{\"code\":\"AccountRateLimitExceeded\",\"message\":\"retry three times for the E2E main session\",\"type\":\"TooManyRequests\"}}"
+      }
+    },
+    {
+      "id": "subagent-provider-retry-parent-launch",
+      "description": "After the third Main retry, succeed after a delay and launch a background Agent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "delayed-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Delay the first effective tool progress after the third Main retry to leave a stable observation window for the main session's 3/10 UI, then create the background child."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROVIDER_RETRY_PARENT"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROVIDER_RETRY_PARENT",
+          "E2E_SUBAGENT_PROVIDER_RETRY_PARENT_DONE"
+        ],
+        "bodyExcludes": ["Async agent launched successfully", "Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 4000,
+        "toolUse": {
+          "id": "toolu_e2e_subagent_provider_retry_agent",
+          "name": "Agent",
+          "input": {
+            "description": "Exercise child provider retry",
+            "prompt": "E2E_SUBAGENT_PROVIDER_RETRY_CHILD: make one provider request and then finish normally.",
+            "run_in_background": true,
+            "subagent_type": "general-purpose"
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-provider-retry-parent-ack",
+      "description": "The parent model ends the current turn after the background Agent launch ACK.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The parent turn closes first; the child retry continues to display independently in the child session."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROVIDER_RETRY_PARENT",
+          "Async agent launched successfully",
+          "toolu_e2e_subagent_provider_retry_agent"
+        ],
+        "lastUserMessageExcludes": ["<task-notification>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-subagent-provider-retry-ack",
+          "text": "subagent-provider-retry-launched"
+        }
+      }
+    },
+    {
+      "id": "subagent-provider-retry-child-first-429",
+      "description": "The child's first request returns a retryable 429 after a delay.",
+      "metadata": {
+        "kind": "subagent",
+        "timingPolicy": "fault-stream",
+        "source": "synthetic",
+        "syntheticReason": "The first child request returns a retryable 429, producing the in-memory apiRetry state."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROVIDER_RETRY_CHILD"]
+      },
+      "response": {
+        "statusCode": 429,
+        "statusMessage": "Too Many Requests",
+        "delayMs": 1200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "retry-after": "0"
+        },
+        "body": "{\"error\":{\"code\":\"AccountRateLimitExceeded\",\"message\":\"retry once for the E2E child\",\"type\":\"TooManyRequests\"}}"
+      }
+    },
+    {
+      "id": "subagent-provider-retry-child-success",
+      "description": "The child's second request returns a successful body after a delay.",
+      "metadata": {
+        "kind": "subagent",
+        "timingPolicy": "delayed-text",
+        "source": "synthetic",
+        "syntheticReason": "The second request succeeds after a delay, leaving a UI window to observe the retry and clearing the state with body progress."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SUBAGENT_PROVIDER_RETRY_CHILD"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "delayMs": 4000,
+        "text": {
+          "id": "upstream-e2e-subagent-provider-retry-child-success",
+          "text": "E2E_SUBAGENT_PROVIDER_RETRY_CHILD_DONE"
+        }
+      }
+    },
+    {
+      "id": "subagent-provider-retry-parent-auto-compact",
+      "description": "Auto-compact sidecar before the parent session consumes the completed child notification.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The E2E full system prompt triggers auto-compact before the child completion notification; fix the summary and keep the facts needed by the later notification matcher."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROVIDER_RETRY_PARENT",
+          "toolu_e2e_subagent_provider_retry_agent",
+          "CRITICAL: Respond with TEXT ONLY",
+          "\"stream\":true"
+        ],
+        "bodyExcludes": ["Generate a concise title"],
+        "lastUserMessageExcludes": ["<task-notification>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-subagent-provider-retry-auto-compact",
+          "inputTokens": 256,
+          "outputTokens": 32,
+          "text": "<summary>E2E_SUBAGENT_PROVIDER_RETRY_PARENT: background Agent toolu_e2e_subagent_provider_retry_agent was launched. Continue processing its completion notification and finish with E2E_SUBAGENT_PROVIDER_RETRY_PARENT_DONE.</summary>"
+        }
+      }
+    },
+    {
+      "id": "subagent-provider-retry-parent-notification",
+      "description": "The parent model consumes the completed background Agent notification.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "task-notification",
+        "source": "synthetic",
+        "syntheticReason": "Prove the completion notification still returns to the parent session normally after the child retry succeeds."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["<task-notification>", "<status>completed</status>"],
+        "bodyIncludes": [
+          "E2E_SUBAGENT_PROVIDER_RETRY_PARENT",
+          "E2E_SUBAGENT_PROVIDER_RETRY_CHILD_DONE",
+          "toolu_e2e_subagent_provider_retry_agent"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-subagent-provider-retry-parent-done",
+          "text": "E2E_SUBAGENT_PROVIDER_RETRY_PARENT_DONE"
+        }
+      }
+    }
+  ]
+}

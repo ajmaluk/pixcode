@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-memory",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-memory.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-memory.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "<cli-storage-root>/memories/projects/<workspace-key>/memory/database-test-policy.md",
+      "source": "created-by-spec",
+      "description": "The spec pre-places facts under the canonical root in the current isolated E2E HOME, confirming the default branch starts no Selector and auto-modifies no files."
+    },
+    {
+      "path": "<cli-storage-root>/memories/projects/<workspace-key>/memory/MEMORY.md",
+      "source": "created-by-spec",
+      "description": "The spec pre-places the project Memory index to assert one by one that Memory-enabled Main provider requests contain the default branch's exact user-context source."
+    },
+    {
+      "path": "<cli-storage-root>/memories/projects/secondary-project-with-an-intentionally-very-long-workspace-name-2222222222222222/memory/",
+      "source": "created-by-spec",
+      "description": "The spec pre-places a second Project Memory workspace to verify the Settings viewer's Workspace Scope menu, flat file list, and current-Scope filename search."
+    },
+    {
+      "path": "<cli-storage-root>/memories/projects/secondary-project-with-an-intentionally-very-long-workspace-name-2222222222222222/memory/manual-refresh.md",
+      "source": "created-by-spec",
+      "description": "The spec adds a factual file after the viewer opens with a selected Workspace Scope, verifying the file does not appear automatically, explicit refresh preserves the Scope and updates the catalog, and turning the toggle off does not delete files."
+    },
+    {
+      "path": ".pixcode/agents/memory-window-curator.md",
+      "source": "created-by-spec",
+      "description": "The spec pre-places a project custom-agent profile in the default workspace."
+    },
+    {
+      "path": ".pixcode/agent-memory/memory-window-curator/MEMORY.md",
+      "source": "created-by-spec",
+      "description": "The spec pre-places the custom-agent project Memory index."
+    }
+  ],
+  "requests": [
+    {
+      "id": "memory-window-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of Memory acceptance; it only keeps the title sidecar from disturbing case-local replay."
+    },
+    {
+      "id": "memory-window-default-branch-boundary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-tool-use",
+      "syntheticReason": "Fix the real tool boundary to verify the default branch still keeps Main Memory in the continuation and does not start the Selector."
+    },
+    {
+      "id": "memory-window-default-branch-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably end the default branch tool round and provide the UI terminal marker."
+    },
+    {
+      "id": "memory-window-extraction-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This turn does not write Memory directly; it reliably triggers the existing Extraction scheduler."
+    },
+    {
+      "id": "memory-window-extraction-write",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "The non-streaming generateText response fixes a real Write and an index Read to verify the scheduler, restricted execution surface, and persistence."
+    },
+    {
+      "id": "memory-window-extraction-index-edit",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Fix the Edit of the already-read MEMORY.md to verify the Extraction maintenance default branch consumes the needed pointer."
+    },
+    {
+      "id": "memory-window-extraction-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably end the background loop without extending extra Memory behavior."
+    },
+    {
+      "id": "memory-window-extracted-default-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably prove a new session consumes the new Extraction pointer from the default MEMORY.md source and the global default branch prevents the Selector."
+    },
+    {
+      "id": "memory-window-custom-parent-agent",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably select the seeded custom profile."
+    },
+    {
+      "id": "memory-window-custom-child-write",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Fix Write to verify prompt, tool projection, scope root, and originSessionId."
+    },
+    {
+      "id": "memory-window-custom-child-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably end the child tool loop."
+    },
+    {
+      "id": "memory-window-custom-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably end the parent Agent tool turn and provide the UI terminal state."
+    },
+    {
+      "id": "memory-window-custom-extraction-noop",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the Extraction scheduling of the existing successful Main turn but add no project fact for this case."
+    },
+    {
+      "id": "memory-window-active-after-disable",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After the setting is disabled, continue with the current Session to confirm the frozen Runtime does not hot-update."
+    },
+    {
+      "id": "memory-window-disabled-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably provide the UI terminal state of the Settings disabled gate; the matcher also rejects any Memory prompt."
+    }
+  ]
+}

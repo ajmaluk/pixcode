@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-confirm",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-confirm.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-confirm.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwc-title",
+      "description": "Case-local title-generation response for each E2E_DWC_ session's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Each session's E2E_DWC_ first send triggers the default title sidecar; fix the case-local title response and use a marker to isolate cross-case matching."
+    },
+    {
+      "id": "dwc-run-notified",
+      "description": "After the released run completes, the main agent's closing text after reading <task-notification>.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "The approved run is completed by the real engine and emits a real notification; replay fixes only the main agent's closing text after reading the notification."
+    },
+    {
+      "id": "dwc-deny-skill",
+      "description": "DWC-01: load the workflow Skill first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-deny-create",
+      "description": "DWC-01: CreateWorkflow opens the confirmation window.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-deny-final",
+      "description": "DWC-01: after denial the model sees the unapproved result and gives terminal text.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-refine-skill",
+      "description": "DWC-02: load the workflow Skill first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-refine-create-1",
+      "description": "DWC-02: the first CreateWorkflow opens the confirmation window.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-refine-create-2",
+      "description": "DWC-02: after reading Refine feedback, the model revises and resubmits; the confirmation window appears again.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-refine-final",
+      "description": "DWC-02: the revised window is denied and terminal text follows.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-session-skill",
+      "description": "DWC-03: load the workflow Skill first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-session-create-1",
+      "description": "DWC-03: the first CreateWorkflow opens the confirmation window; the user chooses always allow for this session.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-session-started-1",
+      "description": "DWC-03: text after the first run starts.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-session-create-2",
+      "description": "DWC-03: the second CreateWorkflow in the same session no longer shows the dialog.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-session-started-2",
+      "description": "DWC-03: text after the second run starts.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-session-new-skill",
+      "description": "DWC-03: the new session loads the workflow Skill first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-session-new-create",
+      "description": "DWC-03: CreateWorkflow in the new session; session authorization does not cross sessions, so the confirmation window appears again.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-session-new-final",
+      "description": "DWC-03: the new session's window is denied and terminal text follows.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-adjust-skill",
+      "description": "DWC-04: load the workflow Skill first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-adjust-create",
+      "description": "DWC-04: CreateWorkflow without max_concurrency; the concurrency stepper starts at the default.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    },
+    {
+      "id": "dwc-adjust-started",
+      "description": "DWC-04: text after starting with the adjusted setting.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "caseId": "BOT-E2E-SR87",
+  "classification": "synthetic",
+  "syntheticReason": "Verifies the Bot menu, original-intent protection, first task dispatch, and the session-selection consumption boundary after binding; the controlled target selection service provides valid/invalid snapshots without accessing real Feishu or model APIs, and this does not replace evidence from real Worker requests. Covers the upgrade hint after attachment input returns a stable legacy-CLI capability error, simulating an RPC restore error; it does not represent a real old Worker.",
+  "timing": "fast-text"
+}

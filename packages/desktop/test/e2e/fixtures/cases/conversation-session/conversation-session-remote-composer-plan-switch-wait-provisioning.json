@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-remote-composer-plan-switch-wait-provisioning",
+  "spec": "./test/e2e/conversation-session/remote/connection/conversation-session-remote-composer-plan-switch-wait-provisioning.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "Verify that Composer connection switching waits for the account settings delivery result; account HTTP uses an independent mock and no model generation is initiated.",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-remote-composer-plan-switch-wait-provisioning.json"
+  ],
+  "fileFixtures": [],
+  "requests": []
+}

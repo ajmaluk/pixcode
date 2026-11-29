@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-first-submit-visibility",
+  "spec": "./test/e2e/conversation-session/composer/conversation-session-first-submit-visibility.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-first-submit-visibility.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "first-submit-visibility-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The background title is not part of first-send timing; it only provides a stable reply so unmatched-request retries do not disturb later cases."
+    },
+    {
+      "id": "first-submit-visibility",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify first-send UI submission order; the model reply only completes the real send path."
+    }
+  ]
+}

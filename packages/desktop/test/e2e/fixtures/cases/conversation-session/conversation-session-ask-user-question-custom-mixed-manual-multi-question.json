@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ask-user-question-custom-mixed-manual-multi-question",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-ask-user-question-custom-mixed-manual-multi-question.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ask-user-question-custom-mixed-manual-multi-question.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-ask-user-question-custom-mixed-manual-multi-question-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-conversation-ask-user-question-custom-mixed-manual-multi-question-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create a three-question AskUserQuestion wait state so the real model cannot produce an invalid option count or question-structure drift that affects mixed mouse-and-Enter answer-collection reproduction."
+    },
+    {
+      "id": "upstream-conversation-ask-user-question-custom-mixed-manual-multi-question-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response proves the custom answers submitted by mixed mouse and Enter input for three questions were consumed by the agent; the core assertions are answer collection and the UI answered record."
+    }
+  ]
+}

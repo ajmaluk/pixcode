@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-activity-subagent-retention",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-activity-subagent-retention.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-activity-subagent-retention.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "activity-rewind-edit-controlled",
+      "description": "New response after edit is settled under control.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Isolate this edit response to prove the old reply cannot satisfy the completion barrier; after release, check online and restart counts."
+    },
+    {
+      "id": "activity-subagent-clear",
+      "description": "Clear the summary after successful admission.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the plain response after clearing; it does not replace send admission."
+    },
+    {
+      "id": "activity-resume-tool",
+      "description": "Resume the original Subagent.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Read agentId from the real tool_result, restore the same Subagent, and verify the clear boundary does not mistakenly hide new results."
+    },
+    {
+      "id": "activity-resume-child",
+      "description": "New result from the same child.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Read agentId from the real tool_result, restore the same Subagent, and verify the clear boundary does not mistakenly hide new results."
+    },
+    {
+      "id": "activity-resume-final",
+      "description": "Parent reply after resume.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Read agentId from the real tool_result, restore the same Subagent, and verify the clear boundary does not mistakenly hide new results."
+    },
+    {
+      "id": "capsule-foreground-title",
+      "description": "Isolate the title request.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of SAT12's stop semantics; the fixed response keeps replay reproducible."
+    },
+    {
+      "id": "capsule-foreground-parent-launch",
+      "description": "Start two foreground Agents in parallel from the same parent reply.",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Fix two parallel foreground children to verify that stopping only the user-selected execution takes effect."
+    },
+    {
+      "id": "capsule-foreground-stop-controlled",
+      "description": "The stop-target child keeps the real request stream unfinished; Stop interrupts it.",
+      "kind": "subagent",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Explicit controlled model responses keep the foreground running window; Stop must interrupt the original Agent call."
+    },
+    {
+      "id": "capsule-foreground-keep-controlled",
+      "description": "Another child is released by the test to finish after the target Stop.",
+      "kind": "subagent",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Keep the sibling running independently to prove stopping one does not stop the other child."
+    },
+    {
+      "id": "capsule-foreground-parent-final",
+      "description": "Parent reply after receiving the foreground Stop's original tool result and the sibling completion.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the parent model's continuation reply to assert that stopping one child does not interrupt the original parent turn."
+    }
+  ]
+}

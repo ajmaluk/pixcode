@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-permission-hook-race",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-permission-hook-race.test.ts",
+  "fixtures": [
+    {
+      "id": "permission-hook-race-title",
+      "description": "Case-local title-generation response for E2E_PERMISSION_HOOK_RACE's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "E2E_PERMISSION_HOOK_RACE's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use that first-send marker to isolate cross-case matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_PERMISSION_HOOK_RACE"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "permission-hook-race-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"Permission Hook Race E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "permission-hook-race-write-call",
+      "description": "HK16 race regression: a Write tool_use triggers the permission dialog in default mode while a blocking PermissionRequest hook starts.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Write is a destructive tool that requires approval; after the confirmation dialog and blocking hook appear concurrently, the spec approves on the UI side to verify permission-responder-race first-arrival-wins."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PERMISSION_HOOK_RACE"],
+        "bodyIncludes": ["E2E_PERMISSION_HOOK_RACE"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_permission_hook_race_write",
+          "name": "Write",
+          "input": {
+            "file_path": "{{e2eRuntimeRoot}}/conversation-session-permission-hook-race/write-output.txt",
+            "content": "E2E_PERMISSION_HOOK_RACE_RESULT\n"
+          }
+        }
+      }
+    },
+    {
+      "id": "permission-hook-race-final",
+      "description": "HK16 race regression: after the user approval wins, feed back the tool_result -> final text.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "When the broker answer wins while the hook is still blocked, the tool executes immediately and the model returns final text from the tool_result, proving the turn no longer waits for the hook to settle."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_PERMISSION_HOOK_RACE", "toolu_e2e_permission_hook_race_write"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "permission-hook-race-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_PERMISSION_HOOK_RACE_DONE"
+        }
+      }
+    }
+  ]
+}

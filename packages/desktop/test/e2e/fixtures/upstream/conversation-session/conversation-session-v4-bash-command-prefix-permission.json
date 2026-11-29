@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-bash-command-prefix-permission",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-v4-bash-command-prefix-permission.test.ts",
+  "fixtures": [
+    {
+      "id": "bpr-prefix-title",
+      "description": "BPR first-send title response.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Use the first-send marker to isolate the title request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_BPR_PREFIX_FIRST"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "bpr-prefix-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"Bash Prefix Permission\"}"
+        }
+      }
+    },
+    {
+      "id": "bpr-prefix-first-call",
+      "description": "First lint script.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the Bash command to verify the prefix suggestion."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BPR_PREFIX_FIRST"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_BPR_PREFIX_SAME",
+          "E2E_BPR_PREFIX_SIBLING"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_bpr_prefix_first",
+          "name": "Bash",
+          "input": {
+            "command": "pnpm --dir .pixcode-e2e/conversation-session-v4-bash-command-prefix-permission run lint -- --first"
+          }
+        }
+      }
+    },
+    {
+      "id": "bpr-prefix-first-final",
+      "description": "First lint closure.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Prove the first tool execution closes."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BPR_PREFIX_FIRST", "toolu_bpr_prefix_first"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_BPR_PREFIX_SAME",
+          "E2E_BPR_PREFIX_SIBLING"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "bpr-prefix-first-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_BPR_PREFIX_FIRST_DONE"
+        }
+      }
+    },
+    {
+      "id": "bpr-prefix-same-call",
+      "description": "Same lint script with different arguments.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Verify the persisted prefix is auto-allowed."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BPR_PREFIX_SAME"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_bpr_prefix_same",
+          "name": "Bash",
+          "input": {
+            "command": "pnpm --dir .pixcode-e2e/conversation-session-v4-bash-command-prefix-permission run lint -- --second"
+          }
+        }
+      }
+    },
+    {
+      "id": "bpr-prefix-same-final",
+      "description": "Closure after the same script is auto-allowed.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "The turn must still complete stably without a permission dialog."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BPR_PREFIX_SAME", "toolu_bpr_prefix_same"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_BPR_PREFIX_SIBLING"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "bpr-prefix-same-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_BPR_PREFIX_SAME_DONE"
+        }
+      }
+    },
+    {
+      "id": "bpr-prefix-sibling-call",
+      "description": "sibling test script。",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Verify the lint prefix does not extend to sibling scripts."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BPR_PREFIX_SIBLING"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_bpr_prefix_sibling",
+          "name": "Bash",
+          "input": {
+            "command": "pnpm --dir .pixcode-e2e/conversation-session-v4-bash-command-prefix-permission run test -- --sibling"
+          }
+        }
+      }
+    },
+    {
+      "id": "bpr-prefix-sibling-final",
+      "description": "Closure after approving the sibling once.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Clean up the pending broker and close stably."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BPR_PREFIX_SIBLING", "toolu_bpr_prefix_sibling"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "bpr-prefix-sibling-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_BPR_PREFIX_SIBLING_DONE"
+        }
+      }
+    }
+  ]
+}

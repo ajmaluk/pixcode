@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-developer-tools",
+  "spec": "./test/e2e/conversation-session/smoke/conversation-session-developer-tools.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-developer-tools.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-developer-tools-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "developer-tools-main",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the pre-first-output wait and the output phase to verify TPS excludes TTFT."
+    }
+  ]
+}

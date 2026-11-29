@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "caseName": "plugin-extension-sessions-write",
+  "spec": "./test/e2e/plugins/extensions/plugin-extension-sessions-write.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/plugin-management/plugin-extension-sessions-write.json"
+  ],
+  "fileFixtures": [
+    "fixtures/fs/plugins/plugin-extension-writes: plain JS extension plugin copied into the isolated HOME and loaded via plugins.dirs; grants.json is seeded with sessions.write"
+  ],
+  "requests": [
+    {
+      "id": "p3c-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only returns reply text; the real commands issued by the extension via ctx.sessions.* run in Electron/Host/Agent, and session identity and receipts are read only from the extension log. Model switches match on the model in the request body, and interruption uses an explicit stream gate to hold the run window."
+    },
+    {
+      "id": "p3c-create",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only returns reply text; the real commands issued by the extension via ctx.sessions.* run in Electron/Host/Agent, and session identity and receipts are read only from the extension log. Model switches match on the model in the request body, and interruption uses an explicit stream gate to hold the run window."
+    },
+    {
+      "id": "p3c-send",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only returns reply text; the real commands issued by the extension via ctx.sessions.* run in Electron/Host/Agent, and session identity and receipts are read only from the extension log. Model switches match on the model in the request body, and interruption uses an explicit stream gate to hold the run window."
+    },
+    {
+      "id": "p3c-model",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only returns reply text; the real commands issued by the extension via ctx.sessions.* run in Electron/Host/Agent, and session identity and receipts are read only from the extension log. Model switches match on the model in the request body, and interruption uses an explicit stream gate to hold the run window."
+    },
+    {
+      "id": "p3c-interrupt-target",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only returns reply text; the real commands issued by the extension via ctx.sessions.* run in Electron/Host/Agent, and session identity and receipts are read only from the extension log. Model switches match on the model in the request body, and interruption uses an explicit stream gate to hold the run window."
+    },
+    {
+      "id": "p3c-stream",
+      "kind": "main",
+      "timingPolicy": "recorded-stream",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model pushes the reply text in several chunks at fixed intervals, proving the extension receives increments chunk by chunk through the line mirror; the session is really created by the extension via ctx.sessions.createSession."
+    },
+    {
+      "id": "p3c-fail",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model returns 400 for this sentence, so this round really fails in the CLI; the extension observes the round state only through the line mirror."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "mcp-failure-guidance",
+  "spec": "./test/e2e/settings/mcp/mcp-failure-guidance.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": ["./test/e2e/fixtures/upstream/settings/mcp-failure-guidance.json"],
+  "fileFixtures": [
+    {
+      "kind": "stdio-process-fixture",
+      "path": "./test/e2e/fixtures/mcp/startup-diagnostic-server.mjs",
+      "purpose": "Real stderr, process exit, and the MCP handshake after recovery verify diagnostic guidance and error clearing."
+    }
+  ],
+  "requests": []
+}

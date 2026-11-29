@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ssh-remote-symlink-reconnect",
+  "spec": "./test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-symlink-reconnect.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ssh-remote-symlink-reconnect.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "ssh-symlink-reconnect-title",
+      "description": "Title helper response for the SSH symlink reconnect task.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the symlink-reconnect assertion."
+    },
+    {
+      "id": "ssh-symlink-reconnect-main",
+      "description": "SSH symlink reconnect first-send response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first send only needs to complete stably; task history asserts the original session opens after reconnect."
+    }
+  ]
+}

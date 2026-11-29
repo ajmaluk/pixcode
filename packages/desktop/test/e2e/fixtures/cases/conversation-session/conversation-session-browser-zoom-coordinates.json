@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-browser-zoom-coordinates",
+  "spec": "./test/e2e/conversation-session/browser-use/conversation-session-browser-zoom-coordinates.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-browser-zoom-coordinates.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "zoom-title",
+      "description": "Pin the title response inside the Browser Use case so asynchronous title requests do not pollute the main-chain matcher.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of this case's product semantics; it only needs a stable reply isolated from the Browser tool continuation."
+    },
+    {
+      "id": "zoom-action-0",
+      "description": "Zoom regression turn 0 screenshot and fixed-coordinate click.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+    },
+    {
+      "id": "zoom-action-0-mcp-wait-1",
+      "description": "Perform bounded wait #1 while Browser MCP is not ready; once the tool appears, proceed directly to the original business action.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+    },
+    {
+      "id": "zoom-action-0-mcp-wait-2",
+      "description": "Perform bounded wait #2 while Browser MCP is not ready; once the tool appears, proceed directly to the original business action.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+    },
+    {
+      "id": "zoom-action-0-mcp-wait-3",
+      "description": "Perform bounded wait #3 while Browser MCP is not ready; once the tool appears, proceed directly to the original business action.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+    },
+    {
+      "id": "zoom-final-0",
+      "description": "Turn 0 completes normally.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+    },
+    {
+      "id": "zoom-action-1",
+      "description": "Zoom regression turn 1 screenshot and fixed-coordinate click.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+    },
+    {
+      "id": "zoom-final-1",
+      "description": "Turn 1 completes normally.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+    },
+    {
+      "id": "zoom-action-2",
+      "description": "Zoom regression turn 2 screenshot and fixed-coordinate click.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+    },
+    {
+      "id": "zoom-final-2",
+      "description": "Turn 2 completes normally.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+    },
+    {
+      "id": "zoom-action-3",
+      "description": "Zoom regression turn 3 screenshot and fixed-coordinate click.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+    },
+    {
+      "id": "zoom-final-3",
+      "description": "Turn 3 completes normally.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+    },
+    {
+      "id": "zoom-action-4",
+      "description": "Zoom regression turn 4 screenshot and fixed-coordinate click.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+    },
+    {
+      "id": "zoom-final-4",
+      "description": "Turn 4 completes normally.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+    },
+    {
+      "id": "zoom-natural-action",
+      "description": "Natural viewport, media query, screenshot pixels, and trusted click after shrinking an ordinary foreground",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+    },
+    {
+      "id": "zoom-natural-final",
+      "description": "Natural viewport regression completes normally.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls; real screenshots and mouse events still pass through Node REPL, Host, Main, and Chromium, excluding visual-recognition error."
+    },
+    {
+      "id": "zoom-recovery-action",
+      "description": "Pause the tool after the 110% background screenshot; continue clicking the natural viewport after the real guest rebuild.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls and failure timing; background screenshots, guest crash rebuilds, and mouse input use the real Electron product path."
+    },
+    {
+      "id": "zoom-recovery-final",
+      "description": "Guest generation-change coordinate regression completes normally.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model tool calls and failure timing; background screenshots, guest crash rebuilds, and mouse input use the real Electron product path."
+    }
+  ]
+}

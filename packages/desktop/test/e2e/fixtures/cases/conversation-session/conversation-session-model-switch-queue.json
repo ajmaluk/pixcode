@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-switch-queue",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-switch-queue.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-switch-queue.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-model-switch-queue-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-model-switch-held-running-slow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The model-switch held queue needs the current round to keep streaming; the real model may finish too quickly."
+    },
+    {
+      "id": "upstream-model-switch-held-send-now-primary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the captured model/thought; the response only needs to complete reliably."
+    },
+    {
+      "id": "upstream-model-switch-queue-running-slow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Switching models before queued text is consumed requires the current round to keep streaming; the real model may finish too quickly."
+    },
+    {
+      "id": "upstream-model-switch-queue-auto-drain-primary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the captured model/thought; the response only needs to complete reliably."
+    },
+    {
+      "id": "upstream-model-switch-slow-marker-contract",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Used so the fixture check explicitly covers the generic E2E_SLOW_STREAM marker in the spec."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "jwt-401-auto-logout",
+  "spec": "./test/e2e/auth-config/session/jwt-401-auto-logout.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "app-config-seed",
+      "path": "~/.pixcode/v2/credentials.json",
+      "purpose": "Isolated OAuth/shared JWT and separate Bot credentials; the local HTTP fixture makes the real Host balance request return 401, verifying direct re-login after cleanup."
+    }
+  ],
+  "requests": []
+}

@@ -1,0 +1,22 @@
+# mcp-apps-protocol
+
+Pure domain module, zero IO. Holds PixCode extension constants for MCP Apps, tool `_meta` normalization results, `display.ui` projection schemas, and sandbox contract types. The page ↔ host wire protocol (`ui/*` methods, handshake, version negotiation, JSON-RPC, error codes) is handled by the official `@modelcontextprotocol/ext-apps`; this module does not duplicate method names or schemas.
+
+Invariants beyond types and tests:
+
+- `resourceUri` source priority: `_meta.ui.resourceUri` → deprecated flat key `_meta["ui/resourceUri"]` (spec MUST compatibility) → `openai/outputTemplate`; must start with `ui://` and not exceed 2048 characters, otherwise the entire `ui` descriptor is treated as absent rather than partially accepted.
+- `visibility` defaults to `["model", "app"]`; tools without `"model"` must not enter provider contracts; `readMcpToolVisibility(meta)` reads independently of `resourceUri`.
+- Agent `initialize` for each MCP server must declare `extensions["io.modelcontextprotocol/ui"].mimeTypes = ["text/html;profile=mcp-app"]` (`buildMcpAppsClientCapabilities`), otherwise servers written against the official template will only register plain-text tools.
+- PixCode extension capabilities all go under `hostCapabilities.experimental["pixcode/…"]` (`widgetState`, `resourceSubscribe`, `surface`, `csp`, `nestedFrames`); the official SDK's zod schema strips unknown keys outside standard slots.
+- `experimental["pixcode/nestedFrames"]` declares that sub-frame navigations inside a plugin document will not be treated as page reloads; legacy hosts do not declare this key, and plugins with nested previews should degrade accordingly.
+- CSP defaults to the spec block; `'unsafe-eval'` / `'wasm-unsafe-eval'` are allowed only when resource `_meta["pixcode/csp"]` declares them `true`, with unknown keys and non-boolean values discarded.
+- The sandbox handle's `shellUrl` is derived from `sandboxId` (`pixcode-sandbox://shell-<id>/`); `partition` is derived from server identity (`persist:plugin-sandbox-v1-<hash>`), so pages from the same server share persistent storage and are not cleared on card close; `sandboxId` contains only `[A-Za-z0-9-]` (CSP host-source character set).
+- Host renderer ↔ relay shell has only a single MessageChannel (`PLUGIN_SANDBOX_PORT_NAME`) carrying raw JSON-RPC; the shell does not parse the protocol.
+- `widgetState` is a PixCode extension: the initial value is delivered via the `pixcode/widgetState` key in `hostContext` during the handshake, and the page hands it to the host renderer for in-memory storage via `ui/set-widget-state { widgetState }` (not persisted, no visibility parameter; model-visible info always goes through `ui/update-model-context`).
+- `_meta.ui.surface` shares the character set `^[A-Za-z0-9][A-Za-z0-9_.-]*$` and ≤ 128 characters with manifest surface ids; invalid values are discarded.
+- Page-initiated `resources/read` boundary constants live here: `MCP_APPS_UI_READ_RESOURCE_MAX_BYTES` (8 MiB) and `MCP_APPS_UI_READ_RESOURCE_MIME_ALLOWLIST` (prefix-matched when ending with `/`, ignoring parameters and case); enforced by the agent's mcp-ui.
+- Common documents, images, audio/video, archives, and fonts are admitted by explicit MIME entries without adding broad category prefixes; unknown MIMEs and blobs missing a MIME type are still rejected. See [Resource MIME spec](../../../../docs/mcp-apps-resource-mime-spec.md) for scope and regression requirements.
+
+Gen UI reuses the sandbox registration payload with explicit `contentKind: "gen-ui"`, leaving `pluginId`/`serverName` empty and disallowing permission declarations; regular MCP Apps must still provide their original plugin and server ownership. Extension views (`docs/plugins/extension-host.md` §8) use explicit `contentKind: "extension"`: only it does not belong to a session, omits `sessionId` (never fakes a session id), omits `serverName`, disallows permission declarations, and must include `pluginId`; `sessionId` remains required for MCP Apps and Gen UI (a discriminated union at the type level, validated at runtime by the registration schema and Main registry). Gen UI's page business schema lives independently in `@pixcode/shared/gen-ui`.
+
+Page resource `_meta.ui.backgroundRetention` accepts only boolean values; tool metadata does not grant retention. After normalization it is passed via sandbox registration and the `resourceMeta` handle; defaults to `false`, and the host enforces the window-level 4/30 eviction policy.

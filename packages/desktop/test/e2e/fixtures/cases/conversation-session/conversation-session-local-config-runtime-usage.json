@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-local-config-runtime-usage",
+  "spec": "./test/e2e/conversation-session/runtime/conversation-session-local-config-runtime-usage.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-local-config-runtime-usage.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".e2e-dsync-18-hook.cjs",
+      "source": "created-by-helper",
+      "description": "Cross-platform UserPromptSubmit script that appends the hook marker via asynchronous file IO."
+    }
+  ],
+  "requests": [
+    {
+      "id": "dsync-18-title",
+      "description": "Title generation for each task's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the availability assertions; it only needs to keep the task row stable."
+    },
+    {
+      "id": "dsync-18-subagent-reply",
+      "description": "The subagent runs with the newly created definition: when the system prompt contains the subagent body, reply with the completion marker.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the subagent reply to prove this machine uses the newly created subagent definition."
+    },
+    {
+      "id": "dsync-18-subagent-wrong-profile",
+      "description": "The subagent request does not carry the newly created definition body.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "When the definition is missing, get an assertable error reply instead of a replay miss."
+    },
+    {
+      "id": "dsync-18-run-skill_existing-final",
+      "description": "Final reply after the Skill tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+    },
+    {
+      "id": "dsync-18-run-agent_existing-final",
+      "description": "Final reply after the Agent tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+    },
+    {
+      "id": "dsync-18-run-mcp-final",
+      "description": "Final reply after the mcp__e2e-dsync-18-mcp__marker tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+    },
+    {
+      "id": "dsync-18-run-inline-final",
+      "description": "Final reply after the mcp__plugin_e2e-dsync-18-inline_rt__marker tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+    },
+    {
+      "id": "dsync-18-run-market-final",
+      "description": "Final reply after the mcp__plugin_e2e-plugin-lifecycle_lifecycle__version_marker tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+    },
+    {
+      "id": "dsync-18-run-skill_new-final",
+      "description": "Final reply after the Skill tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+    },
+    {
+      "id": "dsync-18-run-agent-final",
+      "description": "Final reply after the Agent tool result returns.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+    },
+    {
+      "id": "dsync-18-run-skill_existing-call",
+      "description": "Call Skill when the model request exposes the newly created content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+    },
+    {
+      "id": "dsync-18-run-skill_existing-not-exposed",
+      "description": "The model request does not expose the newly created content required by Skill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+    },
+    {
+      "id": "dsync-18-run-agent_existing-call",
+      "description": "Call Agent when the model request exposes the newly created content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+    },
+    {
+      "id": "dsync-18-run-agent_existing-not-exposed",
+      "description": "The model request does not expose the newly created content required by Agent.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+    },
+    {
+      "id": "dsync-18-run-mcp-call",
+      "description": "Call mcp__e2e-dsync-18-mcp__marker when the model request exposes the newly created content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+    },
+    {
+      "id": "dsync-18-run-mcp-not-exposed",
+      "description": "The model request does not expose the newly created content required by mcp__e2e-dsync-18-mcp__marker.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+    },
+    {
+      "id": "dsync-18-run-inline-call",
+      "description": "Call mcp__plugin_e2e-dsync-18-inline_rt__marker when the model request exposes the newly created content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+    },
+    {
+      "id": "dsync-18-run-inline-not-exposed",
+      "description": "The model request does not expose the newly created content required by mcp__plugin_e2e-dsync-18-inline_rt__marker.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+    },
+    {
+      "id": "dsync-18-run-market-call",
+      "description": "Call mcp__plugin_e2e-plugin-lifecycle_lifecycle__version_marker when the model request exposes the newly created content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+    },
+    {
+      "id": "dsync-18-run-market-not-exposed",
+      "description": "The model request does not expose the newly created content required by mcp__plugin_e2e-plugin-lifecycle_lifecycle__version_marker.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+    },
+    {
+      "id": "dsync-18-run-skill_new-call",
+      "description": "Call Skill when the model request exposes the newly created content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+    },
+    {
+      "id": "dsync-18-run-skill_new-not-exposed",
+      "description": "The model request does not expose the newly created content required by Skill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+    },
+    {
+      "id": "dsync-18-run-agent-call",
+      "description": "Call Agent when the model request exposes the newly created content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+    },
+    {
+      "id": "dsync-18-run-agent-not-exposed",
+      "description": "The model request does not expose the newly created content required by Agent.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+    },
+    {
+      "id": "dsync-18-first-turn",
+      "description": "Task A's first send before creating the new configuration (control group).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Create a local session that existed before the config change."
+    },
+    {
+      "id": "dsync-18-probe-draft-subagent",
+      "description": "Probe turn DRAFT_SUBAGENT: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-probe-draft-subagent-2",
+      "description": "Probe turn DRAFT_SUBAGENT_2: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-probe-existing-subagent",
+      "description": "Probe turn EXISTING_SUBAGENT: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-probe-draft-mcp",
+      "description": "Probe turn DRAFT_MCP: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-probe-existing-mcp",
+      "description": "Probe turn EXISTING_MCP: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-probe-draft-hook",
+      "description": "Probe turn DRAFT_HOOK: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-probe-existing-hook",
+      "description": "Probe turn EXISTING_HOOK: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-probe-draft-skill",
+      "description": "Probe turn DRAFT_SKILL: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-probe-existing-skill",
+      "description": "Probe turn EXISTING_SKILL: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-probe-draft-inline",
+      "description": "Probe turn DRAFT_INLINE: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-probe-existing-inline",
+      "description": "Probe turn EXISTING_INLINE: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-probe-existing-market",
+      "description": "Probe turn EXISTING_MARKET: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-probe-new",
+      "description": "Probe turn NEW: reply with fixed text only; the model request determines visible content.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-command-draft",
+      "description": "Command turn DRAFT: check whether /command expands to the command body.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Command expansion happens in the CLI; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-command-existing",
+      "description": "Command turn EXISTING: check whether /command expands to the command body.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Command expansion happens in the CLI; the assertion reads this round's model request."
+    },
+    {
+      "id": "dsync-18-command-new",
+      "description": "Command turn NEW: check whether /command expands to the command body.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Command expansion happens in the CLI; the assertion reads this round's model request."
+    }
+  ]
+}

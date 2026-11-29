@@ -1,0 +1,7 @@
+{
+  "caseId": "BOT-E2E-PS-01",
+  "classification": "synthetic",
+  "syntheticReason": "Needs to control the IM, desktop, and mobile round terminal states of the same task and inject late events after disabling, proving persistent subscription and target isolation without depending on a real IM network.",
+  "timing": "controlled-stream",
+  "promptMarker": "E2E_BOT_PRIVATE_SYNC"
+}

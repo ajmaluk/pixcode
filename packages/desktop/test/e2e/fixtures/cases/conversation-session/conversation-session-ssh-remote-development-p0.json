@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ssh-remote-development-p0",
+  "spec": "./test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-development-p0.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ssh-remote-development-p0.json"
+  ],
+  "fileFixtures": [],
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "SSH-P0-DEV-01/02/03 verify workspace service routing through real remote file/tree/preview, Terminal, and Git UI; no model requests are started. Remote data is created and cleaned under the case's .pixcode-e2e isolated directory in the workspace.",
+  "requests": []
+}

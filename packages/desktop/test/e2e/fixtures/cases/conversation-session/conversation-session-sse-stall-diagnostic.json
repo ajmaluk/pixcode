@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-sse-stall-diagnostic",
+  "spec": "./test/e2e/conversation-session/runtime/conversation-session-sse-stall-diagnostic.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-sse-stall-diagnostic.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "ensureReadonlyToolFixtureFile writes fixed content; SSE-ST-05/06 use the real Read success result to verify the tool submission boundary and that stall recovery does not re-execute."
+    }
+  ],
+  "requests": [
+    {
+      "id": "sse-stall-diagnostic-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not this diagnostic's target; it only needs a stable close."
+    },
+    {
+      "id": "sse-stall-prelude-stalled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fault-stream",
+      "syntheticReason": "Create a real SSE stall at the retry-safe prelude boundary."
+    },
+    {
+      "id": "sse-stall-prelude-recovered",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the retry-safe prelude closes through a real second provider request."
+    },
+    {
+      "id": "sse-stall-thinking-stalled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fault-stream",
+      "syntheticReason": "Create a real SSE stall at the reasoning-only visible boundary."
+    },
+    {
+      "id": "sse-stall-thinking-recovered",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the real Desktop recovery request for S02-R1."
+    },
+    {
+      "id": "sse-stall-text-stalled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fault-stream",
+      "syntheticReason": "Create a real SSE stall at the user-visible body boundary and sample S03's current behavior."
+    },
+    {
+      "id": "sse-stall-text-recovered",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Let the diagnostic distinguish whether the current implementation recovers or goes straight to terminal."
+    },
+    {
+      "id": "sse-stall-tool-input-stalled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fault-stream",
+      "syntheticReason": "Verify uncommitted tool input is not executed during stall/recovery."
+    },
+    {
+      "id": "sse-stall-tool-input-recovered",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove an uncommitted tool does not prevent safe recovery."
+    },
+    {
+      "id": "sse-stall-tool-committed-stalled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fault-stream",
+      "syntheticReason": "Create a stall at the boundary where the tool content block is complete but the message is not terminal, diagnosing execution, recovery, and duplication."
+    },
+    {
+      "id": "sse-stall-tool-committed-continuation",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove content_block_stop committed and the tool executed, and the successful tool_result becomes the recovery anchor."
+    },
+    {
+      "id": "sse-stall-post-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Build the real precondition where the tool has executed successfully and the tool_result has entered the next model request."
+    },
+    {
+      "id": "sse-stall-post-tool-continuation-stalled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fault-stream",
+      "syntheticReason": "Place the stall after a successfully executed tool to verify recovery does not replay the tool."
+    },
+    {
+      "id": "sse-stall-post-tool-continuation-recovered",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the post-tool continuation retries only the model request and does not re-execute the tool."
+    }
+  ]
+}

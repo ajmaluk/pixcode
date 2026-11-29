@@ -1,0 +1,4 @@
+@import "@pixcode/ui/styles.css";
+
+/* Shared styles only scan the UI package; utility classes from the standalone Web entry must also participate in Tailwind generation. */
+@source "./**/*.{ts,tsx}";

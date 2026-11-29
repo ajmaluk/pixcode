@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-file-summary-cold-start",
+  "spec": "./test/e2e/conversation-session/history/conversation-session-file-summary-cold-start.test.ts",
+  "fixtures": [
+    {
+      "id": "file-summary-cold-start-title",
+      "description": "O16 cold-start file summary case-local title response.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of cold-materialization semantics; a marker alone isolates the title request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_FILE_SUMMARY_COLD_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"file-summary-cold-start-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Cold File Summary E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "file-summary-cold-start-write",
+      "description": "O16 a single Write creates a two-line file and produces a workspace checkpoint.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The real provider does not reliably choose a single Write; fix two lines of content for the exact +2/-0 assertion."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_FILE_SUMMARY_COLD_START"],
+        "bodyExcludes": ["Generate a concise title", "toolu_file_summary_cold_start_write"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_file_summary_cold_start_write",
+          "messageId": "msg_file_summary_cold_start_write",
+          "name": "Write",
+          "input": {
+            "file_path": "file-summary-cold-start-e2e/summary.txt",
+            "content": "cold-summary-line-1\ncold-summary-line-2\n"
+          }
+        }
+      }
+    },
+    {
+      "id": "file-summary-cold-start-final",
+      "description": "O16 ends the round after a successful Write so a full cold start can reopen the same session.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the final marker so model text variation does not disturb the cold-start summary assertion."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_FILE_SUMMARY_COLD_START",
+          "toolu_file_summary_cold_start_write",
+          "File created successfully at: file-summary-cold-start-e2e/summary.txt"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "file-summary-cold-start-final",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "E2E_FILE_SUMMARY_COLD_START_OK"
+        }
+      }
+    }
+  ]
+}

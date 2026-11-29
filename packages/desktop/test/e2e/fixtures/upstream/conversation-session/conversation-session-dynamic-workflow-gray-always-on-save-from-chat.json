@@ -1,0 +1,580 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-save-from-chat",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-save-from-chat.test.ts",
+  "fixtures": [
+    {
+      "id": "dws-title",
+      "description": "Case-local title response for E2E_DWS_'s first send.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_DWS_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\": \"msg_upstream_e2e_text\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"deepseek-v4-flash\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"title\\\": \\\"Save workflow E2E\\\"}\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 64, \"cache_creation_input_tokens\": 0, \"cache_read_input_tokens\": 0, \"output_tokens\": 12, \"service_tier\": \"standard\"}}"
+      }
+    },
+    {
+      "id": "dws-c-notified",
+      "description": "The popover uses the run completion notification -> closing text.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["<task-notification>", "E2E_DWS_C_RESULT"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWS_C_DIGESTED Workflow completed."
+      }
+    },
+    {
+      "id": "dws-d-notified",
+      "description": "Completion notification for the run from the saved source (the payload proves the overridden second version ran and the arguments and defaults arrived) -> closing text.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["<task-notification>", "E2E_DWS_RESULT_V2 beta false"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWS_D_DIGESTED Workflow completed."
+      }
+    },
+    {
+      "id": "dws-a-skill",
+      "description": "DWS-02 loads the workflow Skill first (SaveWorkflow always passes the Skill gate).",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_DWS_A_START"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dws_a_skill"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dws_a_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dws-a-save",
+      "description": "DWS-02 model saves to the project: description, when-to-use, and two arguments.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWS_A_START", "toolu_dws_a_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dws_a_save"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dws_a_save",
+          "name": "SaveWorkflow",
+          "input": {
+            "name": "dws-release-check",
+            "description": "E2E pre-release check",
+            "whenToUse": "When the user wants a pre-release check",
+            "args": {
+              "target": {
+                "type": "string",
+                "required": true,
+                "description": "Package to check"
+              },
+              "skipTests": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "script": "phase(\"Check\");\nreturn `E2E_DWS_RESULT_V1 ${String(args.target)} ${String(args.skipTests)}`;\n",
+            "scope": "project"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dws-a-final",
+      "description": "DWS-02 settles after saving.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWS_A_START", "toolu_dws_a_save"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWS_A_DONE Saved."
+      }
+    },
+    {
+      "id": "dws-b-skill",
+      "description": "DWS-03 new session reloads the Skill.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_DWS_B_START"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dws_b_skill"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dws_b_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dws-b-save1",
+      "description": "DWS-03 first save with the same name (user rejects).",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWS_B_START", "toolu_dws_b_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dws_b_save1"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dws_b_save1",
+          "name": "SaveWorkflow",
+          "input": {
+            "name": "dws-release-check",
+            "description": "E2E rejected version",
+            "args": {
+              "target": {
+                "type": "string",
+                "required": true,
+                "description": "Package to check"
+              },
+              "skipTests": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "script": "phase(\"Recheck\");\nreturn `E2E_DWS_RESULT_V2 ${String(args.target)} ${String(args.skipTests)}`;\n",
+            "scope": "project"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dws-b-save2",
+      "description": "DWS-03 second save with the same name (user allows; the file is replaced).",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWS_B_START", "toolu_dws_b_save1"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dws_b_save2"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dws_b_save2",
+          "name": "SaveWorkflow",
+          "input": {
+            "name": "dws-release-check",
+            "description": "E2E pre-release recheck",
+            "args": {
+              "target": {
+                "type": "string",
+                "required": true,
+                "description": "Package to check"
+              },
+              "skipTests": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "script": "phase(\"Recheck\");\nreturn `E2E_DWS_RESULT_V2 ${String(args.target)} ${String(args.skipTests)}`;\n",
+            "scope": "project"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dws-b-final",
+      "description": "DWS-03 settles after overwriting.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWS_B_START", "toolu_dws_b_save2"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWS_B_DONE Overwritten."
+      }
+    },
+    {
+      "id": "dws-c-skill",
+      "description": "DWS-04 loads the Skill.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_DWS_C_START"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dws_c_skill"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dws_c_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dws-c-create",
+      "description": "DWS-04 runs an inline workflow whose run name is Chinese, for the completion card's save popover.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWS_C_START", "toolu_dws_c_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dws_c_create"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dws_c_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E save dialog",
+            "script": "phase(\"Organize\");\nreturn \"E2E_DWS_C_RESULT The run used by the dialog has completed.\";\n"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dws-c-started",
+      "description": "DWS-04 text after startup.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWS_C_START", "toolu_dws_c_create"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWS_C_STARTED Running in the background."
+      }
+    },
+    {
+      "id": "dws-d-list",
+      "description": "DWS-05 lists saved workflows (read-only, no confirmation dialog).",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_DWS_D_START"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dws_d_list"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dws_d_list",
+          "name": "ListSavedWorkflows",
+          "input": {}
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dws-d-missing",
+      "description": "DWS-05 runs a nonexistent name.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWS_D_START", "toolu_dws_d_list"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dws_d_missing"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dws_d_missing",
+          "name": "CreateWorkflow",
+          "input": {
+            "saved": {
+              "name": "dws-nope"
+            }
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dws-d-badargs",
+      "description": "DWS-05 argument errors: one undeclared key and an invalid target type.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWS_D_START", "toolu_dws_d_missing"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dws_d_badargs"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dws_d_badargs",
+          "name": "CreateWorkflow",
+          "input": {
+            "saved": {
+              "name": "dws-release-check",
+              "args": {
+                "wrong": 1,
+                "target": 7
+              }
+            }
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dws-d-create",
+      "description": "DWS-05 runs a saved workflow with valid arguments without loading the Skill at any point.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWS_D_START", "toolu_dws_d_badargs"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dws_d_create"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dws_d_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "saved": {
+              "name": "dws-release-check",
+              "args": {
+                "target": "beta"
+              }
+            }
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dws-d-started",
+      "description": "DWS-05 text after startup.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/SaveWorkflow/CreateWorkflow/ListSavedWorkflows and the closing reply; real skill gating, save confirmation dialogs, disk writes, saved-source resolution, compilation, run engine, and notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWS_D_START", "toolu_dws_d_create"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWS_D_STARTED Running in the background."
+      }
+    }
+  ]
+}

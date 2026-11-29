@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-goal-background-queue",
+  "spec": "./test/e2e/conversation-session/goals/conversation-session-v4-goal-background-queue.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-goal-background-queue.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "title-e2e_background_goal",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the upstream reply and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    },
+    {
+      "id": "upstream-background-goal-seed",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "V4 /goal needs an existing session; the first turn only establishes BG34's stable session boundary."
+    },
+    {
+      "id": "upstream-background-goal-agent-tool-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Launch a background Agent during the goal continuation."
+    },
+    {
+      "id": "upstream-background-goal-agent-launch-ack",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The goal continuation's current turn ends before the child task completes."
+    },
+    {
+      "id": "upstream-background-goal-direct-prompt",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Prove reliably that an active goal's background-only state is not main busy and user input does not go through the future queue."
+    },
+    {
+      "id": "upstream-background-goal-child-delayed-result",
+      "kind": "subagent",
+      "timingPolicy": "delayed-text",
+      "source": "synthetic",
+      "syntheticReason": "Delay the child agent's completion to prove the verifier waits for the notification."
+    },
+    {
+      "id": "upstream-background-goal-notification-consumed",
+      "kind": "main",
+      "timingPolicy": "task-notification",
+      "source": "synthetic",
+      "syntheticReason": "The goal notification turn consumes the child result. Verify source hints and the non-user-authorization boundary."
+    },
+    {
+      "id": "upstream-background-goal-verifier-passed",
+      "kind": "goal-verifier",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Verify the verifier runs and passes only after the notification, and reliably leave the future-queue admission window."
+    },
+    {
+      "id": "upstream-background-goal-verifier-queue-drained",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Reliably verify TargetChanged(complete) itself re-evaluates the CLI queue gate and auto-promotes the head."
+    }
+  ]
+}

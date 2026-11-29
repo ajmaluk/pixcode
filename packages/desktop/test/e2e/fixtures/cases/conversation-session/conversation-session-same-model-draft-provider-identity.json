@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-same-model-draft-provider-identity",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-same-model-draft-provider-identity.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-same-model-draft-provider-identity.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "same-model-provider-identity-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not this case's product semantics; it only needs a stable response so title requests do not wrongly match business fixtures."
+    },
+    {
+      "id": "same-model-provider-identity-glm52-primary-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that once a GLM-5.2 primary active session exists, the workspace-default response and later requests must not pull the same-name model back to the old provider; the seed response only needs to complete stably."
+    },
+    {
+      "id": "same-model-provider-identity-glm52-alternate-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The GLM-5.2 alternate send verifies the real request URL hits the alternate provider Base URL; the response only needs to complete stably."
+    },
+    {
+      "id": "same-model-provider-identity-upstream-flash-primary-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that once a deepseek-v4-flash primary active session exists, the workspace-default response and later requests must not pull the same-name model back to the old provider; the seed response only needs to complete stably."
+    },
+    {
+      "id": "same-model-provider-identity-upstream-flash-alternate-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The deepseek-v4-flash alternate send verifies the real request URL hits the alternate provider Base URL; the response only needs to complete stably."
+    }
+  ]
+}

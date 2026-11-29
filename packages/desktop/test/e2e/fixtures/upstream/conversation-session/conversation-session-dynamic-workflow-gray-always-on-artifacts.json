@@ -1,0 +1,359 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-artifacts",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-artifacts.test.ts",
+  "fixtures": [
+    {
+      "id": "dwk-title",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [],
+        "bodyIncludes": ["Generate a concise title", "E2E_DWK_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"msg_upstream_e2e_text\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Workflow artifacts E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":128,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":12,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "dwk-a-notified",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ],
+        "lastUserMessageIncludes": ["<task-notification>", "E2E_DWK_A_RESULT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWK_A_DIGESTED Workflow completed: notes and score table delivered."
+      }
+    },
+    {
+      "id": "dwk-b-notified",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ],
+        "lastUserMessageIncludes": ["<task-notification>", "E2E_DWK_B_RESULT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWK_B_DIGESTED Workflow completed: the board was updated."
+      }
+    },
+    {
+      "id": "dwk-c-notified",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ],
+        "lastUserMessageIncludes": ["<task-notification>", "E2E_DWK_BAD_BOARD"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWK_C_DIGESTED Workflow failed: the board definition is invalid."
+      }
+    },
+    {
+      "id": "dwk-a-skill",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dwk_a_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWK_A_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwk_a_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwk-a-create",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dwk_a_create"
+        ],
+        "bodyIncludes": ["E2E_DWK_A_START", "toolu_dwk_a_skill"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwk_a_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E artifact delivery",
+            "script": "phase(\"Draft\");\nawait artifact.markdown(\"dwk-notes\", \"# E2E notes v1\\n\\nE2E_DWK_NOTES_V1 First draft.\\n\", { title: \"E2E notes\", description: \"E2E description for both note versions\", primary: true });\n// Gate: stop after the first version is published so the test first sees an artifact row with only one version.\nawait world.run(\"node\", [\"-e\", \"const fs = require(\\\"node:fs\\\"); const timer = setInterval(() => { if (fs.existsSync(\\\"{{e2eRuntimeRoot}}/dwk-gate-a\\\")) clearInterval(timer); }, 100);\"], { output: \"discard\", timeoutMs: 600000 });\nphase(\"Finalize\");\n// Publish the same id again: second version. Title and description belong to each version; primary follows the id and need not repeat.\nawait artifact.markdown(\"dwk-notes\", \"# E2E notes v2\\n\\nE2E_DWK_NOTES_V2 Final draft.\\n\", { title: \"E2E notes\", description: \"E2E description for both note versions\" });\nawait artifact.file(\"dwk-scores\", \".pixcode-e2e/dwk-scores.csv\", { title: \"E2E score table\" });\nreturn \"E2E_DWK_A_RESULT Notes and score table delivered.\";"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwk-a-created",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ],
+        "bodyIncludes": ["E2E_DWK_A_START", "toolu_dwk_a_create"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWK_A_STARTED Workflow started; I will be notified when it finishes."
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwk-b-skill",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dwk_b_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWK_B_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwk_b_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwk-b-create",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dwk_b_create"
+        ],
+        "bodyIncludes": ["E2E_DWK_B_START", "toolu_dwk_b_skill"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwk_b_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E artifact board",
+            "script": "artifact.table(\"dwk-table\", { title: \"E2E test case table\", columns: [{ field: \"name\", label: \"Case\" }, { field: \"ms\", label: \"Duration\", unit: \"ms\" }], key: \"name\" });\nartifact.metrics(\"dwk-metrics\", { title: \"E2E metrics\", metrics: [{ field: \"passed\", label: \"Passed\" }, { field: \"failed\", label: \"Failed\" }, { field: \"rate\", label: \"Pass rate\", unit: \"%\" }] });\nartifact.chart(\"dwk-chart\", { title: \"E2E trend\", type: \"line\", x: { field: \"round\", label: \"Round\" }, y: [{ field: \"ms\", label: \"Duration\", unit: \"ms\" }, { field: \"mem\", label: \"Memory\", unit: \"MB\" }] });\nartifact.board(\"dwk-board\", { title: \"E2E board\", key: \"name\", status: \"state\", columns: [\"To do\", \"In progress\", \"Done\"], cardTitle: \"name\", detail: [{ field: \"owner\", label: \"Owner\" }] });\nphase(\"Report\");\n// Table: four cases; alpha is reported twice (the key overwrites the same row).\nreport({ name: \"alpha\", ms: 120 }, \"dwk-table\");\nreport({ name: \"beta\", ms: 80 }, \"dwk-table\");\nreport({ name: \"gamma\", ms: 95 }, \"dwk-table\");\nreport({ name: \"delta\", ms: 60 }, \"dwk-table\");\nreport({ name: \"alpha\", ms: 110 }, \"dwk-table\");\n// Metrics: each block takes the latest entry that has the field.\nreport({ passed: 7, failed: 1 }, \"dwk-metrics\");\nreport({ passed: 8, rate: 88.9 }, \"dwk-metrics\");\n// Chart: three points, two series.\nreport({ round: 1, ms: 120, mem: 30 }, \"dwk-chart\");\nreport({ round: 2, ms: 100, mem: 31 }, \"dwk-chart\");\nreport({ round: 3, ms: 95, mem: 32 }, \"dwk-chart\");\n// Board: task one later moves to Done; task three's state is not a column, so it falls into Other.\nreport({ name: \"Task one\", state: \"To do\", owner: \"A\" }, \"dwk-board\");\nreport({ name: \"Task two\", state: \"In progress\", owner: \"B\" }, \"dwk-board\");\nreport({ name: \"Task three\", state: \"On hold\", owner: \"C\" }, \"dwk-board\");\nreport({ name: \"Task one\", state: \"Done\", owner: \"A\" }, \"dwk-board\");\nawait world.run(\"node\", [\"-e\", \"0\"], { output: \"discard\" });\nreturn \"E2E_DWK_B_RESULT The board was updated.\";"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwk-b-created",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ],
+        "bodyIncludes": ["E2E_DWK_B_START", "toolu_dwk_b_create"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWK_B_STARTED Workflow started; I will be notified when it finishes."
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwk-c-skill",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dwk_c_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWK_C_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwk_c_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwk-c-create",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dwk_c_create"
+        ],
+        "bodyIncludes": ["E2E_DWK_C_START", "toolu_dwk_c_skill"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwk_c_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E artifact error",
+            "script": "artifact.metrics(\"dwk-empty\", { title: \"E2E empty metrics\", metrics: [{ field: \"passed\", label: \"Passed\" }] });\nartifact.table(\"dwk-partial\", { title: \"E2E half table\", columns: [{ field: \"name\", label: \"Case\" }] });\nphase(\"Report\");\nreport({ name: \"epsilon\" }, \"dwk-partial\");\nreport({ name: \"zeta\" }, \"dwk-partial\");\nawait world.run(\"node\", [\"-e\", \"0\"], { output: \"discard\" });\n// Board with empty columns: valid by type, but the engine's shape validation rejects it and the whole run fails.\nartifact.board(\"E2E_DWK_BAD_BOARD\", { title: \"E2E bad board\", key: \"name\", status: \"state\", columns: [] });\nreturn \"E2E_DWK_C_UNREACHABLE\";"
+          }
+        }
+      },
+      "maxMatches": 1
+    },
+    {
+      "id": "dwk-c-created",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, artifact publication and dashboard declaration, and completion/error notifications are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ],
+        "bodyIncludes": ["E2E_DWK_C_START", "toolu_dwk_c_create"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWK_C_STARTED Workflow started; I will be notified when it finishes."
+      },
+      "maxMatches": 1
+    }
+  ]
+}

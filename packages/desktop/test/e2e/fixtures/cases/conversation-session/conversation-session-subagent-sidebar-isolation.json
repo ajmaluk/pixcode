@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-sidebar-isolation",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-sidebar-isolation.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-sidebar-isolation.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-subagent-sidebar-isolation-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+    },
+    {
+      "id": "subagent-sidebar-parent-agent",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Only model replies are fixed; real Agent dispatch, SQLite, cold recovery, and UI paths execute production code."
+    },
+    {
+      "id": "subagent-sidebar-child",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Only model replies are fixed; real Agent dispatch, SQLite, cold recovery, and UI paths execute production code."
+    },
+    {
+      "id": "subagent-sidebar-parent-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Only model replies are fixed; real Agent dispatch, SQLite, cold recovery, and UI paths execute production code."
+    }
+  ]
+}

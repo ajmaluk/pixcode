@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-preinstalled-tools-env",
+  "spec": "./test/e2e/conversation-session/conversation-session-preinstalled-tools-env.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-preinstalled-tools-env.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "conversation-session-preinstalled-tools-env/probe.mjs",
+      "source": "created-by-spec",
+      "description": "The real Agent calls the distributed unified script; without a target the variable is missing and the original install guidance remains."
+    }
+  ],
+  "requests": [
+    {
+      "id": "lop-env-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Title is not part of environment-variable behavior; fix the response."
+    },
+    {
+      "id": "lop-env-continue-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers a real Bash environment read; it does not depend on the model choosing a command."
+    },
+    {
+      "id": "lop-env-continue-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers a real Bash environment read; it does not depend on the model choosing a command."
+    },
+    {
+      "id": "lop-env-before-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers a real Bash environment read; it does not depend on the model choosing a command."
+    },
+    {
+      "id": "lop-env-before-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers a real Bash environment read; it does not depend on the model choosing a command."
+    }
+  ]
+}
