@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-side-tabs",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-side-tabs.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-side-tabs.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "Input files for six children and a background child, each performing a real Read."
+    }
+  ],
+  "requests": [
+    {
+      "id": "side-tabs-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "side-tabs-parent-spawn",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "side-tabs-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "side-tab-child-1",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "side-tab-child-2",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "side-tab-child-3",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "side-tab-child-4",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "side-tab-child-5",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "side-tab-child-6",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "side-tabs-background-spawn",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "side-tabs-background-launched",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "side-tab-child-background",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "side-tabs-background-completed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix Agent calls and upstream stream chunks; each child executes a real Read, and the test opens the sidebar and observes the running state before releasing responses, without relying on fixed sleeps."
+    },
+    {
+      "id": "upstream-conversation-readonly-tool-call",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The read-only tool first stage builds stable tool_use/tool_result history; tool behavior is determined by the local file fixture and does not depend on real model selection."
+    }
+  ]
+}

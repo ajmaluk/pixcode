@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-rpn-18-concurrent-remote-task-navigation",
+  "spec": "./test/e2e/conversation-session/projects/conversation-session-rpn-18-concurrent-remote-task-navigation.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "Verify concurrent navigation using a real remote connection and explicit history fixtures; no model generation.",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-rpn-18-concurrent-remote-task-navigation.json"
+  ],
+  "fileFixtures": [],
+  "requests": []
+}

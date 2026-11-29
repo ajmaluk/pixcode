@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-thought-level-session-isolation",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-thought-level-session-isolation.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-thought-level-session-isolation.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "thought-level-session-isolation-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of thought-session isolation semantics; a stable response keeps title requests from wrongly matching main-flow fixtures."
+    },
+    {
+      "id": "thought-level-session-isolation-a-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion needs completed Session A established first with the same model and high thought level; the response only needs to complete stably."
+    },
+    {
+      "id": "thought-level-session-isolation-b-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion needs completed Session B established first with the same model and high thought level; the response only needs to complete stably."
+    },
+    {
+      "id": "thought-level-session-isolation-b-follow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that Session B's real follow-up request still uses high after Session A switches to max; the response only needs to complete stably."
+    },
+    {
+      "id": "thought-level-session-isolation-a-follow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that Session A's real follow-up request still uses max after A/B switching; the response only needs to complete stably."
+    }
+  ]
+}

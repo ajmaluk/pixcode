@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-on-demand",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-on-demand.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-on-demand.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwo-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-compact",
+      "kind": "synthetic",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-n1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-n2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-a1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-a2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-a3",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-a4",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-a5",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-w2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-agent",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-w-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-w-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-w-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwo-w-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand gray rollout, tool surface registration and activation, /workflow expansion, compaction, cold resume after a full restart, and real workflow runs all go through the product pipeline, and the assertions read the real model requests sent."
+    }
+  ]
+}

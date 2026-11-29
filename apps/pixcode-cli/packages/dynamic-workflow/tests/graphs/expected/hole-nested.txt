@@ -1,0 +1,15 @@
+node source
+node ask#1 "Surveyor" @14:40 actors=actor#1 type="Survey"
+node hole#0c74657b/ask#1 "Grouper" @16:40 actors=hole#0c74657b/actor#1 type="Plan"
+node hole#2288ec75 "Decide order" @17:23 type="Order"
+node ask#2 "Executor" @20:26 actors=actor#2 type="string"
+node sink
+actor actor#1 "Surveyor" @14:22
+actor hole#0c74657b/actor#1 "Grouper" @16:23
+actor actor#2 "Executor" @20:8
+edge source -> ask#1 data exact
+edge ask#1 -> hole#0c74657b/ask#1 data exact type="Survey"
+edge hole#0c74657b/ask#1 -> hole#2288ec75 data exact type="Plan"
+edge hole#0c74657b/ask#1 -> ask#2 data exact type="Plan"
+edge hole#2288ec75 -> ask#2 data exact type="Order"
+edge ask#2 -> sink data exact type="string"

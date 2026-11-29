@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-stop-empty",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-stop-empty.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-stop-empty.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-stop-empty-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+    },
+    {
+      "id": "upstream-stop-empty-running-slow-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The stop-empty-queue semantics only depend on the current turn staying running; a real provider may finish too fast and make the stop-button window disappear."
+    },
+    {
+      "id": "upstream-stop-empty-next-fast-text",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that queue=0 after stop does not block the next turn; the response only needs to complete stably."
+    },
+    {
+      "id": "upstream-stop-empty-toolcall-bash",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Stopping during a tool call and then sending requires a stable local tool-execution window; a real model may choose plain text or finish too quickly."
+    },
+    {
+      "id": "upstream-stop-empty-toolcall-next-fast-text",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that queue=0 after a tool-call stop does not block the next turn; the response only needs to complete stably."
+    }
+  ]
+}

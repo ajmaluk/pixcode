@@ -1,0 +1,701 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-lookup",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-lookup.test.ts",
+  "fixtures": [
+    {
+      "id": "dwl-title",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [],
+        "bodyIncludes": ["Generate a concise title", "E2E_DWL_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\": \"msg_upstream_e2e_text\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"deepseek-v4-flash\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"title\\\": \\\"Workflow lookup E2E\\\"}\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 128, \"cache_creation_input_tokens\": 0, \"cache_read_input_tokens\": 0, \"output_tokens\": 12, \"service_tier\": \"standard\"}}"
+      }
+    },
+    {
+      "id": "dwl-subagent-prep",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["You are a subagent inside a dynamic workflow run"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWL_PREP"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "Items organized: one, two."
+      }
+    },
+    {
+      "id": "dwl-subagent-check",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["You are a subagent inside a dynamic workflow run"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dwl_escalate"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWL_CHECK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_escalate",
+          "name": "escalate",
+          "input": {
+            "question": "E2E_DWL_QUESTION Should item two be kept?",
+            "context": "E2E_DWL_CONTEXT The checklist contradicts itself."
+          }
+        }
+      }
+    },
+    {
+      "id": "dwl-done",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["E2E_DWL_START", "toolu_dwl_amend"],
+        "lastUserMessageIncludes": ["<task-notification>", "<status>completed</status>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWL_DONE The amended workflow has completed."
+      }
+    },
+    {
+      "id": "dwl-seen",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["E2E_DWL_START"],
+        "lastUserMessageIncludes": ["<workflow-escalation>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWL_SEEN The subagent is asking about item two; please confirm."
+      }
+    },
+    {
+      "id": "dwl-after-done",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["toolu_dwl_after_list"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWL_AFTER_DONE Lookup complete after restart."
+      }
+    },
+    {
+      "id": "dwl-after-list",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_after_list"
+        ],
+        "bodyIncludes": ["toolu_dwl_after_get"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_after_list",
+          "name": "ListWorkflowRuns",
+          "input": {}
+        }
+      }
+    },
+    {
+      "id": "dwl-after-get",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_after_get"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWL_AFTER"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_after_get",
+          "name": "GetWorkflowRun",
+          "input": {
+            "run_id": "{{latestWorkflowRunId}}"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwl-get-b-done",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["toolu_dwl_get_b"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWL_GET_B_DONE The new instance has completed."
+      }
+    },
+    {
+      "id": "dwl-get-b",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_get_b"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWL_GET_B"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_get_b",
+          "name": "GetWorkflowRun",
+          "input": {
+            "run_id": "{{latestWorkflowRunId}}"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwl-list-done",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["toolu_dwl_get_a_stopped"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWL_LIST_DONE All instances were listed."
+      }
+    },
+    {
+      "id": "dwl-get-a-stopped",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_get_a_stopped"
+        ],
+        "bodyIncludes": ["toolu_dwl_list_limited"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_get_a_stopped",
+          "name": "GetWorkflowRun",
+          "input": {
+            "run_id": "{{latestWorkflowRunId}}"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwl-list-limited",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_list_limited"
+        ],
+        "bodyIncludes": ["toolu_dwl_list_final"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_list_limited",
+          "name": "ListWorkflowRuns",
+          "input": {
+            "limit": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "dwl-list-final",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_list_final"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWL_LIST"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_list_final",
+          "name": "ListWorkflowRuns",
+          "input": {}
+        }
+      }
+    },
+    {
+      "id": "dwl-amended",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["toolu_dwl_amend"],
+        "lastUserMessageExcludes": ["<task-notification>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWL_AMENDED Workflow amended with the new script."
+      }
+    },
+    {
+      "id": "dwl-amend",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_amend"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWL_AMEND"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_amend",
+          "name": "AmendWorkflow",
+          "input": {
+            "run_id": "{{latestWorkflowRunId}}",
+            "script": "phase(\"Prepare\");\nconst prep = await agent(\"Organizer\").ask(\"E2E_DWL_PREP List the items to process\");\nphase(\"Wrap up\");\nreturn { prep, amended: true };"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwl-peek-done",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["toolu_dwl_peek_get"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWL_PEEK_DONE Finished viewing from another session."
+      }
+    },
+    {
+      "id": "dwl-peek-get",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_peek_get"
+        ],
+        "bodyIncludes": ["toolu_dwl_peek_list"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_peek_get",
+          "name": "GetWorkflowRun",
+          "input": {
+            "run_id": "{{latestWorkflowRunId}}"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwl-peek-list",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_peek_list"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWL_PEEK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_peek_list",
+          "name": "ListWorkflowRuns",
+          "input": {}
+        }
+      }
+    },
+    {
+      "id": "dwl-look-done",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["toolu_dwl_look_list"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWL_LOOK_DONE The workflow is still running and one question is waiting."
+      }
+    },
+    {
+      "id": "dwl-look-list",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_look_list"
+        ],
+        "bodyIncludes": ["toolu_dwl_look_get"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_look_list",
+          "name": "ListWorkflowRuns",
+          "input": {}
+        }
+      }
+    },
+    {
+      "id": "dwl-look-get",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_look_get"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWL_LOOK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_look_get",
+          "name": "GetWorkflowRun",
+          "input": {
+            "run_id": "{{latestWorkflowRunId}}"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwl-skill",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWL_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwl-create",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwl_create"
+        ],
+        "bodyIncludes": ["E2E_DWL_START", "toolu_dwl_skill"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwl_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E workflow lookup",
+            "script": "phase(\"Prepare\");\nconst prep = await agent(\"Organizer\").ask(\"E2E_DWL_PREP List the items to process\");\nlog(\"E2E_DWL_LOG Items listed\");\nphase(\"Verify\");\n// Gate file: the test writes it only after the launch turn ends, so the escalation notification wakes its own turn instead of joining the launch turn.\nawait world.run(\"node\", [\"-e\", \"const fs = require(\\\"node:fs\\\"); const timer = setInterval(() => { if (fs.existsSync(\\\"{{e2eRuntimeRoot}}/dwl-gate\\\")) clearInterval(timer); }, 100);\"], { output: \"discard\", timeoutMs: 600000 });\nconst check = await agent(\"Verifier\").ask(\"E2E_DWL_CHECK Check the items; when unsure, ask the main agent via escalate.\");\nphase(\"Wrap up\");\nreturn { prep, check };"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwl-created",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["E2E_DWL_START", "toolu_dwl_create"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWL_STARTED Workflow started."
+      }
+    }
+  ]
+}

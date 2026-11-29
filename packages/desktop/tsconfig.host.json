@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "out/host",
+    "rootDir": "src/host",
+    "lib": ["es2024"]
+  },
+  "include": ["src/host"],
+  // The host not only directly depends on services/shared, but also directly imports rpc; the reference is added to prevent it from pulling in the rpc source code again for inspection.
+  "references": [
+    { "path": "../shared" },
+    { "path": "../services" },
+    { "path": "../rpc" },
+    { "path": "./tsconfig.app-navigation.json" }
+  ]
+}

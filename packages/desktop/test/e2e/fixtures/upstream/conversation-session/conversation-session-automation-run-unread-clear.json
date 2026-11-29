@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-automation-run-unread-clear",
+  "spec": "./test/e2e/conversation-session/automations/conversation-session-automation-run-unread-clear.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-conversation-automation-run-unread-clear-main",
+      "description": "The scheduler dispatches the scheduled task when due and it completes in the background on the Automations page; the fixed reply's terminal marker reliably triggers the unread dot on the run session.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix a match on the scheduled task's prompt and finish quickly to reliably verify the background terminal state is written as unread and the read loop closes after the user clicks the run session."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AUTOMATION_UNREAD_CLEAR", "please report scheduled task completion"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-automation-run-unread-clear-main",
+          "inputTokens": 96,
+          "outputTokens": 12,
+          "text": "The scheduled task is complete.automation-unread-clear-done"
+        }
+      }
+    }
+  ]
+}

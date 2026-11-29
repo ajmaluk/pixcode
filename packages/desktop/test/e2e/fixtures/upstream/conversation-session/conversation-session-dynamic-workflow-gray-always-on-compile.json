@@ -1,0 +1,520 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-compile",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-compile.test.ts",
+  "fixtures": [
+    {
+      "id": "dwe-title",
+      "description": "Case-local title-generation response for each session's E2E_DWE_ first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Each session's E2E_DWE_ first send triggers the default title sidecar; fix the case-local title response and use a marker to isolate cross-case matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_DWE_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"dwe-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\": \\\"Workflow Compile E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "dwe-inline-skill",
+      "description": "DWE-01: load the workflow Skill first.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwe_inline_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWE_INLINE"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwe_inline_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwe-inline-create",
+      "description": "DWE-01: submit an uncompilable script inline (three agents share a name; the analyzer reports two 9005 errors).",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWE_INLINE", "toolu_dwe_inline_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwe_inline_create"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwe_inline_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWE_INLINE",
+            "script": "phase(\"Check\");\nconst first = agent(\"E2E_DWE_REVIEWER\");\nconst second = agent(\"E2E_DWE_REVIEWER\");\nconst third = agent(\"E2E_DWE_REVIEWER\");\nreturn \"E2E_DWE_INLINE_RESULT\";"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwe-inline-final",
+      "description": "DWE-01: the model stops after reading compile diagnostics and the turn settles.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWE_INLINE", "toolu_dwe_inline_create"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_DWE_INLINE_FIX"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "dwe-inline-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_DWE_INLINE_DONE The script has a type error; it will be fixed later."
+        }
+      }
+    },
+    {
+      "id": "dwe-inline-edit",
+      "description": "DWE-01: next round edits the inline draft directly (without reading first).",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwe_inline_edit"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWE_INLINE_FIX"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwe_inline_edit",
+          "name": "Edit",
+          "input": {
+            "file_path": ".pixcode/workflow-drafts/E2E_DWE_INLINE.dwf.ts",
+            "old_string": "const second = agent(\"E2E_DWE_REVIEWER\");\nconst third = agent(\"E2E_DWE_REVIEWER\");",
+            "new_string": "const second = agent(\"E2E_DWE_CHECKER\");\nconst third = agent(\"E2E_DWE_WRITER\");"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwe-inline-resubmit",
+      "description": "DWE-01: resubmit the revised draft by path; the confirmation dialog appears.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWE_INLINE", "toolu_dwe_inline_edit"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwe_inline_resubmit"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwe_inline_resubmit",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWE_INLINE_FIXED",
+            "path": ".pixcode/workflow-drafts/E2E_DWE_INLINE.dwf.ts"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwe-inline-resubmit-final",
+      "description": "DWE-01: the resubmitted confirmation dialog is rejected and final text is returned.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWE_INLINE", "toolu_dwe_inline_resubmit"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "dwe-inline-resubmit-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_DWE_INLINE_FIX_DONE OK, not running it."
+        }
+      }
+    },
+    {
+      "id": "dwe-gate-create-1",
+      "description": "DWE-02: call CreateWorkflow without loading the Skill.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwe_gate_create_1"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWE_GATE"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwe_gate_create_1",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWE_GATE_RUN_1",
+            "script": "phase(\"Check\");\nreturn \"E2E_DWE_GATE_RESULT\";"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwe-gate-skill",
+      "description": "DWE-02: load the Skill after reading the skill-gate rejection.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWE_GATE", "toolu_dwe_gate_create_1"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwe_gate_skill"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwe_gate_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwe-gate-create-2",
+      "description": "DWE-02: call CreateWorkflow after loading the Skill; the confirmation dialog appears.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWE_GATE", "toolu_dwe_gate_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwe_gate_create_2"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwe_gate_create_2",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWE_GATE_RUN_2",
+            "script": "phase(\"Check\");\nreturn \"E2E_DWE_GATE_RESULT\";"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwe-gate-final",
+      "description": "DWE-02: the confirmation dialog is rejected and final text is returned.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWE_GATE", "toolu_dwe_gate_create_2"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "dwe-gate-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_DWE_GATE_DONE OK, not running it."
+        }
+      }
+    },
+    {
+      "id": "dwe-path-skill",
+      "description": "DWE-03: load the workflow Skill first.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwe_path_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWE_PATH"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwe_path_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwe-path-write",
+      "description": "DWE-03: write a script file with a metadata block in the draft directory.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWE_PATH", "toolu_dwe_path_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwe_path_write"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwe_path_write",
+          "name": "Write",
+          "input": {
+            "file_path": ".pixcode/workflow-drafts/e2e-dwe-path.dwf.ts",
+            "content": "/* pixcode-workflow\ndescription: E2E_DWE_PATH draft\n*/\nphase(\"Check\");\nconst total: number = \"E2E_DWE_PATH_BAD\";\nreturn String(total);\n"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwe-path-create-1",
+      "description": "DWE-03: submit the draft by path; it does not compile.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWE_PATH", "toolu_dwe_path_write"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwe_path_create_1"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwe_path_create_1",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWE_PATH_RUN",
+            "path": ".pixcode/workflow-drafts/e2e-dwe-path.dwf.ts"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwe-path-edit",
+      "description": "DWE-03: revise the draft based on the diagnostics.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWE_PATH", "toolu_dwe_path_create_1"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwe_path_edit"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwe_path_edit",
+          "name": "Edit",
+          "input": {
+            "file_path": ".pixcode/workflow-drafts/e2e-dwe-path.dwf.ts",
+            "old_string": "const total: number = \"E2E_DWE_PATH_BAD\";",
+            "new_string": "const total: number = 2;"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwe-path-create-2",
+      "description": "DWE-03: resubmit by path after revising; the confirmation dialog appears.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWE_PATH", "toolu_dwe_path_edit"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwe_path_create_2"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwe_path_create_2",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWE_PATH_RUN",
+            "path": ".pixcode/workflow-drafts/e2e-dwe-path.dwf.ts"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwe-path-final",
+      "description": "DWE-03: the confirmation dialog is rejected and final text is returned.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWE_PATH", "toolu_dwe_path_create_2"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "dwe-path-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_DWE_PATH_DONE OK, not running it."
+        }
+      }
+    }
+  ]
+}

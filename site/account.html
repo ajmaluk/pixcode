@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PixCode account</title>
+    <meta
+      name="description"
+      content="Sign in to your PixCode account to sync remote control and share links."
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>
+      :root {
+        --bg: #0b0b0c;
+        --card: #141416;
+        --line: rgba(255, 255, 255, 0.09);
+        --fg: #f5f5f6;
+        --muted: #a1a1aa;
+        --accent: #e8e8ea;
+        --radius: 16px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.55 "Geist",
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        display: grid;
+        place-items: center;
+        padding: 32px 20px;
+      }
+      a {
+        color: inherit;
+      }
+      .card {
+        width: 100%;
+        max-width: 420px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 28px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 22px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .brand img {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+      }
+      p.lead {
+        margin: 0 0 20px;
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+      label {
+        display: block;
+        font-size: 12.5px;
+        color: var(--muted);
+        margin: 14px 0 6px;
+      }
+      input {
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #0f0f10;
+        color: var(--fg);
+        font: inherit;
+      }
+      input:focus {
+        outline: none;
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      .primary {
+        width: 100%;
+        margin-top: 18px;
+        padding: 11px 14px;
+        border-radius: 10px;
+        border: 0;
+        background: var(--accent);
+        color: #0b0b0c;
+        font-weight: 600;
+      }
+      .primary:disabled {
+        opacity: 0.6;
+        cursor: progress;
+      }
+      .ghost {
+        width: 100%;
+        margin-top: 10px;
+        padding: 11px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--fg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .ghost:hover {
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 20px 0 4px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        height: 1px;
+        flex: 1;
+        background: var(--line);
+      }
+      .msg {
+        margin-top: 14px;
+        font-size: 13px;
+        color: var(--muted);
+        min-height: 18px;
+      }
+      .msg.error {
+        color: #fca5a5;
+      }
+      .msg.ok {
+        color: #86efac;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 18px;
+        background: #0f0f10;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 4px;
+      }
+      .tabs button {
+        flex: 1;
+        padding: 8px;
+        border-radius: 9px;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .tabs button[aria-selected="true"] {
+        background: #1d1e21;
+        color: var(--fg);
+      }
+      .hidden {
+        display: none !important;
+      }
+      .who {
+        font-size: 14px;
+      }
+      .who strong {
+        display: block;
+        font-size: 15px;
+        margin-bottom: 2px;
+      }
+      .hint {
+        margin-top: 16px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .hint a {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <a class="brand" href="/"><img src="/icon-64.png" alt="" width="28" height="28" /> PixCode</a>
+      <section id="signed-out">
+        <h1>Sign in to PixCode</h1>
+        <p class="lead">
+          One account for remote control links, conversation sharing and desktop handoff.
+        </p>
+        <div class="tabs" role="tablist">
+          <button id="tab-signin" role="tab" aria-selected="true" type="button">Sign in</button>
+          <button id="tab-signup" role="tab" aria-selected="false" type="button">
+            Create account
+          </button>
+        </div>
+        <form id="auth-form" novalidate>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            minlength="8"
+            required
+          />
+          <button class="primary" id="submit" type="submit">Sign in</button>
+        </form>
+        <div class="divider">or continue with</div>
+        <button class="ghost" id="oauth-github" type="button">Continue with GitHub</button>
+        <button class="ghost" id="oauth-google" type="button">Continue with Google</button>
+        <p class="msg" id="message" role="status" aria-live="polite"></p>
+        <p class="hint">
+          By continuing you agree to the <a href="/terms">Terms</a> and
+          <a href="/privacy">Privacy Policy</a>.
+        </p>
+      </section>
+      <section id="signed-in" class="hidden">
+        <h1>You are signed in</h1>
+        <p class="lead">Use the button below to hand this session to the PixCode desktop app.</p>
+        <p class="who">
+          <strong id="account-email"></strong><span id="account-id" class="muted"></span>
+        </p>
+        <button class="primary" id="open-app" type="button">Open PixCode desktop</button>
+        <p class="hint">
+          Signing in connects the app automatically. If you opened this page on your own, open
+          PixCode and choose Sign in there first.
+        </p>
+        <button class="ghost" id="sign-out" type="button">Sign out</button>
+        <p class="msg" id="session-message" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <script src="/account.js" defer></script>
+  </body>
+</html>

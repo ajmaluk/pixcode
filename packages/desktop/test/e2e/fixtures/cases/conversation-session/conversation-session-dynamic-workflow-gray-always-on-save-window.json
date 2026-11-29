@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-save-window",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-save-window.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-save-window.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwf-save-window-title",
+      "description": "Case-local title-generation response for E2E_DWF_SAVE_WINDOW_BOUNDS's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_DWF_SAVE_WINDOW_BOUNDS's first send triggers the default title sidecar; fix the case-local title response and use that first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "dwf-save-window-skill",
+      "description": "Load the workflow Skill first to satisfy SaveWorkflow's real authorization precondition.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The old fixture skips Skill loading and is rejected by tool validation without showing the save dialog; a real Skill tool establishes the precondition."
+    },
+    {
+      "id": "dwf-save-window-save-call",
+      "description": "SaveWorkflow tool_use with an overlong description/arguments/script opens the save confirmation window.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The save confirmation dialog is opened only by the model calling SaveWorkflow; the oversized payload is the condition under test, and recorded replay cannot produce a deterministic length."
+    },
+    {
+      "id": "dwf-save-window-final",
+      "description": "Terminal text after denying the save.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Nothing is written to disk after rejection; the model returns final text based on the tool_result, and the spec uses this to confirm the turn settled."
+    }
+  ]
+}

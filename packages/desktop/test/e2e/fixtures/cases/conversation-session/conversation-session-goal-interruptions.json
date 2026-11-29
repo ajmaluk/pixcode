@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-goal-interruptions",
+  "spec": "./test/e2e/conversation-session/goals/conversation-session-goal-interruptions.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-goal-interruptions.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-goal-interruptions-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-goal-verifier-stop-continuation",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably put /goal into the verifier window so real model output does not miss the verifier precondition."
+    },
+    {
+      "id": "upstream-goal-verifier-stop-delayed",
+      "kind": "goal-verifier",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The verifier response stays incomplete until the app's real Stop cancels it; the observation window is not maintained by fixed delays."
+    },
+    {
+      "id": "upstream-goal-verifier-stop-next",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify a stopped verifier does not block the next plain user message."
+    },
+    {
+      "id": "upstream-goal-verifier-stop-next-verifier-passed",
+      "kind": "goal-verifier",
+      "source": "synthetic",
+      "timingPolicy": "fast-json",
+      "syntheticReason": "After the next plain round completes, the active goal may verify again; provide a passing response so the case settles naturally."
+    },
+    {
+      "id": "upstream-goal-verifier-compact-continuation",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably put the compact branch into the verifier stop window."
+    },
+    {
+      "id": "upstream-goal-verifier-compact-delayed",
+      "kind": "goal-verifier",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The verifier response stays incomplete until the app's real Stop cancels it; the observation window is not maintained by fixed delays."
+    },
+    {
+      "id": "upstream-goal-verifier-compact-summary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "A real replay compact takes only 38ms, so the test misses started; keep the summary stream open, confirm the started state, release it, and verify the same inputId completes with the summary continuing."
+    },
+    {
+      "id": "upstream-goal-verifier-compact-next",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify a plain user message after stopping the verifier can continue from the post-compact summary."
+    },
+    {
+      "id": "upstream-goal-verifier-compact-next-verifier-passed",
+      "kind": "goal-verifier",
+      "source": "synthetic",
+      "timingPolicy": "fast-json",
+      "syntheticReason": "After the next round following compact completes, the active goal may verify again; provide a passing response so the case settles naturally."
+    }
+  ]
+}

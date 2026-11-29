@@ -1,0 +1,7 @@
+name = "pixcode-site-static"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[[kv_namespaces]]
+binding = "SITE_KV"
+id = "e2aa8c3755454d3b95423e4ef0c16152"

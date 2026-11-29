@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-highspeed-card",
+  "spec": "./test/e2e/conversation-session/entitlements/conversation-session-highspeed-card.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-highspeed-card.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "highspeed-card-hit",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix responses for the first accelerated send and the next round after a tier change; assert the card-draw UI, config ACK gate, and actual request tier, replayed through the Coding Plan data-plane proxy without calling the real plan."
+    }
+  ]
+}

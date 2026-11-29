@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-remote-data-sync-scope-by-device",
+  "spec": "./test/e2e/conversation-session/remote/data-sync/conversation-session-remote-data-sync-scope-by-device.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "Verify data-sync settings, file push, and failure recovery; check results through real SSH/Docker reads and writes, with no model generation.",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-remote-data-sync-scope-by-device.json"
+  ],
+  "fileFixtures": [],
+  "requests": []
+}

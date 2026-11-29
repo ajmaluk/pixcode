@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-file-summary-cold-start",
+  "spec": "./test/e2e/conversation-session/history/conversation-session-file-summary-cold-start.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-file-summary-cold-start.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "file-summary-cold-start-e2e/summary.txt",
+      "source": "created-by-provider-tool",
+      "description": "The fixture drives a single Write to create a two-line file, producing the workspace checkpoint needed for cold hydration."
+    }
+  ],
+  "requests": [
+    {
+      "id": "file-summary-cold-start-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of cold-materialization semantics; a marker alone isolates the title request."
+    },
+    {
+      "id": "file-summary-cold-start-write",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real provider does not reliably choose a single Write; fix two lines of content for the exact +2/-0 assertion."
+    },
+    {
+      "id": "file-summary-cold-start-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final marker so model text variation does not disturb the cold-start summary assertion."
+    }
+  ]
+}

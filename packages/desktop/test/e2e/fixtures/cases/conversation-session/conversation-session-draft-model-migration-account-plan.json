@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-draft-model-migration-account-plan",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-draft-model-migration-account-plan.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-draft-model-migration-account-plan.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dmm09-title",
+      "description": "Title generation for the account-plan migration case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of the migration assertions; it only needs a stable reply."
+    },
+    {
+      "id": "dmm09-main",
+      "description": "DMM-09 first send after migration.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Only verify the actual request model after the account plan migration; model text settles with a fixed reply, and the real plan is not called."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+phase unphased
+lane main
+lane actor#1 "Reviewer" @6:24
+region seq#1 seq
+step ask#1 ask "Reviewer" @6:42 lane=actor#1 phase=unphased region=seq#1 always
+step hole#062accf6 hole "Verdict" @7:14 lane=main phase=unphased region=seq#1 always
+edge ask#1 -> hole#062accf6 data always exact
+sink hole#062accf6

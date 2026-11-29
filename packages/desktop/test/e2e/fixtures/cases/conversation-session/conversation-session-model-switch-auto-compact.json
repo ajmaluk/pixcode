@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-switch-auto-compact",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-switch-auto-compact.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-switch-auto-compact.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "title-e2e_auto_actions_",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the tool, queue, or compaction windows from the old replay; real commands, session state, and requests are still produced by the real Agent and UI."
+    },
+    {
+      "id": "model-switch-guard-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the tool, queue, or compaction windows from the old replay; real commands, session state, and requests are still produced by the real Agent and UI."
+    },
+    {
+      "id": "upstream-auto-actions-context-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the tool, queue, or compaction windows from the old replay; real commands, session state, and requests are still produced by the real Agent and UI."
+    },
+    {
+      "id": "upstream-auto-actions-compact-slow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Deterministically cover menu actions during compaction without depending on fixed response delays."
+    },
+    {
+      "id": "upstream-auto-actions-pending-text",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the tool, queue, or compaction windows from the old replay; real commands, session state, and requests are still produced by the real Agent and UI."
+    }
+  ]
+}

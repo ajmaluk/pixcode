@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-automation-cron-update",
+  "spec": "./test/e2e/conversation-session/automations/conversation-session-automation-cron-update.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-conversation-automation-cron-update-title",
+      "description": "Fixed title-generation response for the CronUpdate case so title requests do not accidentally match the main-flow fixture.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of CronUpdate product semantics; it only needs a stable reply."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_AUTOMATION_CRON_UPDATE"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-automation-cron-update-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Automation Cron Update E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":100,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":12,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-conversation-automation-cron-list-tool",
+      "description": "First segment response always calls CronList, requiring the later CronUpdate to use the automationId from the real query result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The real provider does not reliably call CronList first; this response fixes the query order to verify real ID propagation."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AUTOMATION_CRON_UPDATE"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_CRON_UPDATE_ORIGINAL_PROMPT"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_automation_cron_list",
+          "messageId": "msg_e2e_automation_cron_list",
+          "name": "CronList",
+          "input": {}
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-automation-cron-update-tool",
+      "description": "After the CronList result enters history, update the title, prompt, and 10:30 interval carrier every 200 days using the dynamically injected real automationId.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The dynamic ID comes from the real CronList tool_result; the fixed 200-day interval carrier patch verifies in-place updates and detail echo."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AUTOMATION_CRON_UPDATE", "E2E_CRON_UPDATE_ORIGINAL_PROMPT"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_CRON_UPDATE_UPDATED_PROMPT"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_automation_cron_update",
+          "messageId": "msg_e2e_automation_cron_update",
+          "name": "CronUpdate",
+          "input": {
+            "id": "{{latestAutomationId}}",
+            "cron": "30 10 * * *",
+            "intervalUnit": "daily",
+            "interval": 200,
+            "title": "E2E_CRON_UPDATE_UPDATED",
+            "prompt": "E2E_CRON_UPDATE_UPDATED_PROMPT"
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-automation-cron-update-compact",
+      "description": "When a tool result triggers auto compact, return a summary that keeps the case marker and updated definitions so the main turn can finish.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "CronList output significantly grows the context and triggers real auto compact; the fixed summary reliably keeps the facts the final matcher needs."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AUTOMATION_CRON_UPDATE", "CRITICAL: Respond with TEXT ONLY"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-automation-cron-update-compact",
+          "inputTokens": 256,
+          "outputTokens": 40,
+          "text": "<analysis>CronList and CronUpdate completed successfully.</analysis>\n\n<summary>E2E_AUTOMATION_CRON_UPDATE updated the existing automation to E2E_CRON_UPDATE_UPDATED with prompt E2E_CRON_UPDATE_UPDATED_PROMPT and an every-200-days schedule at 10:30.</summary>"
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-automation-cron-update-final",
+      "description": "After the successful CronUpdate result enters history, return short plain text to settle the round.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The final reply only ends the case and verifies no text fenced code block is generated."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AUTOMATION_CRON_UPDATE", "E2E_CRON_UPDATE_UPDATED_PROMPT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-automation-cron-update-final",
+          "inputTokens": 220,
+          "outputTokens": 8,
+          "text": "E2E_CRON_UPDATE_DONE"
+        }
+      }
+    }
+  ]
+}

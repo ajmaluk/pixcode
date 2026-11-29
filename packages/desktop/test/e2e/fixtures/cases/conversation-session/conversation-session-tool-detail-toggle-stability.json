@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-tool-detail-toggle-stability",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-tool-detail-toggle-stability.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-tool-detail-toggle-stability.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-tool-detail-toggle-stability",
+      "source": "created-by-spec",
+      "description": "The P08 spec creates independent sandbox files for two consecutive Reads and deletes them afterward."
+    }
+  ],
+  "requests": [
+    {
+      "id": "upstream-tool-detail-toggle-read-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Deterministically trigger two consecutive Reads to verify cross-type summary group open/close and the real Read row, without generating Explore tool identity."
+    },
+    {
+      "id": "upstream-tool-detail-toggle-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "End the current turn stably after the tool result is fed back so the test observes only the expand/collapse geometry of completed details."
+    }
+  ]
+}

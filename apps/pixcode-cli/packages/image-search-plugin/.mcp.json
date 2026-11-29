@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "image_search": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${PIXCODE_PLUGIN_ROOT}/dist/mcp/server.js"],
+      "timeoutMs": 30000
+    }
+  }
+}

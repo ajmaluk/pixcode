@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-compact-stream-fallback",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-compact-stream-fallback.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-compact-stream-fallback.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "compact-stream-fallback-title",
+      "description": "Case-local title response for the first send of the compact stream fallback seed.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first send triggers the title sidecar; fix the title response and use a case marker to isolate cross-case matching."
+    },
+    {
+      "id": "compact-stream-fallback-seed",
+      "description": "Form stable compactable history.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The transport fallback gate only needs one completed history; fixed text avoids real provider drift."
+    },
+    {
+      "id": "compact-stream-fallback-stream-failure",
+      "description": "Deterministic non-retryable failure for compact's first stream request.",
+      "kind": "fault",
+      "source": "synthetic",
+      "timingPolicy": "fault-stream",
+      "syntheticReason": "The fixture matches only when the compact body explicitly contains stream:true, reliably proving stream-first; the 404 prevents adapter retries from amplifying."
+    },
+    {
+      "id": "compact-stream-fallback-non-stream-success",
+      "description": "Successful non-stream JSON fallback response for the same logical compact attempt.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The fixture explicitly excludes stream:true to prove non-stream is entered only after the first leg fails, and fixes the summary to verify the final success marker."
+    }
+  ]
+}

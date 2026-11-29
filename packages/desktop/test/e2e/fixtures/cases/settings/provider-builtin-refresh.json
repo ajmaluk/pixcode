@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "caseName": "provider-builtin-refresh",
+  "spec": "./test/e2e/settings/providers/provider-builtin-refresh.test.ts",
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "runtime-generated",
+      "path": ".pixcode-e2e/builtin-refresh",
+      "purpose": "Tests the versioned Release, CA, and network evidence of the HTTPS proxy; it does not overwrite the product Active directly. Both model responses are served by a local HTTP server inside the case and do not depend on the shared replay fixture."
+    }
+  ],
+  "requests": [
+    {
+      "id": "E2E_BUILTIN_REFRESH_OLD",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real connection test sends E2E_BUILTIN_REFRESH_MODEL and asserts top_p=0.17 for the old Built-in; the local server always returns ok without accessing a paid model."
+    },
+    {
+      "id": "E2E_BUILTIN_REFRESH_NEW",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After refreshing the settings page, really creates the model again and asserts top_p=0.37 for the same model; only responses are substituted, without mocking the Registry, downloader, or Model."
+    }
+  ]
+}

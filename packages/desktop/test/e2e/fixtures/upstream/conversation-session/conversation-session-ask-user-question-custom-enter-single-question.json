@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ask-user-question-custom-enter-single-question",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-ask-user-question-custom-enter-single-question.test.ts",
+  "fixtures": [
+    {
+      "id": "conversation-session-ask-user-question-custom-enter-single-question-title-sidecar",
+      "description": "Title sidecar response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-conversation-ask-user-question-custom-enter-single-question-call",
+      "description": "AskUserQuestion custom Enter single-question probe: first round returns a single-question Q&A tool call.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably create a single-question AskUserQuestion wait state to check whether custom input Enter submits directly in the single-question case."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_ASK_USER_QUESTION_CUSTOM_ENTER_SINGLE"],
+        "bodyIncludes": [
+          "E2E_ASK_USER_QUESTION_CUSTOM_ENTER_SINGLE",
+          "E2E_ASK_USER_QUESTION_ENTER_SINGLE_QUESTION",
+          "E2E_ASK_USER_QUESTION_ENTER_SINGLE_TOOL"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_ask_user_question_custom_enter_single",
+          "name": "AskUserQuestion",
+          "input": {
+            "questions": [
+              {
+                "question": "E2E_ASK_USER_QUESTION_ENTER_SINGLE_QUESTION: choose the single answer?",
+                "header": "E2E",
+                "options": [
+                  {
+                    "label": "Use single default",
+                    "description": "Continue the e2e run with the single default answer."
+                  },
+                  {
+                    "label": "Use single fallback",
+                    "description": "Continue the e2e run with the single fallback answer."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-ask-user-question-custom-enter-single-question-final",
+      "description": "AskUserQuestion custom Enter single-question probe: final reply after the single answer enters the next model request.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "This response proves the single-question custom-input Enter was submitted to the agent and lets the UI assert the answered record."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_ASK_USER_QUESTION_ENTER_SINGLE_ANSWER",
+          "E2E_ASK_USER_QUESTION_ENTER_SINGLE_TOOL",
+          "toolu_e2e_ask_user_question_custom_enter_single"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "upstream-e2e-ok"
+      }
+    }
+  ]
+}

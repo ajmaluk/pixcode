@@ -1,0 +1,11 @@
+/* Electron's transparent root surface does not set the color-scheme, causing dark previews to still show the white native menu.
+ * Only apply the .dark class for media reuse with native controls to avoid changing the page surface and thumbnails without controls. */
+video[controls],
+audio[controls] {
+  color-scheme: light;
+}
+
+.dark video[controls],
+.dark audio[controls] {
+  color-scheme: dark;
+}

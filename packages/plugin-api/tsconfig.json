@@ -1,0 +1,19 @@
+{
+  // Type checking: tsc -b writes declarations to out/tsc (excluded from packed dist). Example plugins moved to the marketplace repo and install published packages from npm.
+  // Both protocol entrypoints resolve to shared source via paths (no workspace dependency, see §17.9); shared is replaced with its declarations via project reference.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "out/tsc",
+    "tsBuildInfoFile": "out/tsc/tsconfig.tsbuildinfo",
+    // Referenced session-control contract source uses AbortSignal, so include the DOM lib.
+    "lib": ["es2024", "dom"],
+    "types": [],
+    "paths": {
+      "@pixcode/shared/extension-host": ["../shared/src/extension-host/index.ts"],
+      "@pixcode/shared/pixcode-protocol-v4": ["../shared/src/pixcode-protocol-v4/index.ts"]
+    }
+  },
+  "include": ["src"],
+  "references": [{ "path": "../shared" }]
+}

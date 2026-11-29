@@ -1,0 +1,986 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-local-config-runtime-usage",
+  "spec": "./test/e2e/conversation-session/runtime/conversation-session-local-config-runtime-usage.test.ts",
+  "fixtures": [
+    {
+      "id": "dsync-18-title",
+      "description": "Title generation for each task's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of the availability assertions; it only needs to keep the task row stable."
+      },
+      "maxMatches": 20,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["Generate a concise title", "E2E_DSYNC_18_LOCAL_RUNTIME"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-title\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"{\\\"title\\\":\\\"DSYNC 18 local runtime\\\"}\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-title\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-subagent-reply",
+      "description": "The subagent runs with the newly created definition: reply with the completion marker when the system prompt contains the subagent body.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the subagent reply to prove this machine uses the newly created subagent definition."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_AGENT_TASK"],
+        "bodyIncludes": ["E2E_DSYNC_18_AGENT_BODY"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-subagent\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"E2E_DSYNC_18_AGENT_DONE\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-subagent\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-subagent-wrong-profile",
+      "description": "The subagent request does not carry the newly created definition body.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "When the definition is missing, get an assertable error reply instead of a replay miss."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_AGENT_TASK"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-subagent-wrong\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"E2E_DSYNC_18_AGENT_WRONG_PROFILE\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-subagent-wrong\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-skill_existing-final",
+      "description": "Final reply after the Skill tool result returns.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME", "call_dsync18_skill_existing"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_AGENT_EXISTING:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_MCP:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_INLINE:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_MARKET:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_SKILL_NEW:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_AGENT:"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-SKILL_EXISTING-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_SKILL_EXISTING_DONE\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-SKILL_EXISTING-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-agent_existing-final",
+      "description": "Final reply after the Agent tool result returns.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME", "call_dsync18_agent_existing"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_MCP:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_INLINE:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_MARKET:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_SKILL_NEW:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_AGENT:"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-AGENT_EXISTING-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_AGENT_EXISTING_DONE\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-AGENT_EXISTING-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-mcp-final",
+      "description": "Final reply after the mcp__e2e-dsync-18-mcp__marker tool result returns.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME", "call_dsync18_mcp"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_INLINE:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_MARKET:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_SKILL_NEW:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_AGENT:"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-MCP-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_MCP_DONE\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-MCP-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-inline-final",
+      "description": "Final reply after the mcp__plugin_e2e-dsync-18-inline_rt__marker tool result returns.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME", "call_dsync18_inline"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_MARKET:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_SKILL_NEW:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_AGENT:"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-INLINE-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_INLINE_DONE\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-INLINE-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-market-final",
+      "description": "Final reply after the mcp__plugin_e2e-plugin-lifecycle_lifecycle__version_marker tool result returns.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME", "call_dsync18_market"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_SKILL_NEW:",
+          "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_AGENT:"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-MARKET-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_MARKET_DONE\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-MARKET-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-skill_new-final",
+      "description": "Final reply after the Skill tool result returns.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME", "call_dsync18_skill_new"],
+        "bodyExcludes": ["Generate a concise title", "E2E_DSYNC_18_LOCAL_RUNTIME_RUN_AGENT:"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-SKILL_NEW-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_SKILL_NEW_DONE\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-SKILL_NEW-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-agent-final",
+      "description": "Final reply after the Agent tool result returns.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the final reply to close this round's tool calls; exclude later RUN rounds so historical call IDs do not match by mistake."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME", "call_dsync18_agent"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-AGENT-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_AGENT_DONE\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-AGENT-final\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-skill_existing-call",
+      "description": "Call Skill when the model request exposes the newly created content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_SKILL_EXISTING:"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_skill_existing"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-SKILL_EXISTING-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-SKILL_EXISTING-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_dsync18_skill_existing\",\"type\":\"function\",\"function\":{\"name\":\"Skill\",\"arguments\":\"{\\\"skill\\\":\\\"e2e-dsync-18-skill\\\"}\"}}]},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-SKILL_EXISTING-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-skill_existing-not-exposed",
+      "description": "The model request does not expose the newly created content required by Skill.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_SKILL_EXISTING:"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_skill_existing"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-SKILL_EXISTING-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_SKILL_EXISTING_NOT_EXPOSED\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-SKILL_EXISTING-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-agent_existing-call",
+      "description": "Call Agent when the model request exposes the newly created content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_AGENT_EXISTING:"],
+        "bodyIncludes": ["E2E_DSYNC_18_AGENT_DESC"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_agent_existing"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-AGENT_EXISTING-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-AGENT_EXISTING-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_dsync18_agent_existing\",\"type\":\"function\",\"function\":{\"name\":\"Agent\",\"arguments\":\"{\\\"description\\\":\\\"dsync18 subagent\\\",\\\"prompt\\\":\\\"E2E_DSYNC_18_AGENT_TASK: Only reply with E2E_DSYNC_18_AGENT_DONE\\\",\\\"subagent_type\\\":\\\"e2e-dsync-18-agent\\\"}\"}}]},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-AGENT_EXISTING-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-agent_existing-not-exposed",
+      "description": "The model request does not expose the newly created content required by Agent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_AGENT_EXISTING:"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_agent_existing"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-AGENT_EXISTING-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_AGENT_EXISTING_NOT_EXPOSED\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-AGENT_EXISTING-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-mcp-call",
+      "description": "Call mcp__e2e-dsync-18-mcp__marker when the model request exposes the newly created content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_MCP:"],
+        "bodyIncludes": ["mcp__e2e-dsync-18-mcp__marker"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_mcp"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-MCP-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-MCP-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_dsync18_mcp\",\"type\":\"function\",\"function\":{\"name\":\"mcp__e2e-dsync-18-mcp__marker\",\"arguments\":\"{}\"}}]},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-MCP-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-mcp-not-exposed",
+      "description": "The model request does not expose the newly created content required by mcp__e2e-dsync-18-mcp__marker.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_MCP:"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_mcp"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-MCP-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_MCP_NOT_EXPOSED\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-MCP-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-inline-call",
+      "description": "Call mcp__plugin_e2e-dsync-18-inline_rt__marker when the model request exposes the newly created content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_INLINE:"],
+        "bodyIncludes": ["mcp__plugin_e2e-dsync-18-inline_rt__marker"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_inline"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-INLINE-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-INLINE-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_dsync18_inline\",\"type\":\"function\",\"function\":{\"name\":\"mcp__plugin_e2e-dsync-18-inline_rt__marker\",\"arguments\":\"{}\"}}]},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-INLINE-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-inline-not-exposed",
+      "description": "The model request does not expose the newly created content required by mcp__plugin_e2e-dsync-18-inline_rt__marker.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_INLINE:"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_inline"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-INLINE-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_INLINE_NOT_EXPOSED\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-INLINE-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-market-call",
+      "description": "Call mcp__plugin_e2e-plugin-lifecycle_lifecycle__version_marker when the model request exposes the newly created content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_MARKET:"],
+        "bodyIncludes": ["mcp__plugin_e2e-plugin-lifecycle_lifecycle__version_marker"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_market"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-MARKET-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-MARKET-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_dsync18_market\",\"type\":\"function\",\"function\":{\"name\":\"mcp__plugin_e2e-plugin-lifecycle_lifecycle__version_marker\",\"arguments\":\"{}\"}}]},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-MARKET-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-market-not-exposed",
+      "description": "The model request does not expose the newly created content required by mcp__plugin_e2e-plugin-lifecycle_lifecycle__version_marker.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_MARKET:"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_market"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-MARKET-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_MARKET_NOT_EXPOSED\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-MARKET-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-skill_new-call",
+      "description": "Call Skill when the model request exposes the newly created content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_SKILL_NEW:"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_skill_new"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-SKILL_NEW-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-SKILL_NEW-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_dsync18_skill_new\",\"type\":\"function\",\"function\":{\"name\":\"Skill\",\"arguments\":\"{\\\"skill\\\":\\\"e2e-dsync-18-skill\\\"}\"}}]},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-SKILL_NEW-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-skill_new-not-exposed",
+      "description": "The model request does not expose the newly created content required by Skill.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_SKILL_NEW:"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_skill_new"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-SKILL_NEW-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_SKILL_NEW_NOT_EXPOSED\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-SKILL_NEW-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-agent-call",
+      "description": "Call Agent when the model request exposes the newly created content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Fix the tool call to check whether the newly created content really executes on this machine."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_AGENT:"],
+        "bodyIncludes": ["E2E_DSYNC_18_AGENT_DESC"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_agent"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-AGENT-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-AGENT-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_dsync18_agent\",\"type\":\"function\",\"function\":{\"name\":\"Agent\",\"arguments\":\"{\\\"description\\\":\\\"dsync18 subagent\\\",\\\"prompt\\\":\\\"E2E_DSYNC_18_AGENT_TASK: Only reply with E2E_DSYNC_18_AGENT_DONE\\\",\\\"subagent_type\\\":\\\"e2e-dsync-18-agent\\\"}\"}}]},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-AGENT-call\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-run-agent-not-exposed",
+      "description": "The model request does not expose the newly created content required by Agent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "When the newly created content is not visible, return an assertable reply instead of a replay miss."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_RUN_AGENT:"],
+        "bodyExcludes": ["Generate a concise title", "call_dsync18_agent"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-AGENT-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_RUN_AGENT_NOT_EXPOSED\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-AGENT-not-exposed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-first-turn",
+      "description": "Task A's first send before creating the new config (control group).",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Create a local session that existed before the config change."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_A_FIRST_PROMPT"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-first\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_LOCAL_RUNTIME_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-first\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-draft-subagent",
+      "description": "Probe round DRAFT_SUBAGENT: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_DRAFT_SUBAGENT:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-DRAFT_SUBAGENT\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_DRAFT_SUBAGENT_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-DRAFT_SUBAGENT\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-draft-subagent-2",
+      "description": "Probe round DRAFT_SUBAGENT_2: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_DRAFT_SUBAGENT_2:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-DRAFT_SUBAGENT_2\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_DRAFT_SUBAGENT_2_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-DRAFT_SUBAGENT_2\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-existing-subagent",
+      "description": "Probe round EXISTING_SUBAGENT: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_EXISTING_SUBAGENT:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-EXISTING_SUBAGENT\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_EXISTING_SUBAGENT_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-EXISTING_SUBAGENT\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-draft-mcp",
+      "description": "Probe round DRAFT_MCP: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_DRAFT_MCP:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-DRAFT_MCP\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_DRAFT_MCP_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-DRAFT_MCP\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-existing-mcp",
+      "description": "Probe round EXISTING_MCP: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_EXISTING_MCP:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-EXISTING_MCP\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_EXISTING_MCP_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-EXISTING_MCP\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-draft-hook",
+      "description": "Probe round DRAFT_HOOK: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_DRAFT_HOOK:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-DRAFT_HOOK\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_DRAFT_HOOK_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-DRAFT_HOOK\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-existing-hook",
+      "description": "Probe round EXISTING_HOOK: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_EXISTING_HOOK:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-EXISTING_HOOK\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_EXISTING_HOOK_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-EXISTING_HOOK\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-draft-skill",
+      "description": "Probe round DRAFT_SKILL: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_DRAFT_SKILL:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-DRAFT_SKILL\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_DRAFT_SKILL_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-DRAFT_SKILL\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-existing-skill",
+      "description": "Probe round EXISTING_SKILL: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_EXISTING_SKILL:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-EXISTING_SKILL\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_EXISTING_SKILL_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-EXISTING_SKILL\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-draft-inline",
+      "description": "Probe round DRAFT_INLINE: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_DRAFT_INLINE:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-DRAFT_INLINE\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_DRAFT_INLINE_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-DRAFT_INLINE\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-existing-inline",
+      "description": "Probe round EXISTING_INLINE: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_EXISTING_INLINE:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-EXISTING_INLINE\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_EXISTING_INLINE_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-EXISTING_INLINE\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-existing-market",
+      "description": "Probe round EXISTING_MARKET: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_EXISTING_MARKET:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-EXISTING_MARKET\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_EXISTING_MARKET_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-EXISTING_MARKET\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-probe-new",
+      "description": "Probe round NEW: reply with fixed text only; use the model request to determine visible content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The probe only needs to complete one round; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_LOCAL_RUNTIME_PROBE_NEW:"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-probe-NEW\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_PROBE_NEW_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-probe-NEW\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-command-draft",
+      "description": "Command round DRAFT: check whether /command expands into the command body.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Command expansion happens in the CLI; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_CMD_DRAFT"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-command-DRAFT\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_CMD_DRAFT_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-command-DRAFT\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-command-existing",
+      "description": "Command round EXISTING: check whether /command expands into the command body.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Command expansion happens in the CLI; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_CMD_EXISTING"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-command-EXISTING\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_CMD_EXISTING_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-command-EXISTING\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "dsync-18-command-new",
+      "description": "Command round NEW: check whether /command expands into the command body.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Command expansion happens in the CLI; the assertion reads this round's model request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_DSYNC_18_CMD_NEW"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"dsync-18-command-NEW\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DSYNC_18_CMD_NEW_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"dsync-18-command-NEW\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dsync-18-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

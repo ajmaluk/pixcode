@@ -1,0 +1,342 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-permission",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-v4-permission.test.ts",
+  "fixtures": [
+    {
+      "id": "v4-permission-title",
+      "description": "Case-local title-generation response for E2E_V4_PERMISSION_WRITE's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "E2E_V4_PERMISSION_WRITE's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_V4_PERMISSION_WRITE"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-permission-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"V4 Permission E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "v4-permission-write-call",
+      "description": "M4 resolveInteraction gate: Write tool_use triggering the permission dialog in default mode.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Write is a destructive tool requiring approval, used to verify the v4 forward resolveInteraction command closing the reverse permission request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_V4_PERMISSION_WRITE"],
+        "bodyIncludes": ["E2E_V4_PERMISSION_WRITE"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_v4_permission_write",
+          "name": "Write",
+          "input": {
+            "file_path": "{{e2eRuntimeRoot}}/conversation-session-v4-permission/write-output.txt",
+            "content": "E2E_V4_PERMISSION_RESULT\n"
+          }
+        }
+      }
+    },
+    {
+      "id": "v4-permission-final",
+      "description": "M4 resolveInteraction gate: tool_result fed back after approval → final text.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "After permission approval the tool executes successfully, and the model produces terminal text from the tool_result."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_V4_PERMISSION_WRITE", "toolu_v4_permission_write"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-permission-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "V4_PERMISSION_DONE"
+        }
+      }
+    },
+    {
+      "id": "v4-permission-allow-feedback-title",
+      "description": "Title-generation response for the Allow once with feedback case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "A distinct prompt marker isolates the allow path."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_V4_PERMISSION_ALLOW_FEEDBACK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-permission-allow-feedback-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"V4 Permission Allow Feedback E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "v4-permission-allow-feedback-call",
+      "description": "First-send Write tool_use for the Allow once with feedback case.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify entering feedback does not change the allow decision."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_V4_PERMISSION_ALLOW_FEEDBACK"],
+        "bodyIncludes": ["E2E_V4_PERMISSION_ALLOW_FEEDBACK"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_v4_permission_allow_feedback",
+          "name": "Write",
+          "input": {
+            "file_path": "{{e2eRuntimeRoot}}/conversation-session-v4-permission/allow-feedback-output.txt",
+            "content": "E2E_V4_PERMISSION_ALLOW_FEEDBACK_RESULT\n"
+          }
+        }
+      }
+    },
+    {
+      "id": "v4-permission-allow-feedback-final",
+      "description": "Terminal response after Allow once with feedback.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify the allow path continues execution and does not feed back the feedback."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_V4_PERMISSION_ALLOW_FEEDBACK", "toolu_v4_permission_allow_feedback"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "This note must be ignored when allowing the tool."
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-permission-allow-feedback-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "V4_PERMISSION_ALLOW_FEEDBACK_DONE"
+        }
+      }
+    },
+    {
+      "id": "v4-permission-deny-title",
+      "description": "Title-generation response for the Deny with feedback case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Deny with feedback uses a distinct prompt marker so it does not reuse the approval path's provider fixture."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_V4_PERMISSION_DENY_FEEDBACK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-permission-deny-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"V4 Permission Deny E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "v4-permission-deny-call",
+      "description": "First-send Write tool_use for each of the Enter / confirm Deny-with-feedback cases; excludes the tool_result continuation.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The Write permission request verifies a feedback denial does not execute the tool."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_V4_PERMISSION_DENY_FEEDBACK"],
+        "bodyIncludes": ["E2E_V4_PERMISSION_DENY_FEEDBACK"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_v4_permission_deny_feedback"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_v4_permission_deny_feedback",
+          "name": "Write",
+          "input": {
+            "file_path": "{{e2eRuntimeRoot}}/conversation-session-v4-permission/deny-output.txt",
+            "content": "E2E_V4_PERMISSION_DENY_RESULT\n"
+          }
+        }
+      }
+    },
+    {
+      "id": "v4-permission-deny-final",
+      "description": "Closing response for the provider-visible denied tool_result after Deny with feedback.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The feedback must enter the provider continuation together with the same denied tool_result."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_V4_PERMISSION_DENY_FEEDBACK",
+          "toolu_v4_permission_deny_feedback",
+          "The user doesn't want to proceed with this tool use",
+          "To tell you how to proceed, the user said:",
+          "Do not write the file"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-permission-deny-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "V4_PERMISSION_DENY_DONE"
+        }
+      }
+    },
+    {
+      "id": "v4-permission-deny-blank-title",
+      "description": "Title-generation response for the blank-feedback denial case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "A distinct prompt marker isolates the blank-feedback path."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_V4_PERMISSION_DENY_BLANK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-permission-deny-blank-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"V4 Permission Blank Deny E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "v4-permission-deny-blank-call",
+      "description": "First-send Write tool_use for the blank-feedback denial case.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify blank feedback falls back to the base Deny text."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_V4_PERMISSION_DENY_BLANK"],
+        "bodyIncludes": ["E2E_V4_PERMISSION_DENY_BLANK"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_v4_permission_deny_blank",
+          "name": "Write",
+          "input": {
+            "file_path": "{{e2eRuntimeRoot}}/conversation-session-v4-permission/deny-blank-output.txt",
+            "content": "E2E_V4_PERMISSION_DENY_BLANK_RESULT\n"
+          }
+        }
+      }
+    },
+    {
+      "id": "v4-permission-deny-blank-final",
+      "description": "Closing response with the base Deny text after blank-feedback denial.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The provider-visible tool_result should not contain the feedback suffix."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_V4_PERMISSION_DENY_BLANK",
+          "toolu_v4_permission_deny_blank",
+          "The user doesn't want to proceed with this tool use",
+          "The tool use was rejected",
+          "STOP what you are doing and wait for the user to tell you how to proceed."
+        ],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "To tell you how to proceed, the user said:"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-permission-deny-blank-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "V4_PERMISSION_DENY_BLANK_DONE"
+        }
+      }
+    }
+  ]
+}

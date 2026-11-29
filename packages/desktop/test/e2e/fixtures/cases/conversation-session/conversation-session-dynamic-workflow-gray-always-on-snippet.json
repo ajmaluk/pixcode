@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-snippet",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-snippet.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-snippet.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwy-title",
+      "description": "Case-local title-generation response for each E2E_DWY_ session's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Each session's E2E_DWY_ first send triggers the default title sidecar; fix the case-local title response and use a marker to isolate cross-case matching."
+    },
+    {
+      "id": "dwy-value-skill",
+      "description": "DWY-01: load the workflow Skill first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-value-eval",
+      "description": "DWY-01: read-only snippet: two log lines, returns an object.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-value-empty",
+      "description": "DWY-01: snippet that only writes logs and has no return value.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-value-final",
+      "description": "E2E_DWY_VALUE_START: closing after the tool result returns to the model.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-fail-skill",
+      "description": "DWY-02: load the workflow Skill first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-fail-throw",
+      "description": "DWY-02: snippet that writes one log line then throws.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-fail-compile",
+      "description": "DWY-02: uses agent(), which the snippet facade lacks; fails to compile.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-fail-large",
+      "description": "DWY-02: return value exceeds 256KB.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-fail-outside",
+      "description": "DWY-02: files.read reads a file outside the workspace.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-fail-timeout",
+      "description": "DWY-02: infinite loop hits the 1000ms wall clock (the smallest allowed value).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-fail-final",
+      "description": "E2E_DWY_FAIL_START: closing after the tool result returns to the model.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-gate-eval-1",
+      "description": "DWY-03: call the snippet without loading the Skill (with world.run; if it runs, a dialog appears and writes a file).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-gate-skill",
+      "description": "DWY-03: after the skill-gate denial, load the Skill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-gate-eval-2",
+      "description": "DWY-03: after loading the Skill, resend the same snippet; the confirmation gate asks.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-gate-final",
+      "description": "E2E_DWY_GATE_START: closing after the tool result returns to the model.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-running-skill",
+      "description": "DWY-04: load the workflow Skill first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-running-eval",
+      "description": "DWY-04: snippet waits on a gate file and stays running.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-running-final",
+      "description": "E2E_DWY_RUNNING_START: closing after the tool result returns to the model.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-path-skill",
+      "description": "DWY-05: load the workflow Skill first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-path-ok",
+      "description": "DWY-05: submit a runnable snippet file by path.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-path-bad",
+      "description": "DWY-05: submit a snippet file by path that fails to compile.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-path-missing",
+      "description": "DWY-05: path points to a nonexistent file.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-path-both",
+      "description": "DWY-05: both code and path are provided.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-path-neither",
+      "description": "DWY-05: neither code nor path is provided.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    },
+    {
+      "id": "dwy-path-final",
+      "description": "E2E_DWY_PATH_START: closing after the tool result returns to the model.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Snippet tools are triggered only by the model's Skill / EvalWorkflowSnippet choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, snippet compilation, sandbox execution, world reads/writes, the confirmation gate, and tool results all go through the product pipeline."
+    }
+  ]
+}

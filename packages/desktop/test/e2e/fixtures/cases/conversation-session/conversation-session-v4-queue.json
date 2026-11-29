@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-queue",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-v4-queue.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-queue.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-queue-title",
+      "description": "Case-local title-generation response for the E2E_V4_QUEUE_SLOW first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_QUEUE_SLOW's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-queue-slow-turn",
+      "description": "M4/B09 queue gate: stay running to verify authoritative deletion, frozen editing, and in-place replacement.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Use a stable running window to build the queue, with stop to enter held; verify the CLI authoritative projection of delete/reorder and that the frozen edit enters the initiator's composer after the lock ACK and submits an in-place replacement."
+    }
+  ]
+}

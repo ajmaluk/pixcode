@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-composer-compression",
+  "spec": "./test/e2e/conversation-session/composer/conversation-session-composer-compression.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-composer-compression.json"
+  ],
+  "fileFixtures": [],
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "Pure UI model selection and window resizing without sending a prompt; the provider is prepared in an isolated HOME via the regular Personal Config.",
+  "requests": []
+}

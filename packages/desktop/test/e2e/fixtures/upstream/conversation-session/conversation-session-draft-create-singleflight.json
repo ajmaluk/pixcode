@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-draft-create-singleflight",
+  "spec": "./test/e2e/conversation-session/composer/conversation-session-draft-create-singleflight.test.ts",
+  "fixtures": [
+    {
+      "id": "conversation-session-draft-create-singleflight-title-sidecar",
+      "description": "Title sidecar response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "draft-singleflight",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Verify the first-send race while prewarm creation is in flight; the model only completes the real send and detail binding."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_DRAFT_SINGLEFLIGHT_"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "draft-singleflight",
+          "inputTokens": 128,
+          "outputTokens": 12,
+          "text": "draft-singleflight-ok"
+        }
+      }
+    }
+  ]
+}

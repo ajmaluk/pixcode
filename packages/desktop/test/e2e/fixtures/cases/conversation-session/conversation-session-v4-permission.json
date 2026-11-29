@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-permission",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-v4-permission.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-permission.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-v4-permission/write-output.txt",
+      "source": "created-by-provider-tool",
+      "description": "The spec creates the parent directory; the fixture drives the Write tool to create the target file and complete the permission approval round."
+    },
+    {
+      "path": ".pixcode-e2e/conversation-session-v4-permission/allow-feedback-output.txt",
+      "source": "created-by-provider-tool",
+      "description": "Write tool output for the allowed path; used to confirm Allow once carries no feedback."
+    },
+    {
+      "path": ".pixcode-e2e/conversation-session-v4-permission/deny-blank-output.txt",
+      "source": "created-by-provider-tool",
+      "description": "Target file for the blank-feedback deny path; it must never exist."
+    }
+  ],
+  "requests": [
+    {
+      "id": "v4-permission-title",
+      "description": "Case-local title-generation response for the E2E_V4_PERMISSION_WRITE first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_PERMISSION_WRITE's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-permission-write-call",
+      "description": "M4 resolveInteraction gate: Write tool_use triggers the permission popup in default mode.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Write is a destructive tool requiring approval, used to verify the v4 forward resolveInteraction command closing the reverse permission request."
+    },
+    {
+      "id": "v4-permission-final",
+      "description": "M4 resolveInteraction gate: after approval the tool_result feeds back -> final text.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After permission approval the tool executes successfully, and the model produces terminal text from the tool_result."
+    },
+    {
+      "id": "v4-permission-allow-feedback-title",
+      "description": "Title-generation response for the Allow once with feedback case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A distinct prompt marker isolates the allow path."
+    },
+    {
+      "id": "v4-permission-allow-feedback-call",
+      "description": "Write tool_use on the first send of the Allow once with feedback case.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify entering feedback does not change the allow decision."
+    },
+    {
+      "id": "v4-permission-allow-feedback-final",
+      "description": "Final response after Allow once with feedback.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the allow path continues execution and does not feed back the feedback."
+    },
+    {
+      "id": "v4-permission-deny-title",
+      "description": "Title-generation response for the Deny with feedback case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deny with feedback uses a distinct prompt marker so it does not reuse the approval path's provider fixture."
+    },
+    {
+      "id": "v4-permission-deny-call",
+      "description": "Write tool_use on the first send of the Deny with feedback case.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The Write permission request verifies a feedback denial does not execute the tool."
+    },
+    {
+      "id": "v4-permission-deny-final",
+      "description": "Closing response for the provider-visible denied tool_result after Deny with feedback.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The feedback must enter the provider continuation together with the same denied tool_result."
+    },
+    {
+      "id": "v4-permission-deny-blank-title",
+      "description": "Title-generation response for the blank-feedback deny case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A distinct prompt marker isolates the blank-feedback path."
+    },
+    {
+      "id": "v4-permission-deny-blank-call",
+      "description": "Write tool_use on the first send of the blank-feedback deny case.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify blank feedback falls back to the base Deny text."
+    },
+    {
+      "id": "v4-permission-deny-blank-final",
+      "description": "Closing response with the base Deny text after a blank-feedback denial.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The provider-visible tool_result should not contain the feedback suffix."
+    }
+  ]
+}

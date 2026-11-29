@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "caseName": "highspeed-owner-ui-race",
+  "spec": "./test/e2e/coding-plan/highspeed/highspeed-owner-ui-race.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/auth-config/highspeed-owner-ui-race.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "highspeed-owner-ui-race",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Completes a real CLI turn with a fixed reasoning response; verifies that a stale HTTP response cannot release the new session query placeholder, without calling the real plan."
+    }
+  ]
+}

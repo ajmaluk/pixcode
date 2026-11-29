@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ssh-remote-settings-overlay-sidebar-status",
+  "spec": "./test/e2e/conversation-session/remote/configuration/conversation-session-ssh-remote-settings-overlay-sidebar-status.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ssh-remote-settings-overlay-sidebar-status.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "ssh-settings-overlay-title",
+      "description": "Title helper response for the SSH settings overlay.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title content is not part of the sidebar-state assertion; it only needs a stable task row."
+    },
+    {
+      "id": "ssh-settings-overlay-a-first",
+      "description": "Workspace A first-send response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "slow-stream",
+      "syntheticReason": "Stably create a remote task and let the first send return to idle."
+    },
+    {
+      "id": "ssh-settings-overlay-a-follow",
+      "description": "After the follow-up writes the first stream chunk, wait for the settings toggle page and running-state assertions, then release explicitly to end the task.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Ensure the settings overlay opens and closes while the remote task runs; after release, verify the sidebar subscription closes correctly."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-queue-selection",
+  "spec": "./test/e2e/conversation-session/remote/execution/conversation-session-r3-queue-selection.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-queue-selection.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-queue-title",
+      "description": "Title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the assertion"
+    },
+    {
+      "id": "r3-queue-slow",
+      "description": "Model A slow turn",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Switching needs a running window"
+    },
+    {
+      "id": "r3-queue-drained",
+      "description": "Queue message drain turn",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The drain result only needs to be visible"
+    },
+    {
+      "id": "r3-queue-model-b",
+      "description": "Turn whose request body is Model B",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Observe the model field in the request body"
+    },
+    {
+      "id": "r3-queue-main",
+      "description": "Other",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "First send/fork/edit"
+    }
+  ]
+}

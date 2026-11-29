@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-preinstalled-tools-remote-context",
+  "spec": "./test/e2e/conversation-session/conversation-session-preinstalled-tools-remote-context.test.ts",
+  "fixtures": [
+    {
+      "id": "lop-remote-first",
+      "description": "Launch remote real Agent",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the remote first turn to launch the real Agent; isolation is asserted from the container process environment."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_LOP_REMOTE_CONTEXT_A_FIRST_PROMPT"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "lop-remote-first",
+          "text": "LOP_REMOTE_CONTEXT_REPLY",
+          "inputTokens": 100,
+          "outputTokens": 10
+        }
+      }
+    }
+  ]
+}

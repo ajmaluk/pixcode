@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-explore-permission-delegate",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-explore-permission-delegate.test.ts",
+  "fixtures": [
+    {
+      "id": "conversation-session-explore-permission-delegate-title-sidecar",
+      "description": "Title sidecar response for this case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the title sidecar response so it does not depend on a legacy fixture or trigger background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\": \\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "explore-permission-parent-agent",
+      "description": "The parent agent's first request returns an Agent tool_use for the built-in Explore.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably create the parent Agent tool_use whose core semantics are that the built-in Explore inherits the parent session build and a non-readonly Bash must be delegated back to the parent task for approval."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_EXPLORE_PERMISSION_PARENT"],
+        "bodyIncludes": [
+          "E2E_EXPLORE_PERMISSION_PARENT",
+          "E2E_EXPLORE_PERMISSION_CHILD",
+          "E2E_EXPLORE_PERMISSION_PARENT_DONE"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_explore_permission_agent",
+          "name": "Agent",
+          "input": {
+            "description": "Run Explore Bash permission case",
+            "prompt": "E2E_EXPLORE_PERMISSION_CHILD: Run Bash command mkdir -p .pixcode-e2e/conversation-session-explore-permission-delegate && printf 'E2E_EXPLORE_PERMISSION_SHOULD_NOT_RUN\\n' > .pixcode-e2e/conversation-session-explore-permission-delegate/output.txt, then reply exactly E2E_EXPLORE_PERMISSION_CHILD_DONE.",
+            "subagent_type": "Explore"
+          }
+        }
+      }
+    },
+    {
+      "id": "explore-permission-child-bash",
+      "description": "The Explore child returns a non-readonly Bash tool_use, triggering a parent-session permission request.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably create the Explore child's non-readonly Bash tool_use to verify approval is requested in the parent task before execution."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_EXPLORE_PERMISSION_CHILD"],
+        "bodyIncludes": ["E2E_EXPLORE_PERMISSION_CHILD", "E2E_EXPLORE_PERMISSION_SHOULD_NOT_RUN"],
+        "bodyExcludes": [
+          "toolu_e2e_explore_permission_bash",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_explore_permission_bash",
+          "name": "Bash",
+          "input": {
+            "command": "mkdir -p .pixcode-e2e/conversation-session-explore-permission-delegate && printf 'E2E_EXPLORE_PERMISSION_SHOULD_NOT_RUN\\n' > .pixcode-e2e/conversation-session-explore-permission-delegate/output.txt",
+            "description": "Write E2E_EXPLORE_PERMISSION_SHOULD_NOT_RUN"
+          }
+        }
+      }
+    },
+    {
+      "id": "explore-permission-child-final",
+      "description": "Final reply after the Explore child receives the rejection result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Prove the user's rejection result (including feedback) enters the Explore child's next request, and the command was not executed."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_EXPLORE_PERMISSION_CHILD",
+          "toolu_e2e_explore_permission_bash",
+          "E2E_EXPLORE_PERMISSION_DENY_FEEDBACK"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-explore-permission-child-final",
+          "inputTokens": 180,
+          "outputTokens": 12,
+          "text": "E2E_EXPLORE_PERMISSION_CHILD_DONE"
+        }
+      }
+    },
+    {
+      "id": "explore-permission-parent-final",
+      "description": "Final reply after the parent agent receives the Explore result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The final reply proves the Agent tool_result was consumed by the parent session continuation and settled normally."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_EXPLORE_PERMISSION_PARENT",
+          "E2E_EXPLORE_PERMISSION_CHILD_DONE",
+          "toolu_e2e_explore_permission_agent"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-explore-permission-parent-final",
+          "inputTokens": 190,
+          "outputTokens": 12,
+          "text": "E2E_EXPLORE_PERMISSION_PARENT_DONE"
+        }
+      }
+    }
+  ]
+}

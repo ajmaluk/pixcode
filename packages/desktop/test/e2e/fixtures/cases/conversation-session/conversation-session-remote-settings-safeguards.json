@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-remote-settings-safeguards",
+  "spec": "./test/e2e/conversation-session/remote/configuration/conversation-session-remote-settings-safeguards.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-remote-settings-safeguards.json"
+  ],
+  "fileFixtures": [],
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "RDUX-05 verifies real SSH settings safeguards, editing, and machine labels; no model request.",
+  "requests": []
+}

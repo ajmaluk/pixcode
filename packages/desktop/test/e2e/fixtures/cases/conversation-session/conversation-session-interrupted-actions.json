@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-interrupted-actions",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-interrupted-actions.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-interrupted-actions.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "title-e2e_interrupted_",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix upstream replies and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    },
+    {
+      "id": "slow-e2e_interrupted_",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Keep the stream after the real partial output until the test clicks Stop; there is no path that misses the stop window and skips the assertion."
+    },
+    {
+      "id": "reply-e2e_interrupted_",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix upstream completion markers and action windows; model selection, thinking tier, queue, Edit/Fork, and the real Read tool are still executed by the app and checked through request captures."
+    }
+  ]
+}

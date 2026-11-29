@@ -1,0 +1,363 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-output-token-budget",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-output-token-budget.test.ts",
+  "fixtures": [
+    {
+      "id": "model-output-token-budget-title",
+      "description": "Fixed title-generation response in the output budget case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of this case's product semantics; it only needs to avoid disturbing budget request matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb-title\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-default\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb-title\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-default\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"{\\\"title\\\":\\\"Output Budget\\\"}\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb-title\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-default\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":32,\"completion_tokens\":8,\"total_tokens\":40}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb01-default-main",
+      "description": "OTB01: when the model does not declare an output limit, the real main request must send the 32K fallback.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core evidence is request.body.max_completion_tokens from a successful model-io; the response only needs to end reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB01_MAIN"],
+        "bodyIncludes": ["E2E_OTB01_MAIN", "\"max_completion_tokens\":32000", "otb-default"],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb01\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-default\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb01\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-default\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb01-output-budget-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb01\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-default\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":128,\"completion_tokens\":8,\"total_tokens\":136}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb02-16k-main",
+      "description": "OTB02 first-round 16K main request.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core evidence is the request body of a successful model-io; the response only needs to end reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB02_MAIN"],
+        "bodyIncludes": ["E2E_OTB02_MAIN", "\"max_completion_tokens\":16000", "otb-16k"],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb02\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-16k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb02\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-16k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb02-output-budget-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb02\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-16k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":160,\"completion_tokens\":8,\"total_tokens\":168}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb02-16k-history",
+      "description": "OTB02 second round's 16K main request forms manually compactable history.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The second round only satisfies the existing Compact's two-round history precondition and must still stay at 16K."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB02_HISTORY"],
+        "bodyIncludes": ["E2E_OTB02_HISTORY", "\"max_completion_tokens\":16000", "otb-16k"],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb02-history\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-16k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb02-history\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-16k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb02-history-ready\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb02-history\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-16k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":192,\"completion_tokens\":8,\"total_tokens\":200}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb02-16k-compact",
+      "description": "OTB02 when effective=16K, the Compact summary request must also be 16K.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core evidence is the successful model-io request body with querySource=compact."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": [
+          "E2E_OTB02_MAIN",
+          "create a detailed summary",
+          "\"max_completion_tokens\":16000",
+          "otb-16k"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb02-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-16k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb02-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-16k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"<summary>OTB02 retained its two 16K-budget turns.</summary>\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb02-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-16k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":256,\"completion_tokens\":32,\"total_tokens\":288}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb03-64k-main",
+      "description": "OTB03 model-level 64K must enter the real main request unchanged and must not be trimmed to 32K.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The response only completes the request; the model-io request body is the acceptance evidence."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB03_MAIN"],
+        "bodyIncludes": ["E2E_OTB03_MAIN", "\"max_completion_tokens\":64000", "otb-64k"],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb03\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb03\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb03-output-budget-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb03\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":192,\"completion_tokens\":8,\"total_tokens\":200}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb06-64k-history",
+      "description": "OTB06 first forms one low-usage round so Auto Compact has at least two rounds to summarize.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Auto Compact keeps the latest round; low-usage history must be created first so the later high-usage seed triggers a real summary request."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB06_HISTORY"],
+        "bodyIncludes": ["E2E_OTB06_HISTORY", "\"max_completion_tokens\":64000", "otb-64k"],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb06-history\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb06-history\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb06-history-ready\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb06-history\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":192,\"completion_tokens\":8,\"total_tokens\":200}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb06-64k-seed",
+      "description": "OTB06 second round returns provider usage above the 94K threshold, driving Auto Compact in the next round.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Controlled usage reliably triggers the Auto Compact decision for 128K context and 21K reserve."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB06_SEED"],
+        "bodyIncludes": ["E2E_OTB06_SEED", "\"max_completion_tokens\":64000", "otb-64k"],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb06-seed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb06-seed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb06-seed-ready\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb06-seed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":95000,\"completion_tokens\":8,\"total_tokens\":95008}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb06-64k-auto-compact",
+      "description": "OTB06 Auto Compact summary uses reserve=min(64K, max(21K, 128K×8%))=21K.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Auto Compact's successful request body and decision log together prove the reserve/summary budgets are consistent."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": [
+          "E2E_OTB06_SEED",
+          "create a detailed summary",
+          "\"max_completion_tokens\":21000",
+          "otb-64k"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb06-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb06-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"<summary>OTB06 retained the seed turn before continuing.</summary>\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb06-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":256,\"completion_tokens\":32,\"total_tokens\":288}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb06-64k-post-compact-main",
+      "description": "OTB06 the main request after compaction must still send 64K.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify the main request does not fall back to the old 32K cap after Auto Compact."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB06_POST"],
+        "bodyIncludes": ["E2E_OTB06_POST", "\"max_completion_tokens\":64000", "otb-64k"],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb06-post\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb06-post\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb06-post-compact-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb06-post\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":320,\"completion_tokens\":8,\"total_tokens\":328}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb07-before-refresh-main",
+      "description": "OTB07: when the current model does not declare an output limit, the main request before the hot update uses the 32K fallback.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "First establish the old runtime budget for the same active session; the core evidence is the successful model-io request body."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB07_BEFORE_REFRESH"],
+        "bodyIncludes": [
+          "E2E_OTB07_BEFORE_REFRESH",
+          "\"max_completion_tokens\":32000",
+          "otb-runtime-refresh"
+        ],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb07-before\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-runtime-refresh\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb07-before\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-runtime-refresh\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb07-before-refresh-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb07-before\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-runtime-refresh\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":192,\"completion_tokens\":8,\"total_tokens\":200}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb07-after-refresh-main",
+      "description": "OTB07 after the registry fills in 64K for the same model, the same session's next main request immediately uses 64K.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The response only needs to end reliably; session identity and the successful model-io request body together prove the active runtime was refreshed."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB07_AFTER_REFRESH"],
+        "bodyIncludes": [
+          "E2E_OTB07_AFTER_REFRESH",
+          "\"max_completion_tokens\":64000",
+          "otb-runtime-refresh"
+        ],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb07-after\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-runtime-refresh\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb07-after\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-runtime-refresh\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb07-after-refresh-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb07-after\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-runtime-refresh\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":224,\"completion_tokens\":8,\"total_tokens\":232}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb07-after-refresh-compact",
+      "description": "OTB07 manual Compact after the hot update uses reserve=min(64K, max(21K, 128K×8%))=21K.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core evidence is the successful model-io request body with querySource=compact in the same session."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": [
+          "E2E_OTB07_BEFORE_REFRESH",
+          "E2E_OTB07_AFTER_REFRESH",
+          "create a detailed summary",
+          "\"max_completion_tokens\":21000",
+          "otb-runtime-refresh"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-otb07-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-runtime-refresh\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb07-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-runtime-refresh\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"<summary>OTB07 retained both turns across the runtime registry refresh.</summary>\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb07-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-runtime-refresh\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":288,\"completion_tokens\":32,\"total_tokens\":320}}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

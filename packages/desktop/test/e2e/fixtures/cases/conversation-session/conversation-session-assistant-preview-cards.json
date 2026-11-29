@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-assistant-preview-cards",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-assistant-preview-cards.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-assistant-preview-cards.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "assistant-preview-e2e/本轮 输出/index 页面.html",
+      "source": "created-by-provider-tool",
+      "description": "HTML created by real Write for APC04/APC05/APC09/APC11, used for current-turn fileChanges, Browser, side-pane session preference, and cold resume."
+    },
+    {
+      "path": "assistant-preview-e2e/本轮 输出/说明 文档.md",
+      "source": "created-by-provider-tool",
+      "description": "Markdown created by real Write for APC05/APC09/APC11, used for current-turn fileChanges, Preview Pane, side-pane session preference, and cold resume."
+    },
+    {
+      "path": "assistant-preview-e2e/office/*.{docx,xlsx,pptx,pdf}",
+      "source": "created-by-spec",
+      "description": "The spec copies a case-local minimal valid binary fixture into the workspace, verifying the real Host stat filter and automatic renderer opening of the completed PPTX in Desktop; APC14 verifies menus and selection IPC in an isolated main process with synthesized 0/1/3/10 associated apps without launching external apps; APC15 additionally uses its DOCX and office directory to verify right-click locating of body Markdown file/directory links."
+    },
+    {
+      "path": "assistant-preview-e2e/media/*.{mp4,wav}",
+      "source": "created-by-spec",
+      "description": "The spec writes a media fixture, verifying APC12 media cards, Host stat, local authorized URL, and native audio controls."
+    },
+    {
+      "path": "assistant-preview-e2e/bounds/*.pdf",
+      "source": "created-by-spec",
+      "description": "The spec writes existence candidates; it opens no content and only verifies Host stat, 15 candidates, and at most 10 cards."
+    },
+    {
+      "path": "assistant-preview-e2e/预览 源码/app 页面.html",
+      "source": "created-by-provider-tool",
+      "description": "HTML created by real Write for APC15; the localhost preview URL path matches it, verifying sourcePath resolves to its directory and opening still uses the original URL."
+    }
+  ],
+  "requests": [
+    {
+      "id": "assistant-preview-cards-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of preview card product semantics; only the sidecar request must avoid matching business fixtures."
+    },
+    {
+      "id": "assistant-preview-cards-local-url",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the dynamic random-port URL in the assistant text to reliably verify card projection and the Browser side pane."
+    },
+    {
+      "id": "assistant-preview-cards-interrupted",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The interrupted card must trigger Stop within a repeatable half-stream window; normal fast-text cannot provide that boundary."
+    },
+    {
+      "id": "assistant-preview-cards-streaming",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Need to assert no card is shown while the assistant text is visible but the row is not terminal yet."
+    },
+    {
+      "id": "assistant-preview-cards-suppression-write",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the Write tool choice to create this round's active HTML fileChanges."
+    },
+    {
+      "id": "assistant-preview-cards-suppression-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the existing business semantics: any local HTTP URL suppresses all HTML cards in the same round."
+    },
+    {
+      "id": "assistant-preview-cards-office-pptx",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "delayed-text",
+      "syntheticReason": "Reliably provide Unicode/space file references and their order; file existence and the renderer still go through the real product path. The delayed reply lets the renderer observe the running phase: PPTX auto-open arms only after this renderer observes the running edge, and a round finishing in tens of milliseconds merges running and completedSuccess into one render and misses the edge."
+    },
+    {
+      "id": "assistant-preview-cards-reveal",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix file references and the dynamic port URL; file existence, card menus, and main-process IPC still go through the real product path."
+    },
+    {
+      "id": "assistant-preview-cards-body-link-reveal",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the body's Markdown file and directory links; file existence, the body-link context menu, and main-process IPC still go through the real product path."
+    },
+    {
+      "id": "assistant-preview-cards-local-source-write",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the Write tool choice; file writes, fileChanges, and card sourcePath mapping still go through the real product pipeline."
+    },
+    {
+      "id": "assistant-preview-cards-local-source-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The dynamic port URL is filled in from the user marker; the localhost path matches this round's Write path, verifying that sourcePath resolution and URL opening are separate."
+    },
+    {
+      "id": "assistant-preview-cards-audio",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Split audio out of the PPTX auto-open round to avoid side pane active-tab contention."
+    },
+    {
+      "id": "assistant-preview-cards-video",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Split video out of the PPTX auto-open round to avoid side pane active-tab contention."
+    },
+    {
+      "id": "assistant-preview-cards-max-ten",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the candidate count and text order; the Host stat still determines actual existence."
+    },
+    {
+      "id": "assistant-preview-cards-no-backfill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the 15-candidate boundary and missing distribution to verify the product does not keep probing just to fill 10 cards."
+    },
+    {
+      "id": "assistant-preview-cards-source-write-html",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the Write tool choice to create persistable current-round HTML fileChanges."
+    },
+    {
+      "id": "assistant-preview-cards-source-write-markdown",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the second Write so both HTML and Markdown belong to the same turn's active fileChanges."
+    },
+    {
+      "id": "assistant-preview-cards-source-auto-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The E2E provider's tiny context window triggers auto compact after the second Write; fix the summary so the replay gap does not break file preview and cold-resume semantics."
+    },
+    {
+      "id": "assistant-preview-cards-source-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the text order to verify card reverse order, opening the target, and cold-resume rebuilding."
+    },
+    {
+      "id": "assistant-preview-cards-parking",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After cold start, explicitly select the target historical task so automatically restoring the current task is not mistaken for cold-resume evidence."
+    }
+  ]
+}

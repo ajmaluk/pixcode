@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-message-link-menu",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-message-link-menu.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-message-link-menu.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "message-link-menu",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix body links to verify the menu, clipboard, and open entry points without judging model generation quality."
+    },
+    {
+      "id": "message-link-menu-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of link menu product semantics; only the sidecar request must avoid matching business fixtures."
+    }
+  ]
+}

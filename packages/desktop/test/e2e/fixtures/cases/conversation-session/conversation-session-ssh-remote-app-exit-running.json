@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ssh-remote-app-exit-running",
+  "spec": "./test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-app-exit-running.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ssh-remote-app-exit-running.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "ssh-exit-title",
+      "description": "Title helper response",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The standalone replay service releases the response after all Desktop instances exit, verifying remote running and history continuation."
+    },
+    {
+      "id": "ssh-exit-slow",
+      "description": "Keep the remote task running until the update guard appears and the user cancels; ordinary updates are allowed only after explicit release.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The standalone replay service releases the response after all Desktop instances exit, verifying remote running and history continuation."
+    },
+    {
+      "id": "ssh-exit-main-fallback",
+      "description": "Other requests in this case (follow-up history may contain SLOW/Q/PERMISSION; exclude only by the last user message)",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed replies prepare real remote history and verify chat continuation after exit."
+    }
+  ]
+}

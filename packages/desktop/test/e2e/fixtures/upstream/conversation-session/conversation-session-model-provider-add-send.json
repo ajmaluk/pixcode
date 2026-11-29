@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-provider-add-send",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-provider-add-send.test.ts",
+  "fixtures": [
+    {
+      "id": "model-provider-add-send-title",
+      "description": "Fixed title-generation response in the settings add-provider first-send case so strict case-local replay does not depend on legacy provider-basic.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match the first-send business fixture."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-model-provider-add-send-title\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"{\\\"title\\\":\\\"Provider Add Send\\\"}\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-model-provider-add-send-title\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "model-provider-add-send-first-send",
+      "description": "I08 fixed final reply for the first plain-text send after creating two Provider instances from the upstream Template on the settings page, editing the target instance's output budget, and explicitly selecting high; with UI, persistence, and capture assertions for instance identity, inheritance isolation, request model, high thinking depth, and max_completion_tokens.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is the settings page's advanced model config, provider persistence, the model's currentValue provider identity, the request body/model/thought/max_tokens after explicitly selecting high, and the UI reply; the response only needs to complete reliably and contain the agreed text."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_MODEL_PROVIDER_ADD_SEND"],
+        "bodyIncludes": ["E2E_MODEL_PROVIDER_ADD_SEND", "upstream-e2e-ok"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-model-provider-add-send-first-send\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"upstream-e2e-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-model-provider-add-send-first-send\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":128,\"completion_tokens\":12,\"total_tokens\":140}}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

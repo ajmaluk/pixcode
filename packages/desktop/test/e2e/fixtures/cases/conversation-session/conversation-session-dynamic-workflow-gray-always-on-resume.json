@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-resume",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-resume.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-resume.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwu-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-agent-completion-gate",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Suspend the Workflow summary subtask before the main-round reply ends, then release it explicitly and verify the separate completion notification, preventing the completion result from being consumed in the same active-loop round."
+    },
+    {
+      "id": "dwu-a-agent-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-a-agent-held-first",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The subagent's answer is suspended on a latch: the first time lets the user stop before it finishes, the second lets the recovered running state be asserted, without depending on a fixed response delay."
+    },
+    {
+      "id": "dwu-a-agent-held-retry",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The subagent's answer is suspended on a latch: the first time lets the user stop before it finishes, the second lets the recovered running state be asserted, without depending on a fixed response delay."
+    },
+    {
+      "id": "dwu-b-agent-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-b-agent-last",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-a-stopped",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-a-completed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-a-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-a-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-a-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-b-completed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-b-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-b-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-b-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-hole",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-stopped",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-completed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-early-fill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-resume",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-fill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-filled",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-resumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-early-refused",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    },
+    {
+      "id": "dwu-c-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, recovery, and gap filling, plus the subagent answers; real workflow compilation, approval, stop, interruption settling, recovery replay, gaps, and notifications go through the product pipeline."
+    }
+  ]
+}

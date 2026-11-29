@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "caseName": "plugin-extension-session-approvals",
+  "spec": "./test/e2e/plugins/extensions/plugin-extension-session-approvals.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/plugin-management/plugin-extension-session-approvals.json"
+  ],
+  "fileFixtures": [
+    "fixtures/fs/plugins/plugin-extension-approvals: plain JS extension plugin copied into the isolated HOME and loaded via plugins.dirs; grants.json is seeded with an old-format sessions.write record (no consentRevision), which the case first re-grants through the consent dialog; the case later rewrites the manifest to request sessions.fullAccess and grants it through the consent dialog"
+  ],
+  "requests": [
+    {
+      "id": "p3e-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-allow-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-allow-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-deny-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-deny-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-host-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-host-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-full-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-full-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-ask-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-ask-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-mode",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-yolo",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    },
+    {
+      "id": "p3e-outside",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The controlled model only chooses tools and reply text; the answers and mode switches sent by the extension via ctx.sessions.* are real V4 commands executed in Electron/Host/Agent, and the approvals and questions come from real Write / AskUserQuestion tool calls. The final text matches only when the tool_result carries the matching tool id, so its appearance proves the tool result (approval, denial, answer) reached the model."
+    }
+  ]
+}

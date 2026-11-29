@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-docker-daemon-unavailable",
+  "spec": "./test/e2e/conversation-session/remote/installation/conversation-session-r3-docker-daemon-unavailable.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-docker-daemon-unavailable.json"
+  ],
+  "fileFixtures": [
+    {
+      "kind": "app-config",
+      "path": "~/.docker/config.json",
+      "description": "Under the isolated E2E HOME, switch the docker context to a nonexistent socket and then to a socket the current user cannot connect to, and finally back to default, simulating recovery after the local Docker daemon becomes unavailable.",
+      "source": "created-by-helper"
+    }
+  ],
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "requests": []
+}

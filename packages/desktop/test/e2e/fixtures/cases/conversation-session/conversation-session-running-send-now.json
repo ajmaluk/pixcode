@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-running-send-now",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-running-send-now.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-running-send-now.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-running-send-now-head-base",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the current turn's text-only assistant output and keep it running to verify the human reminder's MCS position downgrade after preemption."
+    },
+    {
+      "id": "upstream-running-send-now-head-selected",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Keep the next turn streaming to assert the user projection, queue clearing, and request count together."
+    },
+    {
+      "id": "upstream-running-send-now-promote-base",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Reliably keep two typed queue items so the first turn does not finish early and auto-drain."
+    },
+    {
+      "id": "upstream-running-send-now-promote-first-not-selected",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "maxMatches=0 records the negative contract of keeping the unclicked item in the queue in the replay ledger."
+    },
+    {
+      "id": "upstream-running-send-now-promote-second-selected",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Reliably verify the clicked item becomes active while the unclicked item remains."
+    },
+    {
+      "id": "upstream-running-send-now-goal-base",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Ensure /goal first forms a typed queue item and is then explicitly promoted by the user."
+    },
+    {
+      "id": "upstream-running-send-now-goal-continuation",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Keep the active target plus streaming window to directly verify the intent does not degrade into plain text."
+    },
+    {
+      "id": "upstream-running-send-now-double-base",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Make both clicks occur in the same active turn and the same React refresh boundary."
+    },
+    {
+      "id": "upstream-running-send-now-double-first-not-selected",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "maxMatches=0 proves the second command does not trigger a normal drain that consumes the sibling queue item."
+    },
+    {
+      "id": "upstream-running-send-now-double-second-selected-once",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "maxMatches=1 treats a duplicate provider request as a replay failure and preserves the streaming assertion window."
+    },
+    {
+      "id": "upstream-running-send-now-segment-read",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The current turn must have tool work first so we can observe which turn owns the work segment after send-now."
+    },
+    {
+      "id": "upstream-running-send-now-segment-hold",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix the running window after the Read result so a normal queue item enters the queue in the same turn and is preempted by send-now."
+    },
+    {
+      "id": "upstream-running-send-now-segment-selected",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Return a reply only when the request carries both the original Read result and the clicked item, proving the clicked item is consumed only after preemption."
+    }
+  ]
+}

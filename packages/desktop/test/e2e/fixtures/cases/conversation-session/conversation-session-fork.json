@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-fork",
+  "spec": "./test/e2e/conversation-session/branching/conversation-session-fork.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-fork.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-fork-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-conversation-fork-basic-source-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The basic fork case only needs to form a completed assistant message reliably; the real provider text does not affect fork boundary semantics."
+    },
+    {
+      "id": "upstream-conversation-fork-goal-seed-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The seed turn only forms stable forkable assistant history; the later goal target is injected through sqlite."
+    },
+    {
+      "id": "upstream-conversation-fork-goal-source-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The core semantics are that the fork child inherits the parent target without copying the parent queue; the source turn only completes one snapshot sync, and the real provider text does not affect assertions."
+    },
+    {
+      "id": "upstream-conversation-fork-goal-held-queue-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The product semantics of this queued prompt are that it stays in the parent session's held queue and the fork child does not copy it; hitting this fixture at runtime would mean the queue guard failed."
+    },
+    {
+      "id": "upstream-conversation-fork-edit-old-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The original branch is only used for the later edit/rewind; the real provider text does not affect the active-branch fork assertion."
+    },
+    {
+      "id": "upstream-conversation-fork-edit-active-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "This response only needs to form the edited active assistant turn reliably, used to prove the fork child does not copy the old branch."
+    },
+    {
+      "id": "upstream-conversation-fork-goal-running",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the running window for user enqueue and stop; a renderer fake queue cannot replace the CLI queue."
+    }
+  ]
+}

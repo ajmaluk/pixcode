@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-highspeed-card-draw-timeout",
+  "spec": "./test/e2e/conversation-session/entitlements/conversation-session-highspeed-card-draw-timeout.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-highspeed-card-draw-timeout.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "highspeed-draw-timeout-turn-1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Only a fixed response is needed for E2E to settle; the core assertion is the card-draw result's effect on the input box and the Highspeed badge, replayed through the Coding Plan data-plane proxy without calling the real plan."
+    },
+    {
+      "id": "highspeed-draw-timeout-turn-2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Only a fixed response is needed for E2E to settle; the core assertion is the card-draw result's effect on the input box and the Highspeed badge, replayed through the Coding Plan data-plane proxy without calling the real plan."
+    }
+  ]
+}

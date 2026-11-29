@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plugin-reference",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-plugin-reference.test.ts",
+  "fixtures": [
+    {
+      "id": "plugin-reference-title",
+      "description": "Case-local title-generation response for E2E_PLUGIN_REFERENCE's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The first send triggers the default title sidecar; fix the case-local title response and use the first-send marker to isolate cross-case matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_PLUGIN_REFERENCE"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "plugin-reference-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"Plugin Reference E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "plugin-reference-reminder-tool-call",
+      "description": "PLG01 wire gate: pass only when the request body really carries the identifiers-only <plugin_reference> reminder (with the skill-creator stable id), and drive one test Read tool call.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Deterministically verify the provider receives the reminder: the fixture gates on bodyIncludes <plugin_reference>, independent of a real model's random preference."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PLUGIN_REFERENCE"],
+        "bodyIncludes": ["<plugin_reference>", "skill-creator@pixcode-plugins-official"],
+        "bodyExcludes": ["Generate a concise title", "toolu_e2e_plugin_reference_read"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_plugin_reference_read",
+          "messageId": "msg_e2e_plugin_reference_read",
+          "name": "Read",
+          "input": { "file_path": "plugin-reference-e2e/note.md" }
+        }
+      }
+    },
+    {
+      "id": "plugin-reference-final-reply",
+      "description": "Closing reply after the Read tool result is fed back, emitting the timeline assertion marker.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The second step matches on tool-result content plus tool id to guarantee deterministic ordering."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_PLUGIN_REFERENCE",
+          "PLUGIN_REFERENCE_NOTE_BODY",
+          "toolu_e2e_plugin_reference_read"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "plugin-reference-final-reply",
+          "inputTokens": 120,
+          "outputTokens": 12,
+          "text": "PLUGIN_REFERENCE_REPLY_OK"
+        }
+      }
+    }
+  ]
+}

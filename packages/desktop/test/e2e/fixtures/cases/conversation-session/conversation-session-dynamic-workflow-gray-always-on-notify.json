@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-notify",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-notify.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-notify.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwn-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwn-ok-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwn-fail-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwn-busy-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwn-busy-hold",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The busy window needs one main-agent round to stop mid-stream so the run ends while that round is in progress; the case releases it after the assertions without changing product timing."
+    },
+    {
+      "id": "dwn-ok-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwn-ok-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwn-ok-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwn-fail-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwn-fail-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwn-fail-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwn-busy-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwn-busy-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    },
+    {
+      "id": "dwn-busy-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, the world.run file gate, and the minting and delivery of completion/error notifications are executed by the Agent."
+    }
+  ]
+}

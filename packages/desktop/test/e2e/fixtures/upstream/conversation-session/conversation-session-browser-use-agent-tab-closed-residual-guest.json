@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-browser-use-agent-tab-closed-residual-guest",
+  "spec": "./test/e2e/conversation-session/browser-use/conversation-session-browser-use-agent-tab-closed-residual-guest.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-agent-tab-ws-switch-title",
+      "description": "Asynchronous title response for the warm-up round.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of this case's semantics; it only needs isolation from the Browser tool continuation."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_AGENT_TAB_WS_SWITCH_WARMUP"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-agent-tab-ws-switch-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Agent browser workspace switch\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-agent-tab-ws-switch-warmup",
+      "description": "Warm-up round: the session's MCP may not be connected when the first round is sent; the test decides whether to warm up another round (up to 5) based on whether Browser Use tools are already exposed in the request.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The first-round tool snapshot does not wait for MCP startup; warm-up is not part of this case's semantics."
+      },
+      "maxMatches": 5,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AGENT_TAB_WS_SWITCH_WARMUP"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_AGENT_TAB_WS_SWITCH_WARMUP_DONE"
+      }
+    },
+    {
+      "id": "upstream-agent-tab-ws-switch-open",
+      "description": "The Agent opens the fixture page with Browser Use and hands it off; the tab stays owned by the Agent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably open a real Agent Browser Use tab so switching workspaces leaves a residual shell in another workspace, then verify that closing the tab does not leave a shell with an audible guest."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_AGENT_TAB_WS_SWITCH_TURN", "E2E_BROWSER_FIXTURE_URL:"],
+        "bodyIncludes": ["mcp__node_repl__js"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_agent_tab_ws_switch_open",
+          "name": "mcp__node_repl__js",
+          "input": {
+            "title": "Open Agent browser page",
+            "code": "const browserPluginRoot = process.env.PIXCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT;\nif (!browserPluginRoot) throw new Error('Browser plugin root is unavailable in the node_repl host');\nconst { join } = await import('node:path');\nconst { pathToFileURL } = await import('node:url');\nconst browserClientUrl = pathToFileURL(join(browserPluginRoot, 'scripts', 'browser-client.mjs')).href;\nconst { setupBrowserRuntime } = await import(browserClientUrl);\nawait setupBrowserRuntime({ globals: globalThis });\nconst browser = await agent.browsers.get('iab');\nconst agentTab = await browser.tabs.new();\nawait agentTab.goto('{{browserFixtureUrl}}');\nawait browser.tabs.finalize({ keep: [{ tab: agentTab, status: 'handoff' }] });\n({ marker: 'E2E_AGENT_TAB_WS_SWITCH_OPEN_OK', id: agentTab.id });"
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-agent-tab-ws-switch-final",
+      "description": "Open the page, end the turn normally, and leave the tab under the Agent.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Return the turn to idle, then switch workspace and archive tasks."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AGENT_TAB_WS_SWITCH_TURN", "toolu_e2e_agent_tab_ws_switch_open"],
+        "lastUserMessageIncludes": ["E2E_AGENT_TAB_WS_SWITCH_OPEN_OK"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_AGENT_TAB_WS_SWITCH_DONE"
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+phase phase#1 "Survey" @14:1
+phase phase#2 "Smoke test" @17:3 fill=hole#0c74657b
+phase phase#3 "Grouping" @19:3 fill=hole#0c74657b
+phase phase#4 "Execute" @22:1
+lane actor#1 "Surveyor" @15:22
+lane hole#0c74657b/actor#1 "Smoke tester" @18:23
+lane hole#0c74657b/actor#2 "Grouper" @20:16
+lane actor#2 "Executor" @23:8
+region seq#1 seq
+step ask#1 ask "Surveyor" @15:40 lane=actor#1 phase=phase#1 region=seq#1 always
+step hole#0c74657b/ask#1 ask "Smoke tester" @18:45 lane=hole#0c74657b/actor#1 phase=phase#2 region=seq#1 always fill=hole#0c74657b
+step hole#0c74657b/ask#2 ask "Grouper" @20:33 lane=hole#0c74657b/actor#2 phase=phase#3 region=seq#1 always fill=hole#0c74657b
+step ask#2 ask "Executor" @23:26 lane=actor#2 phase=phase#4 region=seq#1 always
+edge ask#1 -> hole#0c74657b/ask#1 data always exact
+edge hole#0c74657b/ask#1 -> hole#0c74657b/ask#2 data always exact
+edge hole#0c74657b/ask#2 -> ask#2 data always exact
+phase-edge phase#1 -> phase#2 data always
+phase-edge phase#2 -> phase#3 data always
+phase-edge phase#3 -> phase#4 data always
+sink ask#2

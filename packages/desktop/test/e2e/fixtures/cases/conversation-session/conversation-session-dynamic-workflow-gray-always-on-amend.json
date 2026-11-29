@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-amend",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-amend.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-amend.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwa-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+    },
+    {
+      "id": "dwa-subagent-prep",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+    },
+    {
+      "id": "dwa-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+    },
+    {
+      "id": "dwa-hole-waiting",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+    },
+    {
+      "id": "dwa-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+    },
+    {
+      "id": "dwa-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+    },
+    {
+      "id": "dwa-retune",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+    },
+    {
+      "id": "dwa-amend",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+    },
+    {
+      "id": "dwa-amended",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+    },
+    {
+      "id": "dwa-retuned",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+    },
+    {
+      "id": "dwa-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+    }
+  ]
+}

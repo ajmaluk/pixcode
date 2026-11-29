@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ttft-stages",
+  "spec": "./test/e2e/conversation-session/telemetry/conversation-session-ttft-stages.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ttft-stages.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/ttft/input.txt",
+      "source": "created-by-helper",
+      "description": "This case creates the file via async fs, and the real Read tool returns a fixed marker."
+    }
+  ],
+  "requests": [
+    {
+      "id": "ttft-stages-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the session_title sidecar lacks a fixture; fix the title response to isolate title generation, since the main case does not verify title content."
+    },
+    {
+      "id": "ttft-text",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the body first output and model wait, using the final OTLP to verify stage attribution."
+    },
+    {
+      "id": "ttft-stage-tool-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool type and input so the old version and V4 execute the same read-only tool."
+    },
+    {
+      "id": "ttft-stage-tool-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "End the tool turn stably so the tool and generation steps can be fully reconciled."
+    },
+    {
+      "id": "ttft-stage-reasoning",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Whether a real model emits thought is unstable; use deterministic Anthropic SSE."
+    }
+  ]
+}

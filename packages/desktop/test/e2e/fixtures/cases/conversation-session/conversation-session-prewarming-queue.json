@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-prewarming-queue",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-prewarming-queue.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-prewarming-queue.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-prewarming-queue-first-delay",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The prewarming queue needs the first request to keep a submission/streaming window; a real model may finish too quickly."
+    },
+    {
+      "id": "upstream-prewarming-queue-queued-marker-contract",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The product semantics of a queued prompt is not to send to the provider; the fixture only covers the marker contract, so a runtime match would mean the queue guard failed."
+    }
+  ]
+}

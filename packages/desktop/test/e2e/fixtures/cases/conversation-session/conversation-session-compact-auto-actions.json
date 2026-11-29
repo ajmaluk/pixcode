@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-compact-auto-actions",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-compact-auto-actions.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-compact-auto-actions.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "title-E2E_AUTO_ACTIONS",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the compaction, tool, and queue responses from the original replay; the real Agent executes commands and state transitions, and slow streaming only exposes the compacting action window."
+    },
+    {
+      "id": "upstream-auto-actions-context-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the compaction, tool, and queue responses from the original replay; the real Agent executes commands and state transitions, and slow streaming only exposes the compacting action window."
+    },
+    {
+      "id": "upstream-auto-actions-compact-slow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Keep the compaction, tool, and queue responses from the original replay; the real Agent executes commands and state transitions, and slow streaming only exposes the compacting action window."
+    },
+    {
+      "id": "upstream-auto-actions-pending-text",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the compaction, tool, and queue responses from the original replay; the real Agent executes commands and state transitions, and slow streaming only exposes the compacting action window."
+    },
+    {
+      "id": "upstream-auto-actions-queued-text",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the compaction, tool, and queue responses from the original replay; the real Agent executes commands and state transitions, and slow streaming only exposes the compacting action window."
+    },
+    {
+      "id": "upstream-auto-actions-queued-goal-continuation",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the compaction, tool, and queue responses from the original replay; the real Agent executes commands and state transitions, and slow streaming only exposes the compacting action window."
+    },
+    {
+      "id": "upstream-auto-actions-queued-goal-verifier-passed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the compaction, tool, and queue responses from the original replay; the real Agent executes commands and state transitions, and slow streaming only exposes the compacting action window."
+    }
+  ]
+}

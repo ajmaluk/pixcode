@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-reply-language",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-reply-language.test.ts",
+  "fixtures": [
+    {
+      "id": "rl-title-default",
+      "description": "Title request after RL01's first turn: default rule.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title sidecar fires asynchronously after the first turn; isolate it with the task's first-turn marker and fix the title response; the language rule is asserted by the spec."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_RL_DEFAULT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-title-default",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\": \"Reply Language\"}"
+        }
+      }
+    },
+    {
+      "id": "rl-title-new-task",
+      "description": "Title request after RL07's new-task first turn: per the announced language.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title sidecar fires asynchronously after the first turn; isolate it with the task's first-turn marker and fix the title response; the language rule is asserted by the spec."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_RL_NEWTASK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-title-new-task",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\": \"Reply Language\"}"
+        }
+      }
+    },
+    {
+      "id": "rl-default",
+      "description": "RL01 first turn with default empty setting: no announcement.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_RL_DEFAULT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-default",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "RL_A_DEFAULT"
+        }
+      }
+    },
+    {
+      "id": "rl-set",
+      "description": "RL02 turn after entering Simplified Chinese: first announcement.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_RL_SET"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-set",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "RL_A_SET"
+        }
+      }
+    },
+    {
+      "id": "rl-same",
+      "description": "RL03 turn with an unchanged value: no further announcement.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_RL_SAME"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-same",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "RL_A_SAME"
+        }
+      }
+    },
+    {
+      "id": "rl-changed",
+      "description": "RL04 turn after switching to Japanese: one more announcement.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_RL_CHANGED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-changed",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "RL_A_CHANGED"
+        }
+      }
+    },
+    {
+      "id": "rl-compact-summary",
+      "description": "RL05 summary request for manual /compact.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Manual compact needs a fixed summary; the summary text is not part of the assertion."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_RL_CHANGED", "CRITICAL: Respond with TEXT ONLY"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-compact-summary",
+          "inputTokens": 256,
+          "outputTokens": 64,
+          "text": "<analysis>The user sent three short messages and asked for fixed replies.</analysis>\n\n<summary>1. Primary Request and Intent:\n   The user asked for fixed replies. The assistant replied with the fixed text each time.\n</summary>"
+        }
+      }
+    },
+    {
+      "id": "rl-compacted",
+      "description": "RL05 first turn after compact: restate the Japanese announcement.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_RL_COMPACTED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-compacted",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "RL_A_COMPACTED"
+        }
+      }
+    },
+    {
+      "id": "rl-resumed",
+      "description": "RL06 turn after app restart and cold resume: no further announcement.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_RL_RESUMED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-resumed",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "RL_A_RESUMED"
+        }
+      }
+    },
+    {
+      "id": "rl-new-task",
+      "description": "RL07 new-task first turn: announce the current setting.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_RL_NEWTASK"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-new-task",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "RL_A_NEWTASK"
+        }
+      }
+    },
+    {
+      "id": "rl-cleared",
+      "description": "RL08 turn after clearing the setting: send one clear announcement.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_RL_CLEARED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-cleared",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "RL_A_CLEARED"
+        }
+      }
+    },
+    {
+      "id": "rl-after-clear",
+      "description": "RL08 second turn after clearing: no further announcement.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_RL_AFTERCLEAR"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-after-clear",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "RL_A_AFTERCLEAR"
+        }
+      }
+    },
+    {
+      "id": "rl-other-window",
+      "description": "RL09 turn in the first window after changing the setting in a second window: add a Deutsch announcement.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_RL_OTHERWINDOW"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "rl-other-window",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "RL_A_OTHERWINDOW"
+        }
+      }
+    }
+  ]
+}

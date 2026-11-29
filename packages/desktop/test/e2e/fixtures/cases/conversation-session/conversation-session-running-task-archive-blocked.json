@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-running-task-archive-blocked",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-running-task-archive-blocked.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-running-task-archive-blocked.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "running-task-archive-blocked-title",
+      "description": "Case-local title-generation response for a running task.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the title so the task row appears reliably; the title itself is not a product assertion."
+    },
+    {
+      "id": "running-task-archive-blocked-turn",
+      "description": "Keep the running window while the provider has not returned to verify archiving is disabled while running.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Stably create a running-task window; the case checks the archive entry inside it and then stops actively."
+    }
+  ]
+}

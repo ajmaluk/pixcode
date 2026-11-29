@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-command-unknown-recovery",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-command-unknown-recovery.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-command-unknown-recovery.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "command-unknown-recovery-title",
+      "description": "Case-local title response for the PV4-25U prerequisite session.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create a plain session that can be restored after a renderer reload; the title is not the assertion target."
+    },
+    {
+      "id": "command-unknown-recovery-turn",
+      "description": "PV4-25U establishes a completed session, then reconciles an unknown commandId via real commands/query.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that unknown entries are silently reconciled after a renderer reload; the provider only needs to create the preceding session reliably."
+    }
+  ]
+}

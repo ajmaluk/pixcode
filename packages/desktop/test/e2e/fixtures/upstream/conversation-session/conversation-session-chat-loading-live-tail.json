@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-chat-loading-live-tail",
+  "spec": "./test/e2e/conversation-session/history/conversation-session-chat-loading-live-tail.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-chat-loading-live-tail-controlled-stream",
+      "description": "Emit a long collapsible thinking history first, then long body text at 550ms intervals, reliably covering terminal collapse and scroll-away-from-bottom rights.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "CHL05/CHL07/CHL08/P08 need reliably constructed collapsible assistant history, long body text, sustained loading, and scroll-ownership competition among following, user scroll-up, and manual collapse."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_CHAT_LOADING_REAL_LINES"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "lastUserMessageIncludes": ["E2E_CHAT_LOADING_REAL_LINES"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "events": [
+          {
+            "sequence": 0,
+            "offsetMs": 0,
+            "text": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"upstream-e2e-chat-loading-live-tail\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":128,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"service_tier\":\"standard\"}}}\n\n"
+          },
+          {
+            "sequence": 1,
+            "offsetMs": 100,
+            "text": "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}}\n\n"
+          },
+          {
+            "sequence": 2,
+            "offsetMs": 450,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"CHAT_LOADING_REASONING_HISTORY This is a long reasoning history used specifically for terminal-state collapse regression. It does not rely on the model following newline instructions; instead it steadily raises the work-history area with continuous, sufficient text that wraps naturally. Part one repeats: during running, the live tail is in normal document flow; at terminal, the same turn moves into virtual history. If you only look at scrollTop moving back, you will mistake the virtualizer's height compensation for the user scrolling up. Part two continues: the work history is carried by the open working area and automatically collapses into worked after the main turn ends; the collapsed height, the virtual-list estimate, and the real measured height may arrive on different frames, so stick-to-bottom intent must be independent of instantaneous geometry. Part three adds enough text to make the reasoning area clearly taller than an ordinary desktop window: when the user has not scrolled, the view should keep following; when the user has scrolled up, it must preserve the reading position, and no terminal callback may call scroll-to-bottom unconditionally. Part four records the same product boundary: wheel, touch, keyboard, and the scrollbar are user input; content growth, collapse animation, ResizeObserver, and virtualizer compensation are layout input; when they occur in the same frame, user input wins. Part five still uses natural paragraph length instead of relying on many explicit newlines, so data generation cannot ignore newlines and leave samples too short. Part six adds more explanation so the height difference before and after collapse is large enough to observe at runtime that the live tail disappears, history open changes from true to false, and scrollHeight visibly converges. Part seven stresses that the final body also stays long enough, so after the user deliberately leaves the bottom, even if the reasoning history collapses, the page still has enough scroll range and is not naturally clamped to the bottom by the browser because the content is shorter than one screen. Part eight repeats the state-machine invariant again: FOLLOWING stays FOLLOWING across layout changes, DETACHED stays DETACHED across layout changes, and only a real user scroll back to the bottom or a click on the back-to-bottom button restores FOLLOWING.\"}}\n\n"
+          },
+          {
+            "sequence": 3,
+            "offsetMs": 520,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"upstream-e2e-chat-loading-terminal-collapse-signature\"}}\n\n"
+          },
+          {
+            "sequence": 4,
+            "offsetMs": 580,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"
+          },
+          {
+            "sequence": 5,
+            "offsetMs": 650,
+            "text": "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"
+          },
+          {
+            "sequence": 6,
+            "offsetMs": 1000,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"CHAT_LOADING_LINE_21 This final body contains enough natural text to ensure that, even without explicit line breaks, the Markdown container grows steadily through normal word wrapping. It also keeps a clear marker so E2E can confirm the current streaming progress inside the live tail instead of accidentally matching history from a previous completed turn.\"}}\n\n"
+          },
+          {
+            "sequence": 7,
+            "offsetMs": 1550,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_22 The second paragraph continues adding real layout height to show that follow mode only means the user is willing to keep watching the latest output. As long as the user has not left the bottom, every streaming delta, height correction, and terminal close should keep the viewport near the latest message.\"}}\n\n"
+          },
+          {
+            "sequence": 8,
+            "offsetMs": 2100,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_23 The third paragraph keeps writing longer text so the test does not depend only on many blank lines generated by the model. The browser wraps naturally within the message column, so every controlled delta creates measurable live-tail height growth and triggers the real ResizeObserver layout path.\"}}\n\n"
+          },
+          {
+            "sequence": 9,
+            "offsetMs": 2650,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_24 The fourth paragraph observes whether the loading slot moves down and then bounces back. A correct implementation completes stick-to-bottom before painting; a wrong one first lets the new body push the bottom feedback out of place and only restores scrollTop on the next frame.\"}}\n\n"
+          },
+          {
+            "sequence": 10,
+            "offsetMs": 3200,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_25 The fifth paragraph keeps the text long. At terminal the reasoning history collapses, but this final body does not, so the page still overflows clearly after closing and gives the user stable, verifiable room not to be forced back to the bottom after leaving it.\"}}\n\n"
+          },
+          {
+            "sequence": 11,
+            "offsetMs": 3750,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_26 The sixth paragraph clearly separates two kinds of events: model output and terminal collapse are content layout; wheel and touch are user intent. No implementation may treat them as the same state source just because both eventually show up as scrollTop changes.\"}}\n\n"
+          },
+          {
+            "sequence": 12,
+            "offsetMs": 4300,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_27 The seventh paragraph keeps laying down enough content height and keeps controlled time gaps. The test can reliably start one upward scroll during output, then wait for the remaining deltas and the terminal event, verifying that later layout does not take back scroll ownership.\"}}\n\n"
+          },
+          {
+            "sequence": 13,
+            "offsetMs": 4850,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_28 The eighth paragraph explains that returning to the bottom is an explicit restore action. Only when the user scrolls back within the 48-pixel tolerance or clicks the back-to-bottom button does the state re-enter FOLLOWING; merely being geometrically near the bottom after content shrinks must not erase DETACHED intent.\"}}\n\n"
+          },
+          {
+            "sequence": 14,
+            "offsetMs": 5400,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_29 The ninth paragraph keeps raising the final body. Even if the work history shrinks a lot at the end, the still-visible text is enough to keep the detached scenario farther from the bottom tolerance than the margin, so the test does not misreport natural browser clamping as forced stick-to-bottom.\"}}\n\n"
+          },
+          {
+            "sequence": 15,
+            "offsetMs": 5950,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_30 The tenth paragraph continues output while the test observes. The live tail should keep growing through normal flow; with following=true the view stays at the bottom, and with following=false it keeps the historical reading position chosen by the user.\"}}\n\n"
+          },
+          {
+            "sequence": 16,
+            "offsetMs": 6500,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_31 The eleventh paragraph is a stable marker for the user-scroll window. After it appears, the test sends an upward wheel event and moves the viewport away from the bottom; five body deltas and the terminal close still follow, covering the most dangerous adjacent timing.\"}}\n\n"
+          },
+          {
+            "sequence": 17,
+            "offsetMs": 7050,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_32 The twelfth paragraph keeps extending the body. Later deltas must still strictly respect the earlier FOLLOWING or DETACHED scroll ownership until the main turn reaches terminal, the live tail disappears and moves into virtual history, and the working state automatically collapses into worked.\"}}\n\n"
+          },
+          {
+            "sequence": 18,
+            "offsetMs": 7600,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_33 The thirteenth paragraph keeps substantial body text so the assertion observes not just many newlines, but real layout growth after the browser wraps complete natural-language paragraphs. When this delta arrives, follow mode should still advance scrollTop in sync, while detached mode must not change the user's scroll ownership.\"}}\n\n"
+          },
+          {
+            "sequence": 19,
+            "offsetMs": 8150,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_34 The fourteenth paragraph gives the consecutive post-overflow height measurements enough samples. ResizeObserver, React commit, and virtual-list measurement may interleave, but they all belong to layout sources and must not change FOLLOWING or DETACHED on their own.\"}}\n\n"
+          },
+          {
+            "sequence": 20,
+            "offsetMs": 8700,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_35 The fifteenth paragraph deliberately lengthens the competition window after the user scrolls up. Once user input declares detachment, later body text, reasoning-area collapse, and live-tail migration may only maintain the current position; they must not take back control just because one frame happens to be geometrically near the bottom.\"}}\n\n"
+          },
+          {
+            "sequence": 21,
+            "offsetMs": 9250,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nCHAT_LOADING_LINE_36 The sixteenth paragraph ends this long body and gives E2E an explicit completion marker. The next step only ends the content block, terminates the message, and auto-collapses the work history, so the terminal sample can directly judge whether layout changes wrongly modified scroll intent.\"}}\n\n"
+          },
+          {
+            "sequence": 22,
+            "offsetMs": 9700,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1}\n\n"
+          },
+          {
+            "sequence": 23,
+            "offsetMs": 9800,
+            "text": "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":128,\"output_tokens\":1024,\"service_tier\":\"standard\"}}\n\n"
+          },
+          {
+            "sequence": 24,
+            "offsetMs": 9900,
+            "text": "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+          }
+        ]
+      }
+    }
+  ]
+}

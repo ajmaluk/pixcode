@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plugin-mcp-skill-workspace-enabled",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-plugin-mcp-skill-workspace-enabled.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plugin-mcp-skill-workspace-enabled.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-plugin-mcp-skill-workspace-enabled-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "workspace-enabled-tool-call",
+      "description": "MCP tool_use after the Workspace Plugin is enabled.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix tool_use so provider randomness does not affect Plugin runtime assertions."
+    },
+    {
+      "id": "workspace-enabled-final",
+      "description": "Final response after the MCP tool_result.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the final text to close the Workspace Plugin MCP runtime."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-bot-topic-worker",
+  "spec": "./test/e2e/conversation-session/session-control/conversation-session-bot-topic-worker.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-bot-topic-worker.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "topic-slow",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Isolate platform HTTP and use the real CLI to prove stop continuation and historical attachment tool re-query."
+    },
+    {
+      "id": "topic-next",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Isolate platform HTTP and use the real CLI to prove stop continuation and historical attachment tool re-query."
+    },
+    {
+      "id": "topic-resource-tool",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Isolate platform HTTP and use the real CLI to prove stop continuation and historical attachment tool re-query."
+    },
+    {
+      "id": "topic-resource-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Isolate platform HTTP and use the real CLI to prove stop continuation and historical attachment tool re-query."
+    }
+  ]
+}

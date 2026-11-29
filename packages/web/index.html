@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#161616" />
+    <meta name="color-scheme" content="dark" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23111'/%3E%3Cpath fill='%23fff' d='M173 88H312a120 120 0 0 1 0 240H214q-12 0-21 8l-98.6 87.1Q72 443 78.2 413.6L102.5 300Q116.6 234 170 234h132a26 26 0 0 0 0-52H121q-17 0-9.1-15.1l31.9-61.2Q153 88 173 88Z'/%3E%3C/svg%3E"
+    />
+    <title>PixCode</title>
+    <script>
+      (() => {
+        // Bugfix: During Web remote-control cross-workspace navigation, the boot shell renders before the JS bundle executes.
+        // Determine the initial background from local theme preference here to avoid a white flash for dark-theme users.
+        const STORAGE_KEY = "pixcode-theme";
+        const DEFAULT_THEME = "pixcode-dark";
+        const BROWSER_THEME_COLORS = {
+          dark: "#161616",
+          light: "#f8f8f8",
+        };
+        const BOOTSTRAP_SNAPSHOT_KEY = "pixcode:web-remote-control:bootstrap-shell";
+
+        const normalizeResolvedTheme = (theme) => {
+          if (theme === "dark") return "dark";
+          if (theme === "light") return "light";
+          if (theme === "pixcode-dark") return "dark";
+          if (theme === "pixcode-light") return "light";
+          return theme;
+        };
+
+        const syncBrowserThemeSurface = (theme) => {
+          document.documentElement.setAttribute("data-pixcode-browser-theme-surface", theme);
+          document.documentElement.style.colorScheme = theme;
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute("content", BROWSER_THEME_COLORS[theme]);
+          document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", theme);
+        };
+
+        try {
+          let bootstrapTheme = null;
+          const bootstrapSnapshotRaw = window.sessionStorage.getItem(BOOTSTRAP_SNAPSHOT_KEY);
+          if (bootstrapSnapshotRaw) {
+            window.sessionStorage.removeItem(BOOTSTRAP_SNAPSHOT_KEY);
+            try {
+              const snapshot = JSON.parse(bootstrapSnapshotRaw);
+              if (snapshot && typeof snapshot === "object") {
+                const normalizedTheme = snapshot.theme === "dark" ? "dark" : "light";
+                bootstrapTheme = normalizedTheme;
+                document.documentElement.style.setProperty(
+                  "--pixcode-bootstrap-bg",
+                  typeof snapshot.background === "string"
+                    ? snapshot.background
+                    : normalizedTheme === "dark"
+                      ? "#0f172a"
+                      : "#f8fafc",
+                );
+                document.documentElement.style.setProperty(
+                  "--pixcode-bootstrap-fg",
+                  typeof snapshot.foreground === "string"
+                    ? snapshot.foreground
+                    : normalizedTheme === "dark"
+                      ? "#e2e8f0"
+                      : "#334155",
+                );
+                if (typeof snapshot.border === "string") {
+                  document.documentElement.style.setProperty(
+                    "--pixcode-bootstrap-border",
+                    snapshot.border,
+                  );
+                }
+                if (typeof snapshot.card === "string") {
+                  document.documentElement.style.setProperty(
+                    "--pixcode-bootstrap-card",
+                    snapshot.card,
+                  );
+                }
+              }
+            } catch {
+              // ignore invalid snapshot
+            }
+          }
+
+          const saved = localStorage.getItem(STORAGE_KEY) || DEFAULT_THEME;
+          const resolved =
+            saved === "system"
+              ? window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light"
+              : normalizeResolvedTheme(saved);
+          const fallbackTheme = resolved === "dark" ? "dark" : "light";
+          const finalTheme = bootstrapTheme ?? fallbackTheme;
+          document.documentElement.setAttribute("data-pixcode-bootstrap-theme", finalTheme);
+          syncBrowserThemeSurface(finalTheme);
+          if (finalTheme === "dark") {
+            document.documentElement.classList.add("dark");
+          }
+        } catch {
+          document.documentElement.setAttribute("data-pixcode-bootstrap-theme", "dark");
+          syncBrowserThemeSurface("dark");
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+    <style>
+      html,
+      body,
+      #root {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        background: var(--pixcode-bootstrap-bg, var(--color-background, #0f172a));
+        color: var(--pixcode-bootstrap-fg, var(--color-foreground, #e2e8f0));
+        font-family:
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      html[data-pixcode-bootstrap-theme="light"] body {
+        background: var(--pixcode-bootstrap-bg, var(--color-background, #f8fafc));
+        color: var(--pixcode-bootstrap-fg, var(--color-foreground, #334155));
+      }
+
+      html[data-pixcode-browser-theme-surface],
+      html[data-pixcode-browser-theme-surface] body,
+      html[data-pixcode-browser-theme-surface] #root {
+        /* Fix: Shared UI styles force a transparent root background for Electron vibrancy; the browser entry must override
+           this desktop-only behavior with a semantic background, otherwise browser toolbars, overscroll, and canvas fall back to system white. */
+        background: var(--color-background, var(--pixcode-bootstrap-bg, #161616)) !important;
+      }
+
+      html[data-pixcode-browser-theme-surface="light"],
+      html[data-pixcode-browser-theme-surface="light"] body,
+      html[data-pixcode-browser-theme-surface="light"] #root {
+        background: var(--color-background, var(--pixcode-bootstrap-bg, #f8f8f8)) !important;
+      }
+
+      .pixcode-boot-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        /* Bugfix: Global UI styles set body/#root to transparent; the pre-render shell must provide its own theme background, otherwise dark theme exposes the browser white background. */
+        background: var(--pixcode-bootstrap-bg, var(--color-background, #0f172a));
+        color: var(--pixcode-bootstrap-fg, var(--color-foreground, #e2e8f0));
+      }
+
+      html[data-pixcode-bootstrap-theme="light"] .pixcode-boot-loading {
+        background: var(--pixcode-bootstrap-bg, var(--color-background, #f8fafc));
+        color: var(--pixcode-bootstrap-fg, var(--color-foreground, #334155));
+      }
+
+      .pixcode-boot-loading__logo-shell {
+        position: relative;
+        display: flex;
+        width: 96px;
+        height: 96px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 24px;
+        background: linear-gradient(180deg, #000000 0%, #151718 100%);
+        box-shadow:
+          0 20px 25px -5px rgb(0 0 0 / 0.2),
+          0 8px 10px -6px rgb(0 0 0 / 0.2);
+      }
+
+      .pixcode-boot-loading__logo-shell::before {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        content: "";
+        /* Fix: The boot logo shell has a fixed dark background; its border must not follow light theme tokens, otherwise the initial border looks too heavy. */
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: inherit;
+      }
+
+      .pixcode-boot-loading__logo {
+        width: 56px;
+        height: auto;
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <!-- Bugfix: Remote control performs a full-page navigation across workspaces; render a loading shell before the JS entry executes to avoid a blank screen gap. -->
+      <div
+        class="pixcode-boot-loading"
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        aria-label="Loading..."
+      >
+        <div class="pixcode-boot-loading__logo-shell">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="56"
+            height="56"
+            fill="none"
+            viewBox="0 0 512 512"
+            class="pixcode-boot-loading__logo"
+            aria-hidden="true"
+          >
+            <path
+              fill="currentColor"
+              d="M173 88H312a120 120 0 0 1 0 240H214q-12 0-21 8l-98.6 87.1Q72 443 78.2 413.6L102.5 300Q116.6 234 170 234h132a26 26 0 0 0 0-52H121q-17 0-9.1-15.1l31.9-61.2Q153 88 173 88Z"
+            >
+              <animate
+                attributeName="opacity"
+                dur="1.5s"
+                repeatCount="indefinite"
+                values="1;0.35;1"
+              />
+            </path>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

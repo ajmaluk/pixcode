@@ -1,0 +1,39 @@
+{
+  "name": "spreadsheets",
+  "version": "0.2.10",
+  "description": "XLSX spreadsheet production skills and an Excel viewer panel, published as an official PixCode plugin.",
+  "description_i18n": {
+    "en": "Spreadsheet skills for XLSX: create, edit, analyze, chart, and convert workbooks. View workbooks in a side panel: reference cells in chat, and the agent can read, search, point at and capture them."},
+  "author": {
+    "name": "PixCode"
+  },
+  "license": "Apache-2.0",
+  "skills": "skills",
+  "mcpServers": {
+    "spreadsheets": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${PIXCODE_PLUGIN_ROOT}/dist/server.mjs"],
+      "cwd": "${PIXCODE_PROJECT_DIR}",
+      "env": {
+        "PIXCODE_WORKSPACE_ROOT": "${PIXCODE_PROJECT_DIR}"
+      },
+      "isolation": "workspace"
+    }
+  },
+  "ui": {
+    "surfaces": [
+      {
+        "id": "spreadsheets",
+        "title": {
+          
+          "en-US": "Spreadsheets"
+        },
+        "icon": "table",
+        "server": "spreadsheets",
+        "resourceUri": "ui://spreadsheets/panel.html",
+        "availability": "session"
+      }
+    ]
+  }
+}

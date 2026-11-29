@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-spreadsheet-paste",
+  "spec": "./test/e2e/conversation-session/attachments/conversation-session-spreadsheet-paste.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-spreadsheet-paste.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-spreadsheet-paste-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+    },
+    {
+      "id": "spreadsheet-paste-text-priority",
+      "description": "T11: with multiple Excel sheets the clipboard sends only TSV to the provider.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The lastUserMessage matcher proves TSV reaches the provider; bodyExcludes on the synthetic PNG filename proves it did not wrongly take the attachment path."
+    }
+  ]
+}

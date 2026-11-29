@@ -1,0 +1,7 @@
+phase unphased
+participant unphased:actor#1 "Surveyor" steps=ask#1
+participant unphased:actor#2 "Executor" steps=ask#2
+phase hole#0c74657b
+participant hole#0c74657b:hole#0c74657b/actor#1 "Grouper" steps=hole#0c74657b/ask#1
+participant hole#0c74657b:main steps=hole#2288ec75
+handoff hole#0c74657b:hole#0c74657b/actor#1 -> hole#0c74657b:main types="Plan"

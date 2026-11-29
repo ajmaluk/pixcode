@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-project-management",
+  "spec": "./test/e2e/conversation-session/projects/conversation-session-project-management.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-project-management.json"
+  ],
+  "fileFixtures": [],
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "Project management and phone shared-Host editing send no model request.",
+  "requests": []
+}

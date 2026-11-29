@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ttft-diagnostics",
+  "spec": "./test/e2e/conversation-session/telemetry/conversation-session-ttft-diagnostics.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ttft-diagnostics.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/ttft-diagnostics/input.txt",
+      "source": "created-by-helper",
+      "description": "Created by the case via async fs and only executed in the isolated E2E workspace."
+    },
+    {
+      "path": ".pixcode-e2e/ttft-diagnostics/hook.cjs",
+      "source": "created-by-helper",
+      "description": "Created by the case via async fs and only executed in the isolated E2E workspace."
+    }
+  ],
+  "requests": [
+    {
+      "id": "ttft-diag-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Isolate title generation so unrelated background requests do not produce Missing Fixture retries and performance noise."
+    },
+    {
+      "id": "ttft-diag-hold",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-output delay and verify the final OTLP through real queue/cancel/background operations."
+    },
+    {
+      "id": "ttft-diag-queue",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-output delay and verify the final OTLP through real queue/cancel/background operations."
+    },
+    {
+      "id": "ttft-diag-cancel",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-output delay and verify the final OTLP through real queue/cancel/background operations."
+    },
+    {
+      "id": "ttft-diag-retry-failure",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-output delay and verify the final OTLP through real queue/cancel/background operations."
+    },
+    {
+      "id": "ttft-diag-retry-success",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-output delay and verify the final OTLP through real queue/cancel/background operations."
+    },
+    {
+      "id": "ttft-diag-fail",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-output delay and verify the final OTLP through real queue/cancel/background operations."
+    },
+    {
+      "id": "ttft-diag-guide-read",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-output delay and verify the final OTLP through real queue/cancel/background operations."
+    },
+    {
+      "id": "ttft-diag-guide-final",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-output delay and verify the final OTLP through real queue/cancel/background operations."
+    },
+    {
+      "id": "ttft-diag-pause",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-output delay and verify the final OTLP through real queue/cancel/background operations."
+    },
+    {
+      "id": "ttft-diag-held",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-output delay and verify the final OTLP through real queue/cancel/background operations."
+    },
+    {
+      "id": "ttft-diag-confirm",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the first-output delay and verify the final OTLP through real queue/cancel/background operations."
+    }
+  ]
+}

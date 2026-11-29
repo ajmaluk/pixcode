@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-cold-failed-resume",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-cold-failed-resume.test.ts",
+  "fixtures": [
+    {
+      "id": "subagent-cold-failed-resume-title",
+      "description": "Title sidecar response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Title generation is not part of SAT32; a stable response prevents mis-matching business fixtures."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_SAT32_PARENT"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-subagent-cold-failed-resume-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"SAT32 Cold Failed Resume\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "subagent-cold-failed-resume-parent-agent",
+      "description": "The parent model launches a foreground Agent.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-tool-use",
+        "syntheticReason": "Fix dispatching of the real foreground Agent; child failure, persistence, cold recovery, and UI projection all run production code."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SAT32_PARENT"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_SAT32_CHILD:"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_sat32_agent",
+          "name": "Agent",
+          "input": {
+            "description": "SAT32 failing child",
+            "prompt": "E2E_SAT32_CHILD: reply with exactly E2E_SAT32_CHILD_FIRST_DONE",
+            "run_in_background": false,
+            "subagent_type": "general-purpose"
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-cold-failed-resume-child-400",
+      "description": "The child's first request returns 400; the foreground Agent fails.",
+      "metadata": {
+        "kind": "subagent",
+        "source": "synthetic",
+        "timingPolicy": "fault-stream",
+        "syntheticReason": "400 is not retried; the child session fails after becoming ready, the Agent tool call stays failed, and the agentId line enters only the model-visible modelContent."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SAT32_CHILD:"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_SAT32_CHILD_RESUME"
+        ]
+      },
+      "response": {
+        "statusCode": 400,
+        "delayMs": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"type\": \"error\", \"error\": {\"type\": \"invalid_request_error\", \"message\": \"E2E_SAT32_CHILD_INVALID_REQUEST\"}}"
+      }
+    },
+    {
+      "id": "subagent-cold-failed-resume-parent-after-failure",
+      "description": "The parent model ends the current turn after receiving the failure result with the agentId.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "The agentId line in bodyIncludes proves the synchronous failure result handed over the continuation identity."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SAT32_PARENT", "toolu_e2e_sat32_agent", "agentId: agent_"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_SAT32_RESUME"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-sat32-parent-after-failure",
+          "text": "E2E_SAT32_PARENT_AFTER_FAILURE",
+          "inputTokens": 64,
+          "outputTokens": 8
+        }
+      }
+    },
+    {
+      "id": "subagent-cold-failed-resume-parent-send-message",
+      "description": "After the app restarts, the parent model calls SendMessage with the agentId from the transcript.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-tool-use",
+        "syntheticReason": "Use the real agentId read from the request by replay; after cold resume the registry is empty, so SendMessage must resolve it via metadata.json."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SAT32_RESUME"],
+        "bodyIncludes": ["agentId: agent_"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_e2e_sat32_send_message"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_sat32_send_message",
+          "name": "SendMessage",
+          "input": {
+            "to": "{{latestAgentId}}",
+            "message": "E2E_SAT32_CHILD_RESUME: reply with exactly E2E_SAT32_CHILD_DONE"
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-cold-failed-resume-child-resumed",
+      "description": "The recovered child completes with its original history; output stops halfway, waiting for the test to release.",
+      "metadata": {
+        "kind": "subagent",
+        "source": "synthetic",
+        "timingPolicy": "controlled-stream",
+        "syntheticReason": "bodyIncludes the original child task proves the continuation is the same child session; the resumed child stops halfway, and the test checks that only one child-session entry exists in the original Agent card before releasing. The parent turn closes first, then the completion notification wakes the parent session separately."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SAT32_CHILD_RESUME"],
+        "bodyIncludes": ["E2E_SAT32_CHILD:"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "chunks": [
+          {
+            "offsetMs": 0,
+            "text": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"upstream-e2e-sat32-child-resumed\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0}}}\n\n"
+          },
+          {
+            "offsetMs": 0,
+            "text": "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"
+          },
+          {
+            "offsetMs": 0,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_SAT32_CHILD_\"}}\n\n"
+          },
+          {
+            "offsetMs": 0,
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"DONE\"}}\n\n"
+          },
+          {
+            "offsetMs": 0,
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"
+          },
+          {
+            "offsetMs": 0,
+            "text": "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":64,\"output_tokens\":8}}\n\n"
+          },
+          {
+            "offsetMs": 0,
+            "text": "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+          }
+        ],
+        "releaseAfterChunks": 3
+      }
+    },
+    {
+      "id": "subagent-cold-failed-resume-parent-resume-ack",
+      "description": "After SendMessage recovery succeeds, the parent model ends the current turn.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Let the parent session return to idle first, then wake it with the completed task notification."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SAT32_RESUME",
+          "toolu_e2e_sat32_send_message",
+          "resumed it in the background"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "lastUserMessageExcludes": ["<task-notification>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-sat32-parent-resume-ack",
+          "text": "E2E_SAT32_RESUME_ACK",
+          "inputTokens": 64,
+          "outputTokens": 8
+        }
+      }
+    },
+    {
+      "id": "subagent-cold-failed-resume-parent-notification",
+      "description": "The recovered child's completion notification returns to the parent model.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "task-notification",
+        "syntheticReason": "Prove the resumed run's completion notification returns to the parent model through the runtime command queue and closes normally."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["<task-notification>", "<status>completed</status>"],
+        "bodyIncludes": ["E2E_SAT32_RESUME", "E2E_SAT32_CHILD_DONE"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-sat32-parent-notification",
+          "text": "E2E_SAT32_NOTIFICATION_DONE",
+          "inputTokens": 64,
+          "outputTokens": 8
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-subagent",
+  "spec": "./test/e2e/conversation-session/remote/execution/conversation-session-r3-subagent.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-subagent.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-sub-title",
+      "description": "Title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the assertion"
+    },
+    {
+      "id": "r3-workflow-skill",
+      "description": "Remote workflow and auxiliary conversation session attribution regression",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Fix model output; Skill, CreateWorkflow, and remote child-session subscription execute for real."
+    },
+    {
+      "id": "r3-workflow-create",
+      "description": "Remote workflow and auxiliary conversation session attribution regression",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Fix model output; Skill, CreateWorkflow, and remote child-session subscription execute for real."
+    },
+    {
+      "id": "r3-workflow-started",
+      "description": "Remote workflow and auxiliary conversation session attribution regression",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix model output; Skill, CreateWorkflow, and remote child-session subscription execute for real."
+    },
+    {
+      "id": "r3-workflow-child",
+      "description": "Remote workflow and auxiliary conversation session attribution regression",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix model output; Skill, CreateWorkflow, and remote child-session subscription execute for real."
+    },
+    {
+      "id": "r3-workflow-notification",
+      "description": "Remote workflow and auxiliary conversation session attribution regression",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix model output; Skill, CreateWorkflow, and remote child-session subscription execute for real."
+    },
+    {
+      "id": "r3-side-chat",
+      "description": "Remote workflow and auxiliary conversation session attribution regression",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix model output; Skill, CreateWorkflow, and remote child-session subscription execute for real."
+    },
+    {
+      "id": "r3-side-followup",
+      "description": "Remote workflow and auxiliary conversation session attribution regression",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix model output; Skill, CreateWorkflow, and remote child-session subscription execute for real."
+    },
+    {
+      "id": "r3-sub-parent-cd",
+      "description": "Start the Agent after a real Bash cd and verify the bound workspace does not change with the execution cwd.",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Fix model ordering, execute cd and Agent for real, and open the same child after restart."
+    },
+    {
+      "id": "r3-sub-parent-agent",
+      "description": "BG25: main launches a long-running background Agent.",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Stably start a background child and hold the running window with a file barrier."
+    },
+    {
+      "id": "r3-sub-parent-launched",
+      "description": "O19: parent finishes the background Agent launch turn.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Let the parent launch turn return to idle first, then release the child input error to avoid a completion-notification merge race."
+    },
+    {
+      "id": "r3-sub-child-bash",
+      "description": "BG25: child starts a foreground Bash barrier before coordinator steer arrives.",
+      "kind": "main",
+      "timingPolicy": "controlled-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Use a file barrier to stably create a steer window while the first child tool call is still incomplete."
+    },
+    {
+      "id": "r3-sub-child-final",
+      "description": "BG25: child finishes normally after continued work.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Prove the child continues with normal tools after replying and finally closes through normal completion."
+    },
+    {
+      "id": "r3-sub-notification",
+      "description": "BG25: parent consumes the child final completion notification.",
+      "kind": "main",
+      "timingPolicy": "task-notification",
+      "source": "synthetic",
+      "syntheticReason": "Prove the child still closes through the standard background completion notification."
+    },
+    {
+      "id": "r3-sub-memory-noop",
+      "description": "BG25/O18: background Main memory extraction remains non-semantic for this renderer case.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Memory extraction runs asynchronously after a successful Main turn by default; this case only closes with \"Nothing to save\" to keep hidden requests from disturbing strict replay, without extending Memory product semantics."
+    },
+    {
+      "id": "r3-sub-parent2-slow",
+      "description": "Model A slow turn",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Hold the running window until the parent session's Stop is explicitly clicked; stopping must really cancel the stream and cannot rely on natural completion at 45 seconds."
+    },
+    {
+      "id": "r3-sub-main",
+      "description": "Other",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "First send/fork/edit"
+    }
+  ]
+}

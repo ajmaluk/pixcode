@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-silent-reminder-timed",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-silent-reminder-timed.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-silent-reminder-timed.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "silent-reminder-slow-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is unrelated to silent reminders but must close independently so it does not preempt or block main-path fixtures."
+    },
+    {
+      "id": "silent-reminder-slow-1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "delayed-tool-use",
+      "syntheticReason": "Each response is delayed 31 seconds; after the second tool batch, 60 seconds have passed since this turn's prompt; real model response times are unpredictable."
+    },
+    {
+      "id": "silent-reminder-slow-2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "delayed-tool-use",
+      "syntheticReason": "Each response is delayed 31 seconds; after the second tool batch, 60 seconds have passed since this turn's prompt; real model response times are unpredictable."
+    },
+    {
+      "id": "silent-reminder-slow-3",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response body only ends this turn stably; the core evidence is the silent reminder in the request."
+    },
+    {
+      "id": "silent-reminder-cold-followup",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response body only ends the cold follow-up stably; the core evidence is the reminder replayed at its original position and bytes."
+    },
+    {
+      "id": "silent-reminder-fast-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is unrelated to silent reminders but must close independently so it does not preempt or block main-path fixtures."
+    },
+    {
+      "id": "silent-reminder-fast-1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Six fast silent responses: count-based timing would remind after the 5th, time-based timing would not; a real model may not call tools consecutively."
+    },
+    {
+      "id": "silent-reminder-fast-2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Six fast silent responses: count-based timing would remind after the 5th, time-based timing would not; a real model may not call tools consecutively."
+    },
+    {
+      "id": "silent-reminder-fast-3",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Six fast silent responses: count-based timing would remind after the 5th, time-based timing would not; a real model may not call tools consecutively."
+    },
+    {
+      "id": "silent-reminder-fast-4",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Six fast silent responses: count-based timing would remind after the 5th, time-based timing would not; a real model may not call tools consecutively."
+    },
+    {
+      "id": "silent-reminder-fast-5",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Six fast silent responses: count-based timing would remind after the 5th, time-based timing would not; a real model may not call tools consecutively."
+    },
+    {
+      "id": "silent-reminder-fast-6",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Six fast silent responses: count-based timing would remind after the 5th, time-based timing would not; a real model may not call tools consecutively."
+    },
+    {
+      "id": "silent-reminder-fast-7",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response body only ends this turn stably; the core evidence is that none of the seven requests carries a silent reminder."
+    }
+  ]
+}

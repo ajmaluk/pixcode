@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-background-guide-steer",
+  "spec": "./test/e2e/conversation-session/background/conversation-session-background-guide-steer.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-background-guide-steer.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-background-guide-steer-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-background-guide-steer-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-tool-use",
+      "syntheticReason": "Delay the Agent tool_use response to reliably cover the window for sending a guide while the background Agent is being created."
+    },
+    {
+      "id": "upstream-background-guide-steer-child-result",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-text",
+      "syntheticReason": "Delay the background Agent completion so the notification does not complete before the launch+guide merge assertion."
+    },
+    {
+      "id": "upstream-background-guide-steer-launch-and-guide",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the guide text merges with the background Agent launch tool result instead of entering the plain future queue."
+    },
+    {
+      "id": "upstream-background-guide-steer-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the background Agent completion notification is still consumed through the standard path after the launch+guide merge."
+    }
+  ]
+}

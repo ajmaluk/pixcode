@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-composer-edit-mode",
+  "spec": "./test/e2e/conversation-session/editing/conversation-session-composer-edit-mode.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-composer-edit-mode.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-composer-edit-mode-title",
+      "description": "Case-local title-generation response for E2E_CEM_'s first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_CEM_'s first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic."
+    },
+    {
+      "id": "cem-original",
+      "description": "First-turn reply for the edited latest user query in D21/D24/D26/D27/D28.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Need a reliably editable latest real-user row."
+    },
+    {
+      "id": "cem-next",
+      "description": "Reply to the next message after D28's edit commit; ordered before cem-edited so E2E_CEM_EDITED in history does not match first.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The next request asserts the model retained in the toolbar after the edit submission."
+    },
+    {
+      "id": "cem-edited",
+      "description": "Re-run reply after commit in D27/D28 edit mode.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The rerun request asserts the new attachment and toolbar model are submitted with editUserQuery."
+    },
+    {
+      "id": "cem-slow-d22",
+      "description": "Slow stream for D23's latest query being edited.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The edit state needs a running window; the test releases it explicitly after the UI actions and assertions, without changing the product clock."
+    },
+    {
+      "id": "cem-queued-d22",
+      "description": "D23 queue continuation produces new real-user input.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The continuation sets the original row's canEdit=false to verify the edit state is invalidated."
+    },
+    {
+      "id": "cem-as-new",
+      "description": "D23 sends as a normal new message after invalidation.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove sending in the invalid state goes through plain sendText, not editUserQuery."
+    },
+    {
+      "id": "cem-slow-d24",
+      "description": "D25 keeps running and queue when switching the edit target.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The edit state needs a running window; the test releases it explicitly after the UI actions and assertions, without changing the product clock."
+    }
+  ]
+}

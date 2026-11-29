@@ -1,0 +1,9 @@
+# Window project directory
+
+`windowProjectDirectory` is the overall optional window directory capability. Project read-write and remote member entries reuse the existing services of the owning Window Host; the read-only change stream only forwards the `state:projects` of the window. Does not save project, member or task state, and does not expose full broadcast writes and claims.
+
+The three channels are `window-project`, `window-remote-projects`, and `window-project-changes`. The Host is fully assembled and exposed on the mobile replayable remote attachment; the original workspace service and desktop attachment remain unchanged. The client only creates a whole set of proxies based on the bridge's explicit capabilities, calling the change service `getCapabilities` and verifying `version: 1` before publishing. Lack of capability maintains the old behavior; declared capability but lack of service or readiness failure is explicitly rejected and cannot be silently switched back to the Source directory.
+
+Subscription directly uses the original window broadcast; unsubscription releases the original listener. Bridge replacement requires the caller to clean up old proxies and subscriptions, without adding independent attachments, retries, persistence, or directory caches.
+
+The `readTree` of the `project` / `window-project` of the mobile attachment is decorated by `createWebRemoteProjectTreeActivityBridge`: the overlay task pending interaction, and the sidebar display order reported by the desktop renderer via `window-controller.setProjectDisplayOrder` (top-level `projectOrder: { hostId, projectId }[]`, omitted when not reported). The order only broadcasts `state:projects` once when the Window Host memory changes and there is a mobile attachment; the project warehouse or remote position is not written.

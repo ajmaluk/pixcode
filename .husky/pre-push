@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+
+# Check the workspace, Lint, schema, architecture and affected project tests before pushing; the App single test execution chain has been retired.
+# Git will pass in the local of this push through stdin/remote ref and sha; cache them first and then
+# Architecture and engineering tests can use the remote's current SHA as a base instead of just checking uncommitted differences.
+# When manually executing the hook, stdin may be the terminal to avoid direct cat debugging.
+pre_push_stdin=""
+if [ ! -t 0 ]; then
+  pre_push_stdin=$(cat)
+fi
+# Bugfix: Git hook will inject GIT_DIR/GIT_WORK_TREE and other local env.
+# Failure to clean it will cause the temporary warehouse Git command in the single test to hit the current warehouse by mistake (for example, rename the function branch to main).
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
+# Fix: Forcing mise prevents Node from being prepared by other means/Developer push of pnpm; inherit the current environment.
+PIXCODE_PRE_PUSH_STDIN="$pre_push_stdin" pnpm run verify:pre-push

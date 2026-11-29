@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-web-remote-unread-ssh",
+  "spec": "./test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-unread-ssh.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-web-remote-unread-ssh.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "mro03-title",
+      "description": "Unread case title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Prepare replayable history for the same task; the title is not part of unread determination."
+    },
+    {
+      "id": "mro03-ssh-seed",
+      "description": "Real SSH history preparation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Prepare replayable history for the same task; the title is not part of unread determination."
+    },
+    {
+      "id": "mro03-ssh-visible",
+      "description": "SSHVISIBLE actual viewing scenario",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model response; the test explicitly releases completion after the actual view state is accepted by Main, verifying the single desktop writer and persistent marker without consuming model quota."
+    },
+    {
+      "id": "mro03-ssh-home",
+      "description": "SSHHOME actual viewing scenario",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the model response; the test explicitly releases completion after the actual view state is accepted by Main, verifying the single desktop writer and persistent marker without consuming model quota."
+    }
+  ]
+}

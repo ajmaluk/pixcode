@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plan-directory-order",
+  "spec": "./test/e2e/conversation-session/planning/conversation-session-plan-directory-order.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plan-directory-order.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "plan-directory-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the title response; plan approval and the original tool order still go through the real execution path."
+    },
+    {
+      "id": "upstream-plan-directory-enter-plan-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Need to reliably create the plan mode state without depending on whether the real model chooses EnterPlanMode."
+    },
+    {
+      "id": "upstream-plan-directory-exit-plan-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Need to reliably trigger the ExitPlanMode approval dialog and make the approved plan content traceable in file and post-compact requests."
+    },
+    {
+      "id": "upstream-plan-directory-approval-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The reply content after approval is not the core of this case; it only needs to end the current round reliably while keeping the provider-visible approved plan."
+    }
+  ]
+}

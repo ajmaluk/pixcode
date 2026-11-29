@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-selection-comments",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-selection-comments.test.ts",
+  "fixtures": [
+    {
+      "id": "title-e2e_scm_",
+      "description": "Fixed helper response for upstream e2e title generation so title requests do not wrongly match business case fixtures.",
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_SCM_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      },
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the upstream reply to reproduce the selection-annotation UI and model input; the real Agent, rewind, reference protocol, and UI are not replaced."
+      }
+    },
+    {
+      "id": "scm-seed-one",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the upstream reply to reproduce the selection-annotation UI and model input; the real Agent, rewind, reference protocol, and UI are not replaced."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SCM_SEED_ONE"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "Here is the result:\n\n| Item | Value |\n| --- | --- |\n| Marker | E2E_SCM_ANSWER_ONE |\n| Status | Complete |\n"
+      }
+    },
+    {
+      "id": "scm-seed-two",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the upstream reply to reproduce the selection-annotation UI and model input; the real Agent, rewind, reference protocol, and UI are not replaced."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SCM_SEED_TWO"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "lastUserMessageExcludes": ["E2E_SCM_SEED_TWO_REWOUND"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "```ts\nconst answer = 2;\n```\n\nE2E_SCM_ANSWER_TWO\n"
+      }
+    },
+    {
+      "id": "scm-seed-two-rewound",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the upstream reply to reproduce the selection-annotation UI and model input; the real Agent, rewind, reference protocol, and UI are not replaced."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SCM_SEED_TWO_REWOUND"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_SCM_REWOUND_DONE"
+      }
+    },
+    {
+      "id": "scm-send",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the upstream reply to reproduce the selection-annotation UI and model input; the real Agent, rewind, reference protocol, and UI are not replaced."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SCM_SEND", "E2E_SCM_COMMENT_KEEP"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_SCM_SEND_DONE"
+      }
+    }
+  ]
+}

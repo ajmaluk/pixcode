@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "caseName": "settings-ui-polish-ssh",
+  "spec": "./test/e2e/settings/general/settings-ui-polish-ssh.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/settings/settings-ui-polish-ssh.json"
+  ],
+  "fileFixtures": [],
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerRequestReason": "Verifies the model configuration entry for a real SSH workspace without sending model requests.",
+  "requests": []
+}

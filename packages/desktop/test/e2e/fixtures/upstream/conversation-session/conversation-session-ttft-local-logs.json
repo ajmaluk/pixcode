@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ttft-local-logs",
+  "spec": "./test/e2e/conversation-session/telemetry/conversation-session-ttft-local-logs.test.ts",
+  "fixtures": [
+    {
+      "id": "ttft-local-title",
+      "description": "Title sidecar response for this case, preventing strict replay from depending on legacy fixtures.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the helper title response to isolate title-generation latency; the main case only verifies the body path and local logs."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"msg_ttft-stages-title-sidecar\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"E2E regression task\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"output_tokens\":8}}"
+      }
+    },
+    {
+      "id": "ttft-local-warmup",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Complete a real initialization turn first; the positive telemetry sample uses a connected continuous session."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TTFT_LOCAL_WARMUP"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ttft-warmup",
+          "inputTokens": 80,
+          "outputTokens": 10,
+          "text": "ttft-local-warmup-ready"
+        }
+      }
+    },
+    {
+      "id": "ttft-local-text",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "Fix the body response and check the correlation from real Enter to local logs and the DOM without depending on the cloud."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TTFT_LOCAL_LOGS"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ttft-text",
+          "inputTokens": 80,
+          "outputTokens": 10,
+          "text": "ttft-local-reply-private"
+        }
+      }
+    }
+  ]
+}

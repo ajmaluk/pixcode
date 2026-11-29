@@ -1,0 +1,879 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-background",
+  "spec": "./test/e2e/conversation-session/background/conversation-session-background.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-background.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-background/bg08-launcher.cjs",
+      "source": "created-by-spec",
+      "description": "BG08 is written into the launcher by the spec, really starts a cross-PGID worker, and leaves a fresh PID marker."
+    }
+  ],
+  "requests": [
+    {
+      "id": "upstream-background-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of background runtime task semantics; the same spec also has a foreground control group, so return stably with the generic E2E marker to keep title-request retries from blocking business requests."
+    },
+    {
+      "id": "upstream-background-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably trigger Agent(run_in_background=true) to verify the background Agent notification wake."
+    },
+    {
+      "id": "upstream-background-agent-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parent model ends the current turn after the async launch tool result."
+    },
+    {
+      "id": "upstream-background-agent-child-delayed-result",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-text",
+      "syntheticReason": "Delay the subagent completion to reliably create the parent idle wake."
+    },
+    {
+      "id": "upstream-background-agent-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the provider-visible request consumes the <task-notification>. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-agent-notification-consumed-after-history-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the provider-visible request consumes the <task-notification>. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-bash-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably trigger Bash(run_in_background=true)."
+    },
+    {
+      "id": "upstream-background-bash-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parent model ends the current turn after the backgrounded Bash tool result."
+    },
+    {
+      "id": "upstream-background-bash-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the Bash completion notification enters the parent model request. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-bash-notification-consumed-after-history-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the Bash completion notification enters the parent model request. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-direct-user-prompt-bash-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably create the main-idle but background-task-running window to verify later plain user messages do not enter the queued prompt."
+    },
+    {
+      "id": "upstream-background-direct-user-prompt-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Return main to idle while the unified background control UI still has a running Bash task."
+    },
+    {
+      "id": "upstream-background-direct-user-prompt-received",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify that a running background task does not queue the user's plain message but sends it into the provider request immediately."
+    },
+    {
+      "id": "upstream-background-direct-user-prompt-stop-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Settle the long-running background Bash before the test ends so no background process is left, while verifying the stop notification still follows the standard path. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-compact-after-idle-bash-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably create the main-idle but background-task-running window to verify manual compact is allowed then."
+    },
+    {
+      "id": "upstream-background-compact-after-idle-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Return main to idle so a later manual compact is not blocked by background running."
+    },
+    {
+      "id": "upstream-background-compact-after-idle-summary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-json",
+      "syntheticReason": "Leave an assertable post-compact summary marker for the follow-up request to the background completion notification."
+    },
+    {
+      "id": "upstream-background-compact-after-idle-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the background completion notification still enters the parent model request after compact and that the request context comes from the post-compact summary. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-auto-timeout-bash-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably trigger foreground Bash timeout auto-background to verify it enters the background task control UI even without an explicit run_in_background."
+    },
+    {
+      "id": "upstream-background-auto-timeout-bash-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Let the UI show the post-auto-background running control row before Bash finishes naturally."
+    },
+    {
+      "id": "upstream-background-auto-timeout-bash-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the provider-visible notification and UI control row cleanup after auto-background Bash completes naturally. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-bg37-explicit-timeout-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably verify input timeout no longer terminates the process after an explicit background commit."
+    },
+    {
+      "id": "upstream-bg37-explicit-timeout-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the running control row visible after the input timeout."
+    },
+    {
+      "id": "upstream-bg37-explicit-timeout-auto-compact-summary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After the Bash prompt grows longer, that round auto-compacts first; fix the summary to continue verifying the completion notification instead of leaving replay without a fixture."
+    },
+    {
+      "id": "upstream-bg37-explicit-timeout-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify an explicit Bash passes the input timeout, completes naturally, and notifies only once. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-bg38-parent-abort-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "The background command writes the started marker first, then the test stops the still-active parent turn."
+    },
+    {
+      "id": "upstream-bg38-parent-abort-launch-running",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Delay the launch response to reliably create the abort window where the task is committed but the parent turn is still active."
+    },
+    {
+      "id": "upstream-bg38-parent-abort-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify parent abort does not kill the committed Bash and produces no duplicate notification. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-bg39-sleep-hard-timeout-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably verify the first-token sleep keeps the foreground hard timeout and does not enter auto-background."
+    },
+    {
+      "id": "upstream-bg39-sleep-hard-timeout-completed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the provider-visible result is a foreground hard timeout (Exit code 143 plus the timeout line) with no background notification."
+    },
+    {
+      "id": "upstream-background-cancel-bash-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably trigger the cross-PGID launcher/worker subtree built by Bash job control, used to verify the unified background control UI's stop kill-tree path."
+    },
+    {
+      "id": "upstream-background-cancel-bash-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Let the UI show the running background Bash control while idle, then have the test click stop."
+    },
+    {
+      "id": "upstream-background-cancel-bash-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify UI stop Bash still goes through the background task notification instead of disappearing only locally in the UI. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-cancel-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably trigger a running local_agent task to verify the unified background control UI can stop a subagent."
+    },
+    {
+      "id": "upstream-background-cancel-agent-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Let the UI show the running background Agent control while idle, then have the test click stop."
+    },
+    {
+      "id": "upstream-background-cancel-agent-child-delayed-result",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-text",
+      "syntheticReason": "Keep the child provider request running to verify stop aborts a running background Agent."
+    },
+    {
+      "id": "upstream-background-cancel-agent-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify UI stop subagent reuses the local_agent task notification path. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-taskstop-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably trigger a running local_agent task, then stop it with TaskStop in the later provider replay."
+    },
+    {
+      "id": "upstream-background-taskstop-agent-tool-stop",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Verify the provider-visible TaskStop tool reuses the runtime background stop dispatcher."
+    },
+    {
+      "id": "upstream-background-taskstop-agent-child-delayed-result",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-text",
+      "syntheticReason": "Keep the child provider request running to verify TaskStop aborts a running background Agent."
+    },
+    {
+      "id": "upstream-background-taskstop-agent-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the TaskStop tool result and the stopped notification settle through the same runtime queue/active-loop path. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-active-loop-bash-tool-calls",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably trigger active-loop background notification intake: Bash first moves to the background due to a short timeout, the command then completes, and the notification is enqueued before the next provider request."
+    },
+    {
+      "id": "upstream-background-active-loop-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the same provider request contains both the previous Bash tool result and the <task-notification> instead of waiting for an idle wake to open a separate round. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-goal-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "V4 /goal needs an existing session; the first round only establishes BG34's stable session boundary."
+    },
+    {
+      "id": "upstream-background-goal-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Launch a background Agent during the goal continuation."
+    },
+    {
+      "id": "upstream-background-goal-agent-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The current turn of the goal continuation ends before the subtask completes."
+    },
+    {
+      "id": "upstream-background-goal-direct-prompt",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably prove an active goal's background-only state is not main busy, so user input does not go through the future queue."
+    },
+    {
+      "id": "upstream-background-goal-child-delayed-result",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-text",
+      "syntheticReason": "Delay the subagent completion to prove the verifier waits for the notification."
+    },
+    {
+      "id": "upstream-background-goal-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "The goal notification turn consumes the child result. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-goal-verifier-passed",
+      "kind": "goal-verifier",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Verify the verifier runs only after the notification and passes, reliably leaving a future queue admission window."
+    },
+    {
+      "id": "upstream-background-goal-verifier-queue-drained",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably verify TargetChanged(complete) itself re-evaluates the CLI queue gate and promotes the head automatically."
+    },
+    {
+      "id": "upstream-background-send-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably trigger Agent(run_in_background=true), then use SendMessage to verify running-child steering."
+    },
+    {
+      "id": "upstream-background-send-message-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Call SendMessage using the agentId from the Agent tool result to verify the parent agent can steer a running child."
+    },
+    {
+      "id": "upstream-background-send-message-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parent model ends the current turn after receiving the SendMessage tool result and waits for the background notification."
+    },
+    {
+      "id": "upstream-background-send-child-bash-tool-call",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "The child agent releases the provider connection immediately in the first round, but a sleep foreground Bash that build mode allows directly and never auto-backgrounds keeps the active turn running, reliably covering running-child steering."
+    },
+    {
+      "id": "upstream-background-send-child-steered-result",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the subagent's provider-visible request receives the full coordinator midstream hint. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-send-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the subagent completion after SendMessage steering still follows the background notification path. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-foreground-long-bash-loading-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably create a plain foreground Bash running window to verify the background-event exemption does not mistakenly affect foreground loading."
+    },
+    {
+      "id": "upstream-foreground-long-bash-loading-completed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify that after the foreground Bash completes, it still enters provider continuation normally and returns to idle."
+    },
+    {
+      "id": "upstream-foreground-child-tool-streaming-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably trigger a foreground Agent to verify the parent loading still displays with its original semantics while the child Bash runs."
+    },
+    {
+      "id": "upstream-foreground-child-tool-streaming-child-bash-tool-call",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Use the real child Bash tool update to cover the streaming-retention branch of the foreground mirrored subagent event."
+    },
+    {
+      "id": "upstream-foreground-child-tool-streaming-child-done",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Let the foreground Agent complete normally and return its result to the parent turn."
+    },
+    {
+      "id": "upstream-foreground-child-tool-streaming-completed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the parent turn settles normally after the foreground subagent child tool running window."
+    },
+    {
+      "id": "upstream-background-child-tool-idle-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably trigger a background Agent to verify the parent idle UI shows no fake loading while the child Bash runs."
+    },
+    {
+      "id": "upstream-background-child-tool-idle-agent-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parent model ends the current turn after the async Agent launch tool result, creating a parent-idle + child-tool-running window."
+    },
+    {
+      "id": "upstream-background-child-tool-idle-child-bash-tool-call",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Use the real child Bash tool update to cover UI streaming protection for the mirrored background subagent event."
+    },
+    {
+      "id": "upstream-background-child-tool-idle-child-done",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Let the background Agent complete normally and produce a parent notification."
+    },
+    {
+      "id": "upstream-background-child-tool-idle-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "After the child tool running window, verify the Agent completion still follows the standard task-notification path. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-child-tool-parent-anchor-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably create the live aggregation window where the background Agent has started, the parent session is idle, and the child tool update arrives only after the follow-up main reply completes."
+    },
+    {
+      "id": "upstream-background-child-tool-parent-anchor-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Return the parent session to idle first, then let the user send a second main message."
+    },
+    {
+      "id": "upstream-background-child-tool-parent-anchor-follow-up",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Create a new main assistant reply before the child tool update arrives, reproducing the bug where the live child tool is attached under the latest reply."
+    },
+    {
+      "id": "upstream-background-child-tool-parent-anchor-child-bash-tool-call",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-tool-use",
+      "syntheticReason": "Delay the child Bash tool_use to reliably verify the mirrored child tool update must attach back to the original Agent message by parentToolUseId."
+    },
+    {
+      "id": "upstream-background-child-tool-parent-anchor-child-done",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Let the background Agent complete normally and produce a parent notification."
+    },
+    {
+      "id": "upstream-background-child-tool-parent-anchor-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the child tool placement fix does not affect standard task-notification settling. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-session-switch-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably create the window where the background Agent + child Bash tool have appeared and the parent session is then switched away."
+    },
+    {
+      "id": "upstream-background-session-switch-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Return the parent session to idle first, then have the test switch to another session/draft."
+    },
+    {
+      "id": "upstream-background-session-switch-child-bash-tool-call",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-tool-use",
+      "syntheticReason": "First put the child Bash running card into the parent renderer store; the command waits on a file barrier and the test releases it after the parent session is hidden."
+    },
+    {
+      "id": "upstream-background-session-switch-child-done",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Complete both the hidden/tombstoned terminal tool update and the Agent completion notification."
+    },
+    {
+      "id": "upstream-background-session-switch-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the UI restores the terminal child tool projection from store/snapshot when switching back. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-switch-back-running-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably create the window where the background Agent + child Bash tool have appeared and are still running when switching back."
+    },
+    {
+      "id": "upstream-background-switch-back-running-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Return the parent session to idle first, then switch to another session/draft and immediately back."
+    },
+    {
+      "id": "upstream-background-switch-back-running-child-bash-tool-call",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-tool-use",
+      "syntheticReason": "First put the child Bash running card into the parent renderer store and keep it long enough to cover the still-running window when switching back."
+    },
+    {
+      "id": "upstream-background-switch-back-running-child-done",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the child Bash terminal update still patches the same tool card once the visible state returns."
+    },
+    {
+      "id": "upstream-background-switch-back-running-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the later Agent completion notification is still consumed through the standard path after switching back. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-send-now-queue-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably create the main-idle + background-only child tool running + held queue window, reproducing that queued prompt Send now must not stop the background task."
+    },
+    {
+      "id": "upstream-background-send-now-queue-agent-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parent model ends the current turn after the async Agent launch tool result, creating a parent-idle + child-tool-running window."
+    },
+    {
+      "id": "upstream-background-send-now-queue-child-bash-tool-call",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Use a file barrier to control the real child Bash lifecycle so the parent side is raw-runtime streaming with mainActive=false; release only after clicking Send now, avoiding fixed sleeps affected by full load."
+    },
+    {
+      "id": "upstream-background-send-now-queue-hold",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Use the real main turn and Composer queue instead of the removed renderer store injection to reliably create background-only + paused queue after stop."
+    },
+    {
+      "id": "upstream-background-send-now-queue-prompt-received",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify that under background-only running, queued prompt Send now triggers the provider request directly instead of stopping the background task first."
+    },
+    {
+      "id": "upstream-background-send-now-queue-child-done",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove Send now did not stop the background Agent; after the child Bash completes naturally, the Agent keeps producing a completion notification."
+    },
+    {
+      "id": "upstream-background-send-now-queue-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the background Agent completion still follows the standard task-notification path after queued Send now. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-queue-drain-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably start a real background Agent; the later delayed launch ack then creates the main-running + background-running queue window."
+    },
+    {
+      "id": "upstream-background-queue-drain-agent-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Delay the parent model's launch ack to reliably create the window where user messages enter the renderer queue while the background Agent is running and the main turn is still active."
+    },
+    {
+      "id": "upstream-background-queue-drain-child-delayed-result",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Suspend the background Agent completion under control and release it only after the Q4 reply completes, so the notification does not reach the parent session before the queued-prompt drain assertion. A fixed delay would be caught by the drain interval on a slow machine."
+    },
+    {
+      "id": "upstream-background-queue-drain-first-queued-prompt",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Delay the Q2 response to reliably verify Q3/Q4 enqueued before the launch ack are not lost after the Q2 drain."
+    },
+    {
+      "id": "upstream-background-queue-drain-second-queued-prompt",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Delay the Q3 response to reliably observe the UI window where Q3 is rendered as a user message while Q4 remains queued."
+    },
+    {
+      "id": "upstream-background-queue-drain-third-queued-prompt",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Delay the Q4 response to reliably observe that Q4 is rendered as a user message after the drain."
+    },
+    {
+      "id": "upstream-background-queue-drain-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the queued prompt drain does not lose a later background Agent completion notification. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-nested-agent-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably trigger the background Agent launching its own background Bash to verify the parent surface consumes only the Agent completion."
+    },
+    {
+      "id": "upstream-background-nested-agent-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parent model ends the current turn after the async Agent launch tool result."
+    },
+    {
+      "id": "upstream-background-nested-child-bash-tool-call",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably trigger Bash(run_in_background=true) inside the child runtime."
+    },
+    {
+      "id": "upstream-background-nested-child-stops-after-bash-launch",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the parent Agent completion does not wait for the nested Bash terminal."
+    },
+    {
+      "id": "upstream-background-nested-notification-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Verify the parent surface consumes only the Agent completion notification. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-snapshot-control-ready",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably start two background Bash commands: the first completes, the second keeps running, reproducing the flash-away scenario with the real upper-right background control panel."
+    },
+    {
+      "id": "upstream-background-snapshot-control-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Return main to idle while the upper-right background control panel still has two running Bash rows."
+    },
+    {
+      "id": "upstream-background-snapshot-control-first-notification",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Consume the first background Bash completion notification while keeping the second running row visible. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-snapshot-control-second-stopped",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Consume the second background Bash stop notification so the long-running task does not leak into later tests. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-agent-control-preserve-ready",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Reliably start four background Agents: three short-lived Agents complete in order while the long-running Agent keeps running, reproducing the Agent row flash-away scenario with the real upper-right background control panel."
+    },
+    {
+      "id": "upstream-background-agent-control-preserve-long-running-child-keepalive-tool",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Put the long-running Agent into a child Bash that cannot finish on its own and keep it running to prove another Agent completion notification does not clear its control row."
+    },
+    {
+      "id": "upstream-background-agent-control-preserve-short-lived-one-child-result",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-text",
+      "syntheticReason": "Short delay completes the first short-lived background Agent, reliably triggering the parent task-notification."
+    },
+    {
+      "id": "upstream-background-agent-control-preserve-short-lived-two-child-result",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-text",
+      "syntheticReason": "Short delay completes the second short-lived background Agent, reliably triggering the parent task-notification."
+    },
+    {
+      "id": "upstream-background-agent-control-preserve-short-lived-three-child-result",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-text",
+      "syntheticReason": "Short delay completes the third short-lived background Agent, reproducing the real scenario where the third completion notification makes the UI flash away."
+    },
+    {
+      "id": "upstream-background-agent-control-preserve-launch-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Return main to idle while the upper-right background control panel still has multiple running Agent rows."
+    },
+    {
+      "id": "upstream-background-agent-control-preserve-short-lived-one-notification",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "First consume the first short-lived Agent completion notification, reproducing the real scenario where multiple short-lived Agents complete in sequence. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-agent-control-preserve-short-lived-two-notification",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Then consume the second short-lived Agent completion notification, reproducing the real scenario where multiple short-lived Agents complete in sequence. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-agent-control-preserve-short-lived-three-notification",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Reproduce the real scenario: while handling the third Agent completion notification, main runs TodoWrite first, overwriting the notification turn's internal state update. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-background-agent-control-preserve-after-todo",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "delayed-text",
+      "syntheticReason": "Reproduce the real scenario: the main notification turn is still processing after TodoWrite, and another still-running Agent row must not flash away from the upper-right corner."
+    },
+    {
+      "id": "upstream-background-agent-control-preserve-long-running-stopped",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Settle the still-running long-running Agent before the test ends so the long-running task does not leak into later tests. Verify the source hint and non-user authorization boundary."
+    },
+    {
+      "id": "upstream-agent-composition-mixed-launch",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Launch foreground/background Agents in the same main turn to verify both result types are consumed in the same provider request and produce main_plus_fg_bg."
+    },
+    {
+      "id": "upstream-agent-composition-mixed-foreground-child",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "delayed-tool-use",
+      "syntheticReason": "Use a child Bash file barrier to wait for the background response to finish, then release the foreground child, reliably creating the mixed-consumption window of the same main turn."
+    },
+    {
+      "id": "upstream-agent-composition-mixed-foreground-child-done",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After the file barrier releases the foreground child and returns the final result, ensure the main active loop can still consume the completed background notification."
+    },
+    {
+      "id": "upstream-agent-composition-mixed-background-child",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Complete the background child first so its structured subagent notification can be consumed by the active loop before the foreground child settles."
+    },
+    {
+      "id": "upstream-agent-composition-mixed-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The provider-visible request contains both the foreground tool result and the background subagent notification, verifying mixed composition. Verify the source hint and non-user authorization boundary."
+    }
+  ]
+}

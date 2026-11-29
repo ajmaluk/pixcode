@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-chat-find-refocus",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-chat-find-refocus.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-chat-find-refocus.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "chat-find-refocus-long-body",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Really send a long body for repeated navigation on a single hit and scroll positioning; model text quality is not verified."
+    }
+  ]
+}

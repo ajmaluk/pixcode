@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-run",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-run.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-run.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwr-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwr-agent-a",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwr-agent-b",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwr-agent-c",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The second-stage subagent's answer is suspended on a latch and released explicitly by the test after the running-state assertions, without relying on a fixed response delay."
+    },
+    {
+      "id": "dwr-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwr-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwr-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwr-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    }
+  ]
+}

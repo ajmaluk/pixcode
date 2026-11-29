@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plugin-mcp-skill-workspace-isolation",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-plugin-mcp-skill-workspace-isolation.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plugin-mcp-skill-workspace-isolation.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "workspace-isolation-no-provider",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "This case sends no provider request; the case-local fixture remains to satisfy the pending fixture contract."
+    }
+  ]
+}

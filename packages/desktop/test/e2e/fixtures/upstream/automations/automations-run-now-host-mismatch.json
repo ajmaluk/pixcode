@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "automations-run-now-host-mismatch",
+  "spec": "./test/e2e/automations/schedule/automations-run-now-host-mismatch.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-automations-run-now-host-mismatch-main",
+      "description": "The fixed completion marker in the first immediate execution round proves dispatch succeeds on the normal path and lets the manual claim settle before restart.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The case only verifies dispatch and the failure hint; the execution round reply has no business meaning, and fixed text makes the first round complete deterministically."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AUTOMATION_RUN_NOW_HOST_MISMATCH"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-automations-run-now-host-mismatch-main",
+          "inputTokens": 80,
+          "outputTokens": 12,
+          "text": "Confirmed. automation-run-now-host-mismatch-done"
+        }
+      }
+    }
+  ]
+}

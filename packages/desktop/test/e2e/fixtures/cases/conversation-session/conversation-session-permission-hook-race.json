@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-permission-hook-race",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-permission-hook-race.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-permission-hook-race.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-permission-hook-race/write-output.txt",
+      "source": "created-by-provider-tool",
+      "description": "The spec creates the parent directory; the fixture drives the Write tool to create the target file after user approval wins."
+    },
+    {
+      "path": ".pixcode/permission-hook-race-blocker.mjs",
+      "source": "created-by-helper",
+      "description": "Blocking PermissionRequest hook script: logs started, then sleeps 120s without producing a decision; referenced by absolute path from user config (the isolated E2E HOME's .pixcode/cli/config.json)."
+    },
+    {
+      "path": ".pixcode/permission-hook-race-trace.jsonl",
+      "source": "created-by-helper",
+      "description": "hook lifecycle trace: the blocking hook installed by the helper appends at runtime; the spec uses a started record to prove the race is real and the absence of settled-without-decision to prove the hook did not participate in the decision."
+    }
+  ],
+  "requests": [
+    {
+      "id": "permission-hook-race-title",
+      "description": "Case-local title-generation response for E2E_PERMISSION_HOOK_RACE's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_PERMISSION_HOOK_RACE's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use that first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "permission-hook-race-write-call",
+      "description": "HK16 race regression: Write tool_use triggers the permission dialog in default mode while starting a blocking PermissionRequest hook.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Write is a destructive tool that requires approval; after the confirmation dialog and blocking hook appear concurrently, the spec approves on the UI side to verify permission-responder-race first-arrival-wins."
+    },
+    {
+      "id": "permission-hook-race-final",
+      "description": "HK16 race regression: after user approval wins, tool_result is fed back, then final text.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "When the broker answer wins while the hook is still blocked, the tool executes immediately and the model returns final text from the tool_result, proving the turn no longer waits for the hook to settle."
+    }
+  ]
+}

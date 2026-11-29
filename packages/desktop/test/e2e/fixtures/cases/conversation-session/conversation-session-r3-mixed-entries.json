@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-mixed-entries",
+  "spec": "./test/e2e/conversation-session/remote/navigation/conversation-session-r3-mixed-entries.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-mixed-entries.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-mixed-reconnect-title",
+      "description": "Title helper response for R3 mixed entries task.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the cold-resume assertion."
+    },
+    {
+      "id": "r3-mixed-reconnect-follow",
+      "description": "The follow-up to the original task after cold recovery returns an independent marker and must not hit the old first-send reply.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The follow-up uses a distinct reply and the current request history to prove actual routing after recovery; no fixed stream delay is needed."
+    },
+    {
+      "id": "r3-mixed-reconnect-main",
+      "description": "Generic first-send and follow-up response for R3 mixed entries.",
+      "kind": "main",
+      "timingPolicy": "slow-stream",
+      "source": "synthetic",
+      "syntheticReason": "Both the first send and cold-resume follow-up only need to complete stably; routing is asserted from task history."
+    }
+  ]
+}

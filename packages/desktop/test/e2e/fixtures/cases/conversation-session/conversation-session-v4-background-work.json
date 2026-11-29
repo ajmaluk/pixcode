@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-background-work",
+  "spec": "./test/e2e/conversation-session/background/conversation-session-v4-background-work.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-background-work.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-background-work-title",
+      "description": "Case-local title-generation response for the E2E_V4_BGWORK first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_BGWORK's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-bgwork-toolcall",
+      "description": "M4 cancelBackgroundWork gate: the first round returns a run_in_background Bash tool_use (long sleep), forming a cancelable background job.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Need to reliably produce a run_in_background background bash task to assert the background-work panel and cancellation."
+    },
+    {
+      "id": "v4-bgwork-final",
+      "description": "M4 follow-up reply (fixed text) to the tool_result after the background task is backgrounded.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The background task is already detached, so the main turn only needs fixed closing text; the core assertion covers the background-work panel + cancellation."
+    },
+    {
+      "id": "v4-bgwork-cancel-notification",
+      "description": "Background-task completion notification request automatically delivered by the CLI after canceling the background Bash.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Cancellation is the case's last action; the notification request is not a product assertion, only needs a stable close, and must not reach the real provider."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+import { useRef } from "react";
+import { Button } from "@/components/ui/button.js";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog.js";
+import { usePixCodeIntl } from "@/i18n/IntlProvider.js";
+
+export interface ProjectFolderTrustRequest {
+  roots: string[];
+  /** This name will be displayed when the chat fixed directory is created; the name of the confirmed project will be restored. */
+  projectName?: string;
+  /** Remote device name; the local name is translated during rendering to avoid retaining the old translation after language switching. */
+  deviceLabel?: string;
+  restoring: boolean;
+  resolve(accepted: boolean): void;
+}
+
+export function ProjectFolderTrustDialog({
+  request,
+  onClosed,
+}: {
+  request: ProjectFolderTrustRequest;
+  onClosed(): void;
+}) {
+  const { intl } = usePixCodeIntl();
+  const cancel = useRef<HTMLButtonElement>(null);
+  const msg = (id: string) => intl.formatMessage({ id: `project.${id}` });
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) request.resolve(false);
+      }}
+    >
+      <DialogContent
+        data-testid="project-folder-trust-dialog"
+        className="max-h-dvh overflow-y-auto sm:max-w-md"
+        onOpenAutoFocus={(event) => {
+          // Trust must be an explicit selection; the global Enter in a normal confirmation box will mistake consecutive keystrokes for authorization.
+          event.preventDefault();
+          cancel.current?.focus();
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          onClosed();
+        }}
+      >
+        <DialogTitle className="pr-8 text-ui-lg font-semibold">
+          {msg(request.roots.length === 1 ? "trustFolderTitle" : "trustFoldersTitle")}
+        </DialogTitle>
+        <div className="grid min-w-0 gap-2">
+          {request.projectName ? <p className="break-words">{request.projectName}</p> : null}
+          <p className="break-words text-foreground-subtle">
+            {request.deviceLabel ?? msg("thisComputer")}
+          </p>
+          <ul className="max-h-48 min-w-0 space-y-2 overflow-y-auto font-mono text-ui-sm select-text">
+            {request.roots.map((root) => (
+              <li key={root} data-testid="project-folder-trust-path" className="break-all">
+                {root}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <DialogDescription>{msg("trustFoldersDescription")}</DialogDescription>
+        <DialogFooter>
+          <Button
+            ref={cancel}
+            variant="secondary"
+            data-testid="project-folder-trust-cancel"
+            onClick={() => request.resolve(false)}
+          >
+            {msg("cancel")}
+          </Button>
+          <Button
+            data-testid="project-folder-trust-confirm"
+            className="h-auto min-h-7 whitespace-normal"
+            onClick={() => request.resolve(true)}
+          >
+            {msg(request.restoring ? "trustFoldersAndRestore" : "trustFoldersAndCreate")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

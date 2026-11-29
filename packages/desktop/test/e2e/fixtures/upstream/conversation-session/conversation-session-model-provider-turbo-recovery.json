@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-provider-turbo-recovery",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-provider-turbo-recovery.test.ts",
+  "fixtures": [
+    {
+      "id": "model-provider-turbo-recovery-title",
+      "description": "Fixed title-generation response for the Turbo restart recovery case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of Turbo restart recovery semantics."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"model-provider-turbo-recovery-title\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"deepseek-v4-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"title\\\":\\\"Turbo recovery\\\"}\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":32,\"completion_tokens\":8,\"total_tokens\":40}}"
+      }
+    },
+    {
+      "id": "model-provider-turbo-recovery-t02",
+      "description": "I36 keeps Turbo + enabled for the first send after restart.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is that the first-send request uses Turbo + enabled; the fixed response only settles the turn reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_MODEL_PROVIDER_RESTART_T02"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"model-provider-turbo-recovery-t02\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"GLM-5-Turbo\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"upstream-e2e-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"model-provider-turbo-recovery-t02\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"GLM-5-Turbo\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

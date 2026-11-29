@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-message-file-link-line-jump",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-message-file-link-line-jump.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-message-file-link-line-jump.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "message-file-link-line-jump",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix body file links (single-line three forms, line ranges, multiple segments, no line numbers, beyond line count) to verify preview positioning and highlighting without judging model generation quality."
+    },
+    {
+      "id": "message-file-link-line-jump-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of file link navigation semantics; only the sidecar request must avoid matching business fixtures."
+    }
+  ]
+}

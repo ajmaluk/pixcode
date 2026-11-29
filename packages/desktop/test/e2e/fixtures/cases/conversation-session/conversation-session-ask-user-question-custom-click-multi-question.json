@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ask-user-question-custom-click-multi-question",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-ask-user-question-custom-click-multi-question.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ask-user-question-custom-click-multi-question.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-ask-user-question-custom-click-multi-question-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Isolated replay capture confirms the title sidecar is missing a response; provide a non-streaming JSON title for this case to avoid Missing Fixture or dependence on the shared legacy pool."
+    },
+    {
+      "id": "upstream-conversation-ask-user-question-custom-click-multi-question-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create a three-question AskUserQuestion wait state so the real model cannot produce an invalid option count or question-structure drift that affects mouse-click answer-collection reproduction."
+    },
+    {
+      "id": "upstream-conversation-ask-user-question-custom-click-multi-question-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response proves the custom answers submitted by mouse click for three questions were consumed by the agent; the core assertions are answer collection and the UI answered record."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ask-user-question-keyboard-default-focus",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-ask-user-question-keyboard-default-focus.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ask-user-question-keyboard-default-focus.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-conversation-ask-default-focus-empty-submit-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create a single-choice AskUserQuestion wait state; the test clicks Submit without pre-focus to submit an empty answer"
+    },
+    {
+      "id": "upstream-conversation-ask-default-focus-empty-submit-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Short confirmation after the simulated Agent receives empty answers"
+    },
+    {
+      "id": "upstream-conversation-ask-default-focus-tab-enter-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create a two-question AskUserQuestion wait state; the test uses Tab and initial arrow-key focus, then Enter to advance the selection"
+    },
+    {
+      "id": "upstream-conversation-ask-default-focus-tab-enter-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Confirm after the simulated Agent receives Q1_A and Q2_A"
+    },
+    {
+      "id": "upstream-conversation-ask-default-focus-enter-skip-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create a two-question AskUserQuestion wait state; the test uses Enter to skip Q1"
+    },
+    {
+      "id": "upstream-conversation-ask-default-focus-enter-skip-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Confirm after the simulated Agent receives Q2_A with Q1 skipped"
+    },
+    {
+      "id": "upstream-conversation-ask-default-focus-multiselect-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create a multi-select AskUserQuestion wait state; the test uses Space to check/uncheck and Enter to confirm"
+    },
+    {
+      "id": "upstream-conversation-ask-default-focus-multiselect-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Confirm after the simulated Agent receives Q2_OPT_A + Q2_OPT_C"
+    },
+    {
+      "id": "upstream-conversation-ask-default-focus-escape-dismiss-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create a single-question AskUserQuestion wait state to verify Escape on the card layer closes the whole Q&A when no option is focused"
+    },
+    {
+      "id": "upstream-conversation-ask-default-focus-escape-dismiss-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably verify that after dismiss closes the UI, the declined tool_result is returned to the model under current product semantics, avoiding a negative timing assertion based on a missing-fixture 500 retry."
+    }
+  ]
+}

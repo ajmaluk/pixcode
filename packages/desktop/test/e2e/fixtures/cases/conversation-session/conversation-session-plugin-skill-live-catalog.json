@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plugin-skill-live-catalog",
+  "spec": "./test/e2e/conversation-session/plugins/conversation-session-plugin-skill-live-catalog.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-plugin-skill-live-catalog.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "skill-live-title",
+      "description": "Session title sidecar.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of skill-catalog semantics; fix the response so background title retries do not disturb later turns."
+    },
+    {
+      "id": "skill-live-first-final",
+      "description": "Turn 1: list first send, including the plugin skill but not the new skill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix turn 1's text; assertions only inspect the list in the request."
+    },
+    {
+      "id": "skill-live-second-tool",
+      "description": "Turn 2: calls the newly written workspace skill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fixed Skill tool_use verifying a miss loads after flush."
+    },
+    {
+      "id": "skill-live-second-final",
+      "description": "Turn 2: completes after the Skill result.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed turn 2 final text."
+    },
+    {
+      "id": "skill-live-third-tool",
+      "description": "Turn 3: calls the disabled plugin's skill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fixed Skill tool_use verifying a disabled plugin's skill returns not found."
+    },
+    {
+      "id": "skill-live-third-final",
+      "description": "Turn 3: completes after the Skill error.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed turn 3 final text."
+    }
+  ]
+}

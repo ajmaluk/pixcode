@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "web-remote-control-auth-gate",
+  "spec": "./test/e2e/remote-control/authentication/web-remote-control-auth-gate.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "app-config-seed",
+      "path": "~/.pixcode/v2/credentials.json",
+      "purpose": "First verifies the signed-out gate with empty OAuth/JWT credentials, then writes a cached user and synthetic JWT to verify current-channel re-login after a remote-control 401; HTTP/WS/OAuth startup counts are configured by the case fixture."
+    }
+  ],
+  "requests": []
+}

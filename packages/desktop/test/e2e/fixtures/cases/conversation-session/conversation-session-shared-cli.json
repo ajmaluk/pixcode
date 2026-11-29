@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-shared-cli",
+  "spec": "./test/e2e/conversation-session/runtime/conversation-session-shared-cli.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-shared-cli.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "shared-cli-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed title-sidecar response for the shared-process case; it does not participate in running-ownership assertions."
+    },
+    {
+      "id": "shared-cli-reply",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The model only completes the real message path; the case asserts cross-task PID reuse and message ownership."
+    },
+    {
+      "id": "shared-cli-running",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The upstream timeline keeps A running; the test synchronizes on the request-start event instead of guessing state with sleep."
+    },
+    {
+      "id": "shared-cli-tool-a",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Same-name tool calls go through real approval and Bash execution, verifying session routing and cwd isolation in the shared CLI."
+    },
+    {
+      "id": "shared-cli-tool-b",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Same-name tool calls go through real approval and Bash execution, verifying session routing and cwd isolation in the shared CLI."
+    },
+    {
+      "id": "shared-cli-tool-done-a",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed continuation after the tool result; actual permission approval and file writes are executed by the CLI."
+    },
+    {
+      "id": "shared-cli-tool-done-b",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fixed continuation after the tool result; actual permission approval and file writes are executed by the CLI."
+    }
+  ]
+}

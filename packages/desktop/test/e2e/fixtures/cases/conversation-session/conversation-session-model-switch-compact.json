@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-switch-compact",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-switch-compact.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-switch-compact.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "Prerequisite file for the real Read tool."
+    }
+  ],
+  "requests": [
+    {
+      "id": "title-E2E_MODEL_SWITCH_COMPACT_SEED",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the compaction, tool, and queue responses from the original replay; the real Agent executes commands and state transitions, and slow streaming only exposes the compacting action window."
+    },
+    {
+      "id": "reply-E2E_MODEL_SWITCH_COMPACT_SEED",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix upstream completion markers and action windows; model selection, thinking tier, queue, Edit/Fork, and the real Read tool are still executed by the app and checked through request captures."
+    },
+    {
+      "id": "upstream-compact-success",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the compaction, tool, and queue responses from the original replay; the real Agent executes commands and state transitions, and slow streaming only exposes the compacting action window."
+    },
+    {
+      "id": "upstream-conversation-readonly-tool-call",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The read-only tool first stage builds stable tool_use/tool_result history; tool behavior is determined by the local file fixture and does not depend on real model selection."
+    }
+  ]
+}

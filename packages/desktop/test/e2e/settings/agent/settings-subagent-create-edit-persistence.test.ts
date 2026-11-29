@@ -1,0 +1,681 @@
+import { access, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { decodeCustomModelValue, encodeCustomModelValue } from "@pixcode/shared";
+import {
+  TID_CHAT_MODEL_SELECT_GROUP,
+  TID_CHAT_MODEL_SELECT_ITEM,
+  TID_CHAT_MODEL_SELECT_TRIGGER,
+  TID_CHAT_THOUGHT_LEVEL_SELECT_ITEM,
+  TID_CHAT_THOUGHT_LEVEL_SELECT_TRIGGER,
+  TID_MODEL_PROVIDER_MODEL_DELETE_BUTTON,
+  TID_MODEL_PROVIDER_MODEL_INPUT,
+  TID_MODEL_PROVIDER_NAV_ITEM,
+  TID_SETTINGS_PAGE,
+  TID_SETTINGS_SECTION_NAV,
+  TID_SUBAGENT_ROW,
+  TID_TASK_SETTINGS_BUTTON,
+  testId,
+} from "@pixcode/shared/test-ids";
+import {
+  DEFAULT_WORKSPACE,
+  clearAppData,
+  clickTestIdByDom,
+  readAgentsState,
+  readModelProvider,
+  waitForTestIdByDom,
+} from "#e2e/helpers/desktop-app";
+import {
+  UPSTREAM_ALTERNATE_MODEL,
+  UPSTREAM_ALTERNATE_PROVIDER_ID,
+  UPSTREAM_MODEL,
+  UPSTREAM_PROVIDER_ID,
+} from "#e2e/helpers/upstream-provider";
+import { resolveE2EStorageRoot } from "#e2e/helpers/e2e-runtime-paths";
+import { sel } from "#e2e/helpers/selectors";
+import { clickOpenScopeMenuOption } from "#e2e/helpers/settings-scope-menu";
+import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
+
+const CASE_TIMEOUT_MS = 240_000;
+const PRIMARY_MODEL = encodeCustomModelValue(UPSTREAM_PROVIDER_ID, UPSTREAM_MODEL);
+const ALTERNATE_MODEL = encodeCustomModelValue(
+  UPSTREAM_ALTERNATE_PROVIDER_ID,
+  UPSTREAM_ALTERNATE_MODEL,
+);
+const USER_CREATED = {
+  description: "User create reasoning persistence",
+  model: PRIMARY_MODEL,
+  name: "e2e-user-reasoning",
+  systemPrompt: "Review user changes with the selected effort.",
+  thoughtLevel: "high",
+};
+const USER_UPDATED = {
+  description: "User edit reasoning persistence",
+  model: ALTERNATE_MODEL,
+  name: "e2e-user-reasoning-v2",
+  systemPrompt: "Review updated user changes with the selected effort.",
+  thoughtLevel: "high",
+};
+const WORKSPACE_CREATED = {
+  description: "Workspace create reasoning persistence",
+  model: ALTERNATE_MODEL,
+  name: "e2e-workspace-reasoning",
+  systemPrompt: "Review workspace changes with the selected effort.",
+  thoughtLevel: "max",
+};
+const WORKSPACE_UPDATED = {
+  description: "Workspace edit reasoning persistence",
+  model: PRIMARY_MODEL,
+  name: "e2e-workspace-reasoning-v2",
+  systemPrompt: "Review updated workspace changes with the selected effort.",
+  thoughtLevel: "high",
+};
+const USER_DEFAULT_UNTOUCHED = {
+  description: "User catalog default remains implicit",
+  model: PRIMARY_MODEL,
+  name: "e2e-user-default-materialized",
+  systemPrompt: "Materialize the catalog default reasoning level.",
+};
+const USER_REMOVED_MODEL = {
+  description: "User removed model requires re-selection",
+  model: PRIMARY_MODEL,
+  name: "e2e-user-removed-model",
+  systemPrompt: "Require selecting a model again without restoring its unavailable option.",
+  thoughtLevel: "high",
+};
+const USER_AGENT_ROOT = join(resolveE2EStorageRoot(), "agents");
+// The built-in documentation plugin no longer provides a subagent; the plugin subagent overrides the fixture plugin installed using a wdio seed instead.
+const PLUGIN_AGENT_NAME = "e2e-subagent-refresh:reviewer";
+const PLUGIN_AGENT_ID = "plugin:e2e-subagent-refresh@e2e-fixture:reviewer";
+const PLUGIN_INSTALL_ID = "e2e-subagent-refresh@e2e-fixture";
+// Document plugin visual-judge has been removed since documents/presentations/spreadsheets 0.2.10, pdf 0.2.11.
+const REMOVED_DOCUMENT_JUDGE_AGENT_NAMES = [
+  "documents:visual-judge",
+  "pdf:visual-judge",
+  "presentations:visual-judge",
+  "spreadsheets:visual-judge",
+];
+const WORKSPACE_AGENT_ROOT = join(DEFAULT_WORKSPACE, ".pixcode", "agents");
+const SUBAGENT_FORM_SELECTOR = `form:has(input[type="text"]):has(${sel(
+  TID_CHAT_MODEL_SELECT_TRIGGER,
+)})`;
+
+interface CustomAgentFixture {
+  description: string;
+  model: string;
+  name: string;
+  systemPrompt: string;
+  thoughtLevel?: string;
+}
+
+describe("Settings subagent create/edit file persistence E2E", () => {
+  before(async function () {
+    this.timeout(CASE_TIMEOUT_MS);
+
+    // Both the model selector and Subagent's model overlay rely on an initialized Provider/Registry.
+    await prepareV4ConversationE2E();
+    await setRendererLocale("en-US");
+    await openSubagentSettings();
+  });
+
+  after(async () => {
+    await browser.electron.restoreAllMocks();
+    await clearAppData();
+  });
+
+  it("SE-01: Save builtin, user and workspace and write precise model/reasoning configuration", async function () {
+    this.timeout(CASE_TIMEOUT_MS);
+
+    await persistBuiltInOverrides();
+    await createCustomAgent(USER_CREATED, USER_AGENT_ROOT);
+    await editCustomAgent(USER_CREATED, USER_UPDATED, USER_AGENT_ROOT);
+
+    await selectSubagentScope(DEFAULT_WORKSPACE);
+    await createCustomAgent(WORKSPACE_CREATED, WORKSPACE_AGENT_ROOT);
+    await editCustomAgent(WORKSPACE_CREATED, WORKSPACE_UPDATED, WORKSPACE_AGENT_ROOT);
+  });
+
+  it("SE-02: Materialize catalog default gear when switching models", async function () {
+    this.timeout(CASE_TIMEOUT_MS);
+
+    await selectSubagentScope("user");
+
+    const generalScope = sel(testId(TID_SUBAGENT_ROW, "general-purpose"));
+    // After switching from an existing explicit override to another model, only the default gear is observed and the effort control is not triggered.
+    await selectModelInScope(generalScope, ALTERNATE_MODEL);
+    await assertDisplayedThoughtLevel(generalScope, "Max");
+    await waitForAgentsState(
+      (state) =>
+        readBuiltInModelValue(state, "general-purpose") === ALTERNATE_MODEL &&
+        readBuiltInReasoningLevel(state, "general-purpose") === "max",
+      "general-purpose did not materialize the catalog default effort when switching models",
+    );
+
+    await createCustomAgent(USER_DEFAULT_UNTOUCHED, USER_AGENT_ROOT);
+  });
+
+  it("SE-04: Plug-in subagent is visible and overridden by agent id persistence model/effort", async function () {
+    this.timeout(CASE_TIMEOUT_MS);
+    await selectSubagentScope("user");
+    const pluginRowTestId = testId(TID_SUBAGENT_ROW, PLUGIN_AGENT_NAME);
+    await waitForTestIdByDom(pluginRowTestId, {
+      timeout: 30_000,
+      timeoutMsg: `Settings did not list ${PLUGIN_AGENT_NAME}`,
+    });
+    // Wait for the plug-in line to appear before asserting to avoid "does not exist" false passes when the list has not been loaded.
+    for (const name of REMOVED_DOCUMENT_JUDGE_AGENT_NAMES) {
+      expect(await $(sel(testId(TID_SUBAGENT_ROW, name))).isExisting()).toBe(false);
+    }
+    const installed = JSON.parse(
+      await readFile(
+        join(resolveE2EStorageRoot(), "cli", "plugins", "installed_plugins.json"),
+        "utf8",
+      ),
+    ) as { plugins?: Array<{ id?: string; installPath?: string }> };
+    const installPath = installed.plugins?.find(
+      (plugin) => plugin.id === PLUGIN_INSTALL_ID,
+    )?.installPath;
+    if (!installPath) throw new Error(`Missing the ${PLUGIN_INSTALL_ID} install record`);
+    const artifactPath = join(installPath, "agents", "reviewer.md");
+    const artifactContent = await readFile(artifactPath, "utf8");
+    const scope = sel(pluginRowTestId);
+    await selectModelInScope(scope, ALTERNATE_MODEL);
+    const expectedSelection = {
+      providerId: UPSTREAM_ALTERNATE_PROVIDER_ID,
+      modelId: UPSTREAM_ALTERNATE_MODEL,
+      options: { reasoningLevel: "max" },
+    };
+    await waitForAgentsState(
+      (state) =>
+        JSON.stringify(
+          (state.pluginAgentModelSelectionOverrides as Record<string, unknown>)?.[PLUGIN_AGENT_ID],
+        ) === JSON.stringify(expectedSelection),
+      "Plugin override was not fully saved or did not use the highest level of the new model",
+    );
+    // Change to non-default high to avoid repeatedly clicking the automatically saved max and pretending to be an effort modification overwrite.
+    await selectThoughtLevelInScope(scope, "high");
+    expectedSelection.options.reasoningLevel = "high";
+    await waitForAgentsState(
+      (state) =>
+        JSON.stringify(
+          (state.pluginAgentModelSelectionOverrides as Record<string, unknown>)?.[PLUGIN_AGENT_ID],
+        ) === JSON.stringify(expectedSelection),
+      "Plugin effort change was not saved",
+    );
+    const state = await readAgentsState();
+    expect(state.pluginAgentModelOverrides).toBeUndefined();
+    expect(state.pluginAgentThoughtLevelOverrides).toBeUndefined();
+    await browser.execute(
+      (id) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)?.click(),
+      pluginRowTestId,
+    );
+    expect(await $(SUBAGENT_FORM_SELECTOR).isExisting()).toBe(false);
+    // Overwriting only writes agents-state and does not rewrite the plugin Markdown.
+    expect(await readFile(artifactPath, "utf8")).toBe(artifactContent);
+  });
+
+  it("SE-03: After deleting the selected model, the selected model is displayed and the candidates are not restored.", async function () {
+    this.timeout(CASE_TIMEOUT_MS);
+
+    await createCustomAgent(USER_REMOVED_MODEL, USER_AGENT_ROOT);
+    const artifactPath = customAgentPath(USER_AGENT_ROOT, USER_REMOVED_MODEL.name);
+    const artifactBeforeDelete = await readFile(artifactPath, "utf8");
+
+    await deleteProviderModel(UPSTREAM_PROVIDER_ID, UPSTREAM_MODEL);
+    await openSubagentSettingsSection();
+    await openCustomAgentForm(USER_REMOVED_MODEL.name);
+
+    const form = $(SUBAGENT_FORM_SELECTOR);
+    const modelTrigger = form.$(sel(TID_CHAT_MODEL_SELECT_TRIGGER));
+    const reasoningUnavailable = form.$('[data-subagent-thought-level-unavailable="true"]');
+    const reasoningLoading = form.$('[data-subagent-thought-level-loading="true"]');
+    await browser.waitUntil(
+      async () =>
+        (await modelTrigger.getAttribute("aria-label")) === "Select model" &&
+        !(await form.$(sel(TID_CHAT_THOUGHT_LEVEL_SELECT_TRIGGER)).isExisting()) &&
+        !(await reasoningUnavailable.isExisting()) &&
+        !(await reasoningLoading.isExisting()),
+      {
+        timeout: 15_000,
+        timeoutMsg:
+          "Re-editing a deleted model did not show the model picker, or reasoning effort is still visible",
+      },
+    );
+
+    expect(await modelTrigger.getAttribute("data-model-current-value")).toBe(PRIMARY_MODEL);
+    await modelTrigger.click();
+    await $(
+      sel(
+        testId(TID_CHAT_MODEL_SELECT_GROUP, `registry-provider:${UPSTREAM_ALTERNATE_PROVIDER_ID}`),
+      ),
+    ).waitForDisplayed({ timeout: 15_000 });
+    expect(await $(sel(testId(TID_CHAT_MODEL_SELECT_ITEM, PRIMARY_MODEL))).isExisting()).toBe(
+      false,
+    );
+    expect(await form.$('button[type="submit"]').isEnabled()).toBe(false);
+    expect(await readFile(artifactPath, "utf8")).toBe(artifactBeforeDelete);
+  });
+});
+
+async function openSubagentSettings() {
+  await clickTestIdByDom(TID_TASK_SETTINGS_BUTTON, {
+    timeout: 15_000,
+    timeoutMsg: "Settings entry button was not found",
+  });
+  await waitForTestIdByDom(TID_SETTINGS_PAGE, {
+    timeout: 15_000,
+    timeoutMsg: "Settings page did not render",
+  });
+  await openSubagentSettingsSection();
+}
+
+async function openSubagentSettingsSection() {
+  await clickTestIdByDom(testId(TID_SETTINGS_SECTION_NAV, "subagents"), {
+    timeout: 15_000,
+    timeoutMsg: "Settings page did not show the subagents section entry",
+  });
+  await waitForTestIdByDom(testId(TID_SUBAGENT_ROW, "general-purpose"));
+  await waitForTestIdByDom(testId(TID_SUBAGENT_ROW, "Explore"));
+}
+
+async function deleteProviderModel(providerId: string, modelId: string) {
+  await clickTestIdByDom(testId(TID_SETTINGS_SECTION_NAV, "modelProvider"), {
+    timeout: 15_000,
+    timeoutMsg: "Settings page did not show the model providers section entry",
+  });
+  await clickTestIdByDom(testId(TID_MODEL_PROVIDER_NAV_ITEM, `custom:${providerId}`), {
+    timeout: 15_000,
+    timeoutMsg: `Model provider navigation did not show ${providerId}`,
+  });
+
+  const deleted = await browser.execute(
+    (modelInputPrefix, deleteButtonPrefix, targetModelId) => {
+      const input = Array.from(
+        document.querySelectorAll<HTMLElement>(`[data-testid^="${modelInputPrefix}-"]`),
+      ).find((candidate) => {
+        const value =
+          candidate instanceof HTMLInputElement ? candidate.value : candidate.textContent;
+        return value?.trim() === targetModelId;
+      });
+      const inputTestId = input?.dataset.testid;
+      const index = inputTestId?.slice(`${modelInputPrefix}-`.length);
+      if (!index) return false;
+      const deleteButton = document.querySelector<HTMLElement>(
+        `[data-testid="${deleteButtonPrefix}-${index}"]`,
+      );
+      if (!deleteButton) return false;
+      deleteButton.click();
+      return true;
+    },
+    TID_MODEL_PROVIDER_MODEL_INPUT,
+    TID_MODEL_PROVIDER_MODEL_DELETE_BUTTON,
+    modelId,
+  );
+  if (!deleted) {
+    throw new Error(`Could not find the model to delete ${providerId}/${modelId}`);
+  }
+
+  await browser.waitUntil(
+    async () => {
+      const provider = await readModelProvider(providerId);
+      return Boolean(
+        provider &&
+        !provider.models.some((model) => {
+          if (typeof model === "string") return model === modelId;
+          return model.id === modelId && model.deleted !== true;
+        }),
+      );
+    },
+    {
+      timeout: 15_000,
+      timeoutMsg: `Model was not removed from the provider config ${providerId}/${modelId}`,
+    },
+  );
+}
+
+async function persistBuiltInOverrides() {
+  const generalScope = sel(testId(TID_SUBAGENT_ROW, "general-purpose"));
+  const exploreScope = sel(testId(TID_SUBAGENT_ROW, "Explore"));
+
+  await selectModelInScope(generalScope, PRIMARY_MODEL);
+  await waitForAgentsState(
+    (state) => readBuiltInModelValue(state, "general-purpose") === PRIMARY_MODEL,
+    "general-purpose model was not written to agents-state.json",
+  );
+  // high is a non-default file; explicit clicks must override the autocomplete max and form a persistent selection.
+  await selectThoughtLevelInScope(generalScope, "high");
+  await waitForAgentsState(
+    (state) => readBuiltInReasoningLevel(state, "general-purpose") === "high",
+    "general-purpose explicit default effort was not written to agents-state.json",
+  );
+
+  await selectModelInScope(exploreScope, ALTERNATE_MODEL);
+  await waitForAgentsState(
+    (state) => readBuiltInModelValue(state, "Explore") === ALTERNATE_MODEL,
+    "Explore model was not written to agents-state.json",
+  );
+  // max is the catalog default file of another model, covering the same regression boundary with different models.
+  await selectThoughtLevelInScope(exploreScope, "max");
+  await waitForAgentsState(
+    (state) => readBuiltInReasoningLevel(state, "Explore") === "max",
+    "Explore explicit default effort was not written to agents-state.json",
+  );
+
+  const finalState = await readAgentsState();
+  expect(finalState.builtInModelSelectionOverrides).toEqual({
+    Explore: {
+      providerId: UPSTREAM_ALTERNATE_PROVIDER_ID,
+      modelId: UPSTREAM_ALTERNATE_MODEL,
+      options: { reasoningLevel: "max" },
+    },
+    "general-purpose": {
+      providerId: UPSTREAM_PROVIDER_ID,
+      modelId: UPSTREAM_MODEL,
+      options: { reasoningLevel: "high" },
+    },
+  });
+}
+
+async function createCustomAgent(
+  fixture: CustomAgentFixture,
+  root: string,
+  displayedThoughtLevel?: string,
+) {
+  const newButton = $('button[aria-label="New"]');
+  await newButton.waitForClickable({
+    timeout: 15_000,
+    timeoutMsg: "Subagent New button is not usable",
+  });
+  await newButton.click();
+  await $(SUBAGENT_FORM_SELECTOR).waitForDisplayed({
+    timeout: 15_000,
+    timeoutMsg: "Subagent create form did not open",
+  });
+
+  await fillCustomAgentForm(fixture);
+  if (displayedThoughtLevel) {
+    await assertDisplayedThoughtLevel(SUBAGENT_FORM_SELECTOR, displayedThoughtLevel);
+  }
+  await saveCustomAgentForm(fixture.name);
+  await assertCustomAgentArtifact(root, fixture);
+}
+
+async function editCustomAgent(
+  previous: CustomAgentFixture,
+  next: CustomAgentFixture,
+  root: string,
+) {
+  await openCustomAgentForm(previous.name);
+  await fillCustomAgentForm(next);
+  await saveCustomAgentForm(next.name);
+
+  const previousPath = customAgentPath(root, previous.name);
+  await browser.waitUntil(async () => !(await fileExists(previousPath)), {
+    timeout: 15_000,
+    timeoutMsg: `Old file still exists after Subagent rename: ${previousPath}`,
+  });
+  await assertCustomAgentArtifact(root, next);
+}
+
+async function openCustomAgentForm(name: string) {
+  const rowTestId = testId(TID_SUBAGENT_ROW, name);
+  await browser.waitUntil(
+    () =>
+      browser.execute((currentRowTestId) => {
+        const row = document.querySelector<HTMLElement>(`[data-testid="${currentRowTestId}"]`);
+        if (!row) return false;
+        row.click();
+        return true;
+      }, rowTestId),
+    {
+      timeout: 15_000,
+      timeoutMsg: `Subagent row is not editable: ${name}`,
+    },
+  );
+  await $(SUBAGENT_FORM_SELECTOR).waitForDisplayed({
+    timeout: 15_000,
+    timeoutMsg: `Subagent edit form did not open: ${name}`,
+  });
+}
+
+async function fillCustomAgentForm(fixture: CustomAgentFixture) {
+  const form = $(SUBAGENT_FORM_SELECTOR);
+  const textInputs = await form.$$('input[type="text"]');
+  const nameInput = textInputs[0];
+  const descriptionInput = textInputs[1];
+  if (!nameInput || !descriptionInput) {
+    throw new Error("Subagent form is missing the name or description input");
+  }
+  await nameInput.setValue(fixture.name);
+  await descriptionInput.setValue(fixture.description);
+  await form.$("textarea").setValue(fixture.systemPrompt);
+
+  await selectModelInScope(SUBAGENT_FORM_SELECTOR, fixture.model);
+  if (fixture.thoughtLevel !== undefined) {
+    await selectThoughtLevelInScope(SUBAGENT_FORM_SELECTOR, fixture.thoughtLevel);
+  }
+}
+
+async function saveCustomAgentForm(name: string) {
+  await $(SUBAGENT_FORM_SELECTOR).$('button[type="submit"]').click();
+  await browser.waitUntil(async () => !(await $(SUBAGENT_FORM_SELECTOR).isExisting()), {
+    timeout: 15_000,
+    timeoutMsg: `Subagent form did not close after saving: ${name}`,
+  });
+  await waitForTestIdByDom(testId(TID_SUBAGENT_ROW, name));
+}
+
+async function selectSubagentScope(scopeKey: string) {
+  // The scope label contains the device name; use a stable key to avoid display copy changes causing the menu to remain open and contaminating subsequent use cases.
+  const trigger = $('[data-plugin-scope-trigger="true"]');
+  await trigger.waitForClickable({ timeout: 15_000 });
+  await trigger.click();
+  await clickOpenScopeMenuOption(scopeKey, {
+    timeoutMsg: `Subagent scope menu did not show ${scopeKey}`,
+  });
+  await browser.waitUntil(
+    async () =>
+      (await $('[data-plugin-scope-trigger="true"]').getAttribute("data-plugin-scope-key")) ===
+      scopeKey,
+    { timeout: 15_000, timeoutMsg: `Subagent scope did not switch to ${scopeKey}` },
+  );
+}
+
+async function selectModelInScope(scope: string, model: string) {
+  const decodedModel = decodeCustomModelValue(model);
+  if (!decodedModel) {
+    throw new Error(`E2E only supports selecting custom provider models: ${model}`);
+  }
+  const itemTestId = testId(TID_CHAT_MODEL_SELECT_ITEM, model);
+  const groupTestId = testId(
+    TID_CHAT_MODEL_SELECT_GROUP,
+    `registry-provider:${decodedModel.providerId}`,
+  );
+  const trigger = $(scope).$(sel(TID_CHAT_MODEL_SELECT_TRIGGER));
+  await trigger.waitForClickable({ timeout: 15_000 });
+  await trigger.click();
+  await browser.waitUntil(
+    () =>
+      browser.execute(
+        (currentItemTestId, currentGroupTestId) =>
+          Boolean(
+            document.querySelector(`[data-testid="${currentItemTestId}"]`) ||
+            document.querySelector(`[data-testid="${currentGroupTestId}"]`),
+          ),
+        itemTestId,
+        groupTestId,
+      ),
+    { timeout: 15_000, timeoutMsg: `Model menu did not show ${model}` },
+  );
+  const itemVisible = await browser.execute(
+    (currentItemTestId) => Boolean(document.querySelector(`[data-testid="${currentItemTestId}"]`)),
+    itemTestId,
+  );
+  if (!itemVisible) {
+    await browser.execute((currentGroupTestId) => {
+      const group = document.querySelector<HTMLElement>(`[data-testid="${currentGroupTestId}"]`);
+      if (!group) return;
+      group.focus();
+      for (const eventName of ["pointerenter", "mouseenter", "mousemove"] as const) {
+        group.dispatchEvent(
+          new MouseEvent(eventName, {
+            bubbles: true,
+            cancelable: true,
+            view: window,
+          }),
+        );
+      }
+      group.click();
+    }, groupTestId);
+  }
+  await browser.waitUntil(
+    () =>
+      browser.execute(
+        (currentItemTestId) =>
+          Boolean(document.querySelector(`[data-testid="${currentItemTestId}"]`)),
+        itemTestId,
+      ),
+    { timeout: 15_000, timeoutMsg: `Model menu did not show ${model}` },
+  );
+  await browser.execute((currentItemTestId) => {
+    document.querySelector<HTMLElement>(`[data-testid="${currentItemTestId}"]`)?.click();
+  }, itemTestId);
+  await browser.waitUntil(
+    async () => (await trigger.getAttribute("data-model-current-value")) === model,
+    { timeout: 15_000, timeoutMsg: `Model control did not switch to ${model}` },
+  );
+}
+
+async function selectThoughtLevelInScope(scope: string, thoughtLevel: string) {
+  let selected = false;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const trigger = $(scope).$(sel(TID_CHAT_THOUGHT_LEVEL_SELECT_TRIGGER));
+    await trigger.waitForClickable({
+      timeout: 15_000,
+      timeoutMsg: `reasoning effort control did not appear: ${scope}`,
+    });
+    await trigger.click();
+    try {
+      const item = $(sel(testId(TID_CHAT_THOUGHT_LEVEL_SELECT_ITEM, thoughtLevel)));
+      await item.waitForClickable({ timeout: 3_000 });
+      await item.click();
+      selected = true;
+      break;
+    } catch {
+      await browser.keys("Escape");
+    }
+  }
+  if (!selected) {
+    throw new Error(`reasoning effort menu did not show ${thoughtLevel}`);
+  }
+}
+
+async function assertDisplayedThoughtLevel(scope: string, expectedLabel: string) {
+  const trigger = $(scope).$(sel(TID_CHAT_THOUGHT_LEVEL_SELECT_TRIGGER));
+  await trigger.waitForDisplayed({
+    timeout: 15_000,
+    timeoutMsg: `reasoning effort default level did not appear: ${scope}`,
+  });
+  await browser.waitUntil(
+    async () => (await trigger.getAttribute("aria-label")) === expectedLabel,
+    {
+      timeout: 15_000,
+      timeoutMsg: `reasoning effort did not show the catalog default level ${expectedLabel}`,
+    },
+  );
+}
+
+async function assertCustomAgentArtifact(root: string, fixture: CustomAgentFixture) {
+  const path = customAgentPath(root, fixture.name);
+  const expected = expectedCustomAgentMarkdown(fixture);
+  let latest = "";
+  await browser.waitUntil(
+    async () => {
+      try {
+        latest = await readFile(path, "utf8");
+        return latest === expected;
+      } catch {
+        return false;
+      }
+    },
+    {
+      timeout: 15_000,
+      timeoutMsg: `Subagent Markdown does not match the form: ${path}\n${latest}`,
+    },
+  );
+  expect(latest).toBe(expected);
+}
+
+function expectedCustomAgentMarkdown(fixture: CustomAgentFixture) {
+  const decoded = decodeCustomModelValue(fixture.model)!;
+  return `---
+name: "${fixture.name}"
+description: "${fixture.description}"
+color: yellow
+model: ${decoded.providerId}/${decoded.modelName}
+thoughtLevel: ${fixture.thoughtLevel ?? "max"}
+injectAgentsMd: true
+---
+
+${fixture.systemPrompt}
+`;
+}
+
+function customAgentPath(root: string, name: string) {
+  return join(root, `${name.toLowerCase()}.md`);
+}
+
+async function fileExists(path: string) {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function waitForAgentsState(
+  predicate: (state: Record<string, unknown>) => boolean,
+  timeoutMsg: string,
+) {
+  await browser.waitUntil(async () => predicate(await readAgentsState()), {
+    timeout: 15_000,
+    timeoutMsg,
+  });
+}
+
+function readBuiltInSelection(state: Record<string, unknown>, agentName: string) {
+  const map = state.builtInModelSelectionOverrides;
+  if (!map || typeof map !== "object" || Array.isArray(map)) return null;
+  const value = (map as Record<string, unknown>)[agentName];
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function readBuiltInModelValue(state: Record<string, unknown>, agentName: string) {
+  const selection = readBuiltInSelection(state, agentName);
+  return typeof selection?.providerId === "string" && typeof selection.modelId === "string"
+    ? encodeCustomModelValue(selection.providerId, selection.modelId)
+    : null;
+}
+
+function readBuiltInReasoningLevel(state: Record<string, unknown>, agentName: string) {
+  const options = readBuiltInSelection(state, agentName)?.options;
+  if (!options || typeof options !== "object" || Array.isArray(options)) return null;
+  const reasoningLevel = (options as Record<string, unknown>).reasoningLevel;
+  return typeof reasoningLevel === "string" ? reasoningLevel : null;
+}
+
+async function setRendererLocale(locale: "en-US") {
+  const changed = await browser.execute((nextLocale) => {
+    const actions = (window as typeof window & { __testActions?: Record<string, unknown> })
+      .__testActions;
+    const setLocale = actions?.setLocale;
+    if (typeof setLocale !== "function") return false;
+    (setLocale as (value: string) => void)(nextLocale);
+    return true;
+  }, locale);
+  if (!changed) {
+    throw new Error(`Missing renderer locale test action: ${locale}`);
+  }
+}

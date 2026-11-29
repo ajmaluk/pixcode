@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-run-permissions",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-run-permissions.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-run-permissions.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwm-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the session title so title requests do not fall into the generic replay; unrelated to the permission path."
+    },
+    {
+      "id": "dwm-ask-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-yolo-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-keep-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-ask-agent-bash",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent's Bash call and subsequent answer; the subagent session, per-run permission mode decisions, parent-session permission window, and tool execution still go through the real product pipeline."
+    },
+    {
+      "id": "dwm-ask-agent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent's Bash call and subsequent answer; the subagent session, per-run permission mode decisions, parent-session permission window, and tool execution still go through the real product pipeline."
+    },
+    {
+      "id": "dwm-yolo-agent-bash",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent's Bash call and subsequent answer; the subagent session, per-run permission mode decisions, parent-session permission window, and tool execution still go through the real product pipeline."
+    },
+    {
+      "id": "dwm-yolo-agent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent's Bash call and subsequent answer; the subagent session, per-run permission mode decisions, parent-session permission window, and tool execution still go through the real product pipeline."
+    },
+    {
+      "id": "dwm-keep-agent-bash",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent's Bash call and subsequent answer; the subagent session, per-run permission mode decisions, parent-session permission window, and tool execution still go through the real product pipeline."
+    },
+    {
+      "id": "dwm-keep-agent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent's Bash call and subsequent answer; the subagent session, per-run permission mode decisions, parent-session permission window, and tool execution still go through the real product pipeline."
+    },
+    {
+      "id": "dwm-keep-switch-bash",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-keep-switch-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-ask-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-ask-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-ask-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-yolo-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-yolo-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-yolo-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-keep-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-keep-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwm-keep-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow, the mode-switch round, and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, permission decisions, and completion notifications are executed by the Agent."
+    }
+  ]
+}

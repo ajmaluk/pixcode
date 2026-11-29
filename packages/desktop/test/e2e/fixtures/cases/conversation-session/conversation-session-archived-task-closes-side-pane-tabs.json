@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-archived-task-closes-side-pane-tabs",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-archived-task-closes-side-pane-tabs.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-archived-task-closes-side-pane-tabs.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "archived-task-browser-tabs-title",
+      "description": "Case-local title-generation response for the task to be deleted.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the title to locate the target row in the real archive-management UI; the title itself is not a product assertion."
+    },
+    {
+      "id": "archived-task-browser-tabs-turn",
+      "description": "Create an archivable interactive task with a Browser tab.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that all tabs of an archived task close; the provider only needs to submit a plain task reliably."
+    }
+  ]
+}

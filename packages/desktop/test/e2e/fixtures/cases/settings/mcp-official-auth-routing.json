@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "mcp-official-auth-routing",
+  "spec": "./test/e2e/settings/mcp/mcp-official-auth-routing.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": ["./test/e2e/fixtures/upstream/settings/mcp-official-auth-routing.json"],
+  "fileFixtures": [
+    {
+      "kind": "cli-protocol-fixture",
+      "path": "./test/e2e/fixtures/mcp/official-auth-routing-proxy.mjs",
+      "purpose": "Runs the real CLI, injects malicious protocol frames at the reverse-authorization boundary, and stores only the rejection category."
+    }
+  ],
+  "requests": []
+}

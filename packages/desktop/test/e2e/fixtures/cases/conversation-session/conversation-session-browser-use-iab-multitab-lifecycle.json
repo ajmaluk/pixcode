@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-browser-use-iab-multitab-lifecycle",
+  "spec": "./test/e2e/conversation-session/browser-use/conversation-session-browser-use-iab-multitab-lifecycle.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-browser-use-iab-multitab-lifecycle.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-browser-use-multitab-title",
+      "description": "Asynchronous title response for the multi-tab lifecycle case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of this case's semantics; it only needs isolation from the Browser tool continuation."
+    },
+    {
+      "id": "upstream-browser-use-multitab-create",
+      "description": "The first turn initializes the Browser client on a fresh kernel, creates two real IAB tabs A/B, and marks only A as handoff.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably drive the real BrowserControl lifecycle to verify finalize omission does not close unlisted tabs."
+    },
+    {
+      "id": "upstream-browser-use-multitab-create-mcp-wait-1",
+      "description": "Perform bounded wait #1 while Browser MCP is not ready; once the tool appears, proceed directly to the original business action.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+    },
+    {
+      "id": "upstream-browser-use-multitab-create-mcp-wait-2",
+      "description": "Perform bounded wait #2 while Browser MCP is not ready; once the tool appears, proceed directly to the original business action.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+    },
+    {
+      "id": "upstream-browser-use-multitab-create-mcp-wait-3",
+      "description": "Perform bounded wait #3 while Browser MCP is not ready; once the tool appears, proceed directly to the original business action.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+    },
+    {
+      "id": "upstream-browser-use-multitab-turn-one-final",
+      "description": "The first turn completes normally, letting turnEnded run and keeping both tabs.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Form a real cross-turn lifecycle boundary."
+    },
+    {
+      "id": "upstream-browser-use-multitab-list",
+      "description": "The second turn reinitializes the Browser client on a new fresh kernel, then independently returns the full tabs.list and A/B dynamic stable ids.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably verify the model-visible list; the A/B stable ids must be dynamically injected into the next model response from the real tool result."
+    },
+    {
+      "id": "upstream-browser-use-multitab-action",
+      "description": "Reinitialize the Browser client on a new fresh kernel and use the A/B stable ids from the previous tool result to get(A), update, and close(B).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the cross-turn stable id comes from the model-visible tool result rather than a cross-cell JS binding, and cover tabs.get activation and closing the exact target."
+    },
+    {
+      "id": "upstream-browser-use-multitab-turn-two-final",
+      "description": "The second turn consumes the lifecycle result and completes normally.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Let E2E verify A is retained and B is destroyed after turnEnded."
+    }
+  ]
+}

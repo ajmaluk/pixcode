@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-command-unknown-recovery",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-command-unknown-recovery.test.ts",
+  "fixtures": [
+    {
+      "id": "command-unknown-recovery-title",
+      "description": "PV4-25U case-local title response for the preceding session.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably create a plain session that can be restored after a renderer reload; the title is not the assertion target."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_COMMAND_UNKNOWN_RECOVERY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"command-unknown-recovery-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Command Unknown Recovery E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "command-unknown-recovery-turn",
+      "description": "PV4-25U creates a completed session, then reconciles an unknown commandId using real commands/query.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is that unknown entries are silently reconciled after a renderer reload; the provider only needs to create the preceding session reliably."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_COMMAND_UNKNOWN_RECOVERY"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "command-unknown-recovery-turn",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "COMMAND_UNKNOWN_RECOVERY_OK"
+        }
+      }
+    }
+  ]
+}

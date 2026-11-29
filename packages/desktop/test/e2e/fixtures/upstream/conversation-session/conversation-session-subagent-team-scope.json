@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-team-scope",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-team-scope.test.ts",
+  "fixtures": [
+    {
+      "id": "conversation-session-subagent-team-scope-title-sidecar",
+      "description": "Title sidecar response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "subagent-team-scope-parent-agent",
+      "description": "The parent request triggers a custom Agent lacking Team scope.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The parent tool_use is handled by the real runtime's child-provider eligibility check."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SUBAGENT_TEAM_SCOPE_PARENT",
+          "e2e-team-scope-reviewer",
+          "E2E_SUBAGENT_TEAM_SCOPE_CHILD"
+        ],
+        "bodyExcludes": [
+          "toolu_e2e_subagent_team_scope",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_subagent_team_scope",
+          "name": "Agent",
+          "input": {
+            "description": "Run Team scope child",
+            "prompt": "E2E_SUBAGENT_TEAM_SCOPE_CHILD: inspect the workspace.",
+            "subagent_type": "e2e-team-scope-reviewer"
+          }
+        }
+      }
+    },
+    {
+      "id": "subagent-team-scope-parent-final",
+      "description": "The parent session continues to completion after consuming the failed tool_result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify a child failure does not drag down the parent session."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_SUBAGENT_TEAM_SCOPE_PARENT",
+          "toolu_e2e_subagent_team_scope",
+          "tool_result"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "subagent-team-scope-parent-final",
+          "inputTokens": 48,
+          "outputTokens": 8,
+          "text": "E2E_SUBAGENT_TEAM_SCOPE_PARENT_DONE"
+        }
+      }
+    }
+  ]
+}

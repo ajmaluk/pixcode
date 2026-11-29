@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-composer-prefix-routing",
+  "spec": "./test/e2e/conversation-session/composer/conversation-session-composer-prefix-routing.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-composer-prefix-routing.json"
+  ],
+  "fileFixtures": [],
+  "providerRequestReason": "Pure UI composer prefix routing case; only verify prompt grouping and keyboard mention insertion, send no prompt, and trigger no provider request.",
+  "requests": [],
+  "providerRequestPolicy": "none"
+}

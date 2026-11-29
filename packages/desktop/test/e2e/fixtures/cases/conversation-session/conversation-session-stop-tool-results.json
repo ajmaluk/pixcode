@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-stop-tool-results",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-stop-tool-results.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-stop-tool-results.json"
+  ],
+  "fileFixtures": [
+    "./test/e2e/fixtures/fs/conversation-session/conversation-session-stop-tool-results"
+  ],
+  "requests": [
+    {
+      "id": "stop-results-title",
+      "description": "Auxiliary title for this case",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix three real Reads: the first succeeds, the latter two are held by an isolated PreToolUse Hook; click Stop after the model stream completes. Only the first file changes between text and PNG; no tool results or SDK errors are faked."
+    },
+    {
+      "id": "stop-results-text-tools",
+      "description": "Text real Read batch",
+      "kind": "synthetic",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix three real Reads: the first succeeds, the latter two are held by an isolated PreToolUse Hook; click Stop after the model stream completes. Only the first file changes between text and PNG; no tool results or SDK errors are faked."
+    },
+    {
+      "id": "stop-results-text-followup",
+      "description": "Normal continuation after text Stop",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix three real Reads: the first succeeds, the latter two are held by an isolated PreToolUse Hook; click Stop after the model stream completes. Only the first file changes between text and PNG; no tool results or SDK errors are faked."
+    },
+    {
+      "id": "stop-results-image-tools",
+      "description": "Image real Read batch",
+      "kind": "synthetic",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix three real Reads: the first succeeds, the latter two are held by an isolated PreToolUse Hook; click Stop after the model stream completes. Only the first file changes between text and PNG; no tool results or SDK errors are faked."
+    },
+    {
+      "id": "stop-results-image-followup",
+      "description": "Normal continuation after image Stop",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix three real Reads: the first succeeds, the latter two are held by an isolated PreToolUse Hook; click Stop after the model stream completes. Only the first file changes between text and PNG; no tool results or SDK errors are faked."
+    },
+    {
+      "id": "stop-results-db-tools",
+      "description": "Plain-text Bash tool call",
+      "kind": "synthetic",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Standalone non-media control: real Bash returns only short text; after the PostToolUse barrier it holds an isolated SQLite write lock, and once the failure tail begins it releases the lock and continues from the UI. The control group holds no lock; neither clicks Stop nor fakes tool results or SDK errors."
+    },
+    {
+      "id": "stop-results-db-initial",
+      "description": "Plain-text Bash initial round completes normally",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Standalone non-media control: real Bash returns only short text; after the PostToolUse barrier it holds an isolated SQLite write lock, and once the failure tail begins it releases the lock and continues from the UI. The control group holds no lock; neither clicks Stop nor fakes tool results or SDK errors."
+    },
+    {
+      "id": "stop-results-db-followup",
+      "description": "Continuation after database recovery",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Standalone non-media control: real Bash returns only short text; after the PostToolUse barrier it holds an isolated SQLite write lock, and once the failure tail begins it releases the lock and continues from the UI. The control group holds no lock; neither clicks Stop nor fakes tool results or SDK errors."
+    }
+  ]
+}

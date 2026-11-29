@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-switch-edit-fork",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-switch-edit-fork.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-switch-edit-fork.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "model-switch-edit-fork-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match business fixtures."
+    },
+    {
+      "id": "model-switch-edit-source-primary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the captured primary model/thought and the later edit rerun config; the response only needs to complete reliably."
+    },
+    {
+      "id": "model-switch-edit-rerun-secondary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the captured secondary model/thought of the edit rerun request; the response only needs to complete reliably."
+    },
+    {
+      "id": "model-switch-fork-source-primary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the pre-fork source request and the later derived session config; the response only needs to complete reliably and show the fork entry."
+    },
+    {
+      "id": "model-switch-fork-followup-secondary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the captured secondary model/thought of the fork follow-up request; the response only needs to complete reliably."
+    }
+  ]
+}

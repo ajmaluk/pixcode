@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-history-first-migration",
+  "spec": "./test/e2e/conversation-session/history/conversation-session-history-first-migration.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-history-first-migration.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "history-first-migration-title",
+      "description": "HF04 verifies the history first frame, draft, and post-migration follow-up when legacy title migration starts first.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Persistent history is seeded by an isolated fixture; the provider verifies post-ready continuation, and a file-event barrier controls initialization timing."
+    },
+    {
+      "id": "history-first-migration-parent",
+      "description": "HF04 verifies the history first frame, draft, and post-migration follow-up when legacy title migration starts first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Persistent history is seeded by an isolated fixture; the provider verifies post-ready continuation, and a file-event barrier controls initialization timing."
+    }
+  ]
+}

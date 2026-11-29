@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-node-repl-frontend-restart",
+  "spec": "./test/e2e/conversation-session/browser-use/conversation-session-node-repl-frontend-restart.test.ts",
+  "fixtures": [
+    {
+      "id": "node-repl-frontend-restart-title",
+      "description": "Fixed asynchronous title response for the frontend restart case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of this case's semantics; it only needs to avoid matching the main request."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_NODE_REPL_FRONTEND_RESTART_WARMUP"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-node-repl-frontend-restart-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\": \\\"Node REPL restart\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "node-repl-frontend-restart-warmup",
+      "description": "The warm-up round returns text only so the session starts and connects to node_repl.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "During asynchronous MCP startup, the first request may arrive before node_repl connects; the warm-up round moves that timing out of this case."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_NODE_REPL_FRONTEND_RESTART_WARMUP"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_NODE_REPL_FRONTEND_RESTART_WARMUP_DONE"
+      }
+    },
+    {
+      "id": "node-repl-frontend-restart-setup",
+      "description": "First round calls node_repl to create a real IAB tab, open the fixture page, write state, and return a stable tab id.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Reliably establish the tab/page state before the frontend restart."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": [
+          "E2E_NODE_REPL_FRONTEND_RESTART_TURN_1",
+          "E2E_BROWSER_FIXTURE_URL:"
+        ],
+        "bodyIncludes": ["mcp__node_repl__js"],
+        "bodyExcludes": [
+          "toolu_e2e_node_repl_frontend_restart_setup",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_node_repl_frontend_restart_setup",
+          "name": "mcp__node_repl__js",
+          "input": {
+            "title": "Create a Browser tab before restart",
+            "code": "const browserPluginRoot = process.env.PIXCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT;\nif (!browserPluginRoot) throw new Error('Browser plugin root is unavailable in the node_repl host');\nconst { join } = await import('node:path');\nconst { pathToFileURL } = await import('node:url');\nconst { setupBrowserRuntime } = await import(pathToFileURL(join(browserPluginRoot, 'scripts', 'browser-client.mjs')).href);\nawait setupBrowserRuntime({ globals: globalThis });\nconst browser = await agent.browsers.get('iab');\nconst tab = await browser.tabs.new();\nawait tab.goto(new URL('/restart', '{{browserFixtureUrl}}').href);\nawait tab.playwright.getByLabel('State').fill('before-restart');\nconst tabs = await browser.tabs.list();\nconst setupOk = tabs.length === 1 && tabs[0]?.id === tab.id;\n({ marker: setupOk ? 'E2E_NODE_REPL_FRONTEND_RESTART_SETUP_OK' : 'E2E_NODE_REPL_FRONTEND_RESTART_SETUP_FAILED', e2eBrowserTabId: tab.id, count: tabs.length });"
+          }
+        }
+      }
+    },
+    {
+      "id": "node-repl-frontend-restart-setup-final",
+      "description": "First round completes after the tab is created.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Form the turn boundary before frontend termination."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_NODE_REPL_FRONTEND_RESTART_TURN_1",
+          "toolu_e2e_node_repl_frontend_restart_setup"
+        ],
+        "lastUserMessageIncludes": ["E2E_NODE_REPL_FRONTEND_RESTART_SETUP_OK"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_NODE_REPL_FRONTEND_RESTART_SETUP_DONE"
+      }
+    },
+    {
+      "id": "node-repl-frontend-restart-verify",
+      "description": "After a frontend restart, the next round retrieves the original tab by the stable id from the previous tool result, reads it, and updates the page state.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify js remains in the tool list and callable after restart with continuous tab/page state; the tab id is dynamically injected from the real tool result."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_NODE_REPL_FRONTEND_RESTART_TURN_2"],
+        "bodyIncludes": ["mcp__node_repl__js", "toolu_e2e_node_repl_frontend_restart_setup"],
+        "bodyExcludes": [
+          "toolu_e2e_node_repl_frontend_restart_verify",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_node_repl_frontend_restart_verify",
+          "name": "mcp__node_repl__js",
+          "input": {
+            "title": "Recover the original Browser tab after restart",
+            "code": "const browserPluginRoot = process.env.PIXCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT;\nif (!browserPluginRoot) throw new Error('Browser plugin root is unavailable in the node_repl host');\nconst { join } = await import('node:path');\nconst { pathToFileURL } = await import('node:url');\nconst { setupBrowserRuntime } = await import(pathToFileURL(join(browserPluginRoot, 'scripts', 'browser-client.mjs')).href);\nawait setupBrowserRuntime({ globals: globalThis });\nconst browser = await agent.browsers.get('iab');\nconst tabId = '{{latestBrowserTabId}}';\nconst tabs = await browser.tabs.list();\nconst tab = await browser.tabs.get(tabId);\nconst stateBefore = await tab.playwright.getByRole('status').innerText();\nawait tab.playwright.getByLabel('State').fill('after-restart');\nconst verifyOk = tabs.length === 1 && tabs[0]?.id === tabId && stateBefore === 'before-restart';\n({ marker: verifyOk ? 'E2E_NODE_REPL_FRONTEND_RESTART_VERIFY_OK' : 'E2E_NODE_REPL_FRONTEND_RESTART_VERIFY_FAILED', tabId, count: tabs.length, stateBefore });"
+          }
+        }
+      }
+    },
+    {
+      "id": "node-repl-frontend-restart-final",
+      "description": "The second round completes only when the tab/page continues.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Prove the real tool result after restart entered the same session continuation."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_NODE_REPL_FRONTEND_RESTART_TURN_2",
+          "toolu_e2e_node_repl_frontend_restart_verify"
+        ],
+        "lastUserMessageIncludes": ["E2E_NODE_REPL_FRONTEND_RESTART_VERIFY_OK"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_NODE_REPL_FRONTEND_RESTART_DONE"
+      }
+    }
+  ]
+}

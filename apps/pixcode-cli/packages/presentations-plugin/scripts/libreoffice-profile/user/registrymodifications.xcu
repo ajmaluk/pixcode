@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oor:items xmlns:oor="http://openoffice.org/2001/registry">
+  <!-- This template has a complete macro library; avoid overwriting this macro with the default Standard library during first initialization. -->
+  <item oor:path="/org.openoffice.Setup/Office">
+    <prop oor:name="ooSetupInstCompleted" oor:op="fuse"><value>true</value></prop>
+  </item>
+  <!-- Original FontPairs of Always=false Does not participate in PDF print substitution; uses a candidate table that is only queried when a font is missing. -->
+  <item oor:path="/org.openoffice.VCL/FontSubstitutions/en/simsun">
+    <prop oor:name="SubstFonts" oor:op="fuse"><value>Noto Serif CJK SC;fzsongti;msunglightsc;simsun;nsimsun;arplshanheisununi;zycjksun;song;fzsongyi;fzsong;msong;shusong;fzshusong;andalesansui;arialunicodems;lucidaunicode</value></prop>
+  </item>
+  <item oor:path="/org.openoffice.VCL/FontSubstitutions/en/simhei">
+    <prop oor:name="SubstFonts" oor:op="fuse"><value>Noto Sans CJK SC;simhei;fzhei;zycjkhei;mhei;hei;andalesansui;fzsongti;msunglightsc;simsun;nsimsun;zycjksun;andalesansui;arialunicodems;lucidaunicode</value></prop>
+  </item>
+</oor:items>

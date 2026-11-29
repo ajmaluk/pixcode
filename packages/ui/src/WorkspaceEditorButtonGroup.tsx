@@ -1,0 +1,202 @@
+import {
+  createOpenInEditorRemoteTarget,
+  type EditorInfo,
+  type RemoteTarget,
+} from "@pixcode/shared";
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/ui/button.js";
+import { ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu.js";
+import { usePlatform } from "@/hooks/usePlatform.js";
+import { usePixCodeIntl } from "@/i18n/IntlProvider.js";
+import { persistLastSelectedEditorId, readLastSelectedEditorId } from "@/lib/editorPreference.js";
+import {
+  resolveWorkspaceEditorSelection,
+  shouldPersistWorkspaceEditorSelection,
+} from "@/lib/workspaceEditorSelection.js";
+import { useIsOfficeMode } from "@/hooks/useInterfaceMode.js";
+import { isFileManagerOpenTarget } from "@/lib/openWithEditors.js";
+import { logger } from "@/logger.js";
+
+export function WorkspaceEditorButtonGroup({
+  disabledReason,
+  workspaceAbsPath,
+  workspaceIdentity,
+  remoteTarget,
+  onSelectedEditorChange,
+}: {
+  disabledReason?: string;
+  workspaceAbsPath: string;
+  workspaceIdentity?: string;
+  remoteTarget?: RemoteTarget;
+  onSelectedEditorChange?: (editor: EditorInfo | null) => void;
+}) {
+  const { intl } = usePixCodeIntl();
+  const platform = usePlatform();
+  const isOfficeMode = useIsOfficeMode();
+
+  const [installedEditors, setInstalledEditors] = useState<EditorInfo[]>([]);
+  const [selectedEditorId, setSelectedEditorId] = useState<string | null>(() =>
+    readLastSelectedEditorId(),
+  );
+
+  useEffect(() => {
+    let disposed = false;
+
+    platform
+      .getInstalledEditors()
+      .then((editors) => {
+        if (disposed) {
+          return;
+        }
+
+        setInstalledEditors(editors);
+      })
+      .catch((error) => {
+        logger.warn("[WorkspaceEditorButtonGroup] Failed to get list of installed IDEs:", error);
+      });
+
+    return () => {
+      disposed = true;
+    };
+  }, [platform]);
+
+  const { availableEditors, selectedEditor } = useMemo(
+    () =>
+      resolveWorkspaceEditorSelection({
+        installedEditors: isOfficeMode
+          ? installedEditors.filter(isFileManagerOpenTarget)
+          : installedEditors,
+        selectedEditorId,
+        remoteTarget,
+      }),
+    [installedEditors, isOfficeMode, remoteTarget, selectedEditorId],
+  );
+
+  useEffect(() => {
+    onSelectedEditorChange?.(selectedEditor);
+  }, [onSelectedEditorChange, selectedEditor]);
+  const editorIconClassName = useMemo(() => {
+    // The visual proportion of editor icons on Windows is generally larger, and continuing to use size-6 will make the buttons appear crowded.
+    // This only performs platform-level fine-tuning on the current button and does not affect the general icon size in the menu.
+    if (typeof navigator !== "undefined" && /windows/i.test(navigator.userAgent)) {
+      return "size-4 shrink-0";
+    }
+
+    return "size-5 shrink-0";
+  }, []);
+  const editorMenuIconClassName = useMemo(() => {
+    if (typeof navigator !== "undefined" && /windows/i.test(navigator.userAgent)) {
+      return "size-4 shrink-0";
+    }
+
+    return "size-5 shrink-0";
+  }, []);
+
+  const handleOpenEditor = (editor: EditorInfo) => {
+    if (disabledReason) {
+      return;
+    }
+    setSelectedEditorId(editor.id);
+    if (shouldPersistWorkspaceEditorSelection("explicit")) {
+      persistLastSelectedEditorId(editor.id);
+    }
+    const openOptions =
+      remoteTarget || workspaceIdentity
+        ? {
+            remoteTarget: remoteTarget ? createOpenInEditorRemoteTarget(remoteTarget) : undefined,
+            workspaceIdentity,
+          }
+        : undefined;
+
+    void platform.openInEditor(editor.id, workspaceAbsPath, openOptions).then((result) => {
+      if (result.success) {
+        return;
+      }
+      logger.warn("[WorkspaceEditorButtonGroup] Failed to open editor", {
+        editorId: editor.id,
+        workspaceAbsPath,
+        workspaceIdentity,
+        error: result.error ?? "unknown-error",
+      });
+    });
+  };
+
+  if (!selectedEditor || remoteTarget?.kind === "server") {
+    return null;
+  }
+
+  return (
+    <div className="flex items-center h-7 rounded-lg border border-border bg-input overflow-hidden p-0 hover:border-border-hover">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-md"
+        className="size-7 rounded-none border-0"
+        disabled={Boolean(disabledReason)}
+        onClick={() => handleOpenEditor(selectedEditor)}
+        aria-label={intl.formatMessage(
+          { id: "appHeader.openInEditor" },
+          { editor: selectedEditor.name },
+        )}
+        title={
+          disabledReason ??
+          intl.formatMessage({ id: "appHeader.openInEditor" }, { editor: selectedEditor.name })
+        }
+      >
+        <img
+          src={selectedEditor.iconDataUrl}
+          alt={selectedEditor.name}
+          className={editorIconClassName}
+        />
+      </Button>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-md"
+            className="rounded-none border-0 text-foreground-subtlest !w-5"
+            disabled={Boolean(disabledReason)}
+            aria-label={intl.formatMessage({ id: "appHeader.selectOpenApp" })}
+            title={disabledReason ?? intl.formatMessage({ id: "appHeader.selectOpenApp" })}
+          >
+            <ChevronDown className="size-3.5" />
+          </Button>
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent align="end" className="w-40">
+          <DropdownMenuRadioGroup
+            value={selectedEditor.id}
+            onValueChange={(editorId) => {
+              const editor = availableEditors.find((candidate) => candidate.id === editorId);
+              if (!editor) {
+                return;
+              }
+
+              handleOpenEditor(editor);
+            }}
+          >
+            {availableEditors.map((editor) => (
+              <DropdownMenuRadioItem key={editor.id} value={editor.id}>
+                <img
+                  src={editor.iconDataUrl}
+                  alt={editor.name}
+                  className={editorMenuIconClassName}
+                />
+                {editor.name}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}

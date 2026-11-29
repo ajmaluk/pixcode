@@ -1,0 +1,39 @@
+{
+  "name": "pdf",
+  "version": "0.2.11",
+  "description": "PDF production skills and a PDF viewer panel, published as an official PixCode plugin.",
+  "description_i18n": {
+    "en": "PDF production skills: typeset and render reports, resumes, posters, and covers to PDF. View PDFs in a side panel: reference passages in chat, and the agent can read, search, point at and capture pages."},
+  "author": {
+    "name": "PixCode"
+  },
+  "license": "Apache-2.0",
+  "skills": "skills",
+  "mcpServers": {
+    "pdf": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${PIXCODE_PLUGIN_ROOT}/dist/server.mjs"],
+      "cwd": "${PIXCODE_PROJECT_DIR}",
+      "env": {
+        "PIXCODE_WORKSPACE_ROOT": "${PIXCODE_PROJECT_DIR}"
+      },
+      "isolation": "workspace"
+    }
+  },
+  "ui": {
+    "surfaces": [
+      {
+        "id": "pdf",
+        "title": {
+          
+          "en-US": "PDF"
+        },
+        "icon": "file-text",
+        "server": "pdf",
+        "resourceUri": "ui://pdf/panel.html",
+        "availability": "session"
+      }
+    ]
+  }
+}

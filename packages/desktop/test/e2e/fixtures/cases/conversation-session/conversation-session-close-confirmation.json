@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-close-confirmation",
+  "spec": "./test/e2e/conversation-session/runtime/conversation-session-close-confirmation.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-close-confirmation.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "sac-stop",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Keep the CLI turn in flight to verify the Host's aggregated active session count really goes from 0 to 1."
+    },
+    {
+      "id": "sac-finish",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix the turn-settling timing to verify the active session count returns to zero after natural completion."
+    },
+    {
+      "id": "sac-quit",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Only the production packaged case triggers the native exit confirmation; the controlled stream ensures that after canceling, the original session can be asserted as not stopped."
+    }
+  ]
+}

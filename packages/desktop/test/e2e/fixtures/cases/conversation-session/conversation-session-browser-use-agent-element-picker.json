@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-browser-use-agent-element-picker",
+  "spec": "./test/e2e/conversation-session/browser-use/conversation-session-browser-use-agent-element-picker.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-browser-use-agent-element-picker.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-agent-element-picker-title",
+      "description": "Asynchronous title response for the Agent tab element-picker case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of this case's semantics; it only needs isolation from the Browser tool continuation."
+    },
+    {
+      "id": "upstream-agent-element-picker-open",
+      "description": "The Agent opens an IAB tab with Browser Use and marks handoff, leaving the user to pick elements in the Agent tab.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably open a real Agent Browser Use tab to verify the Agent tab still uses the original element chip picker."
+    },
+    {
+      "id": "upstream-agent-element-picker-open-mcp-wait-1",
+      "description": "Perform bounded wait #1 while Browser MCP is not ready; once the tool appears, proceed directly to the original business action.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+    },
+    {
+      "id": "upstream-agent-element-picker-open-mcp-wait-2",
+      "description": "Perform bounded wait #2 while Browser MCP is not ready; once the tool appears, proceed directly to the original business action.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+    },
+    {
+      "id": "upstream-agent-element-picker-open-mcp-wait-3",
+      "description": "Perform bounded wait #3 while Browser MCP is not ready; once the tool appears, proceed directly to the original business action.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+    },
+    {
+      "id": "upstream-agent-element-picker-final",
+      "description": "End this turn normally after opening the page; the tab is left to the user.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Return the turn to idle, then let the user operate the Agent tab."
+    }
+  ]
+}

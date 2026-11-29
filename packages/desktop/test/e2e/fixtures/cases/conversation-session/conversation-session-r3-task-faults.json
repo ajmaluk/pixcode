@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-task-faults",
+  "spec": "./test/e2e/conversation-session/remote/execution/conversation-session-r3-task-faults.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-task-faults.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-faults-title",
+      "description": "Title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the assertion"
+    },
+    {
+      "id": "r3-faults-http-429-once",
+      "description": "Real HTTP 429 rate-limit response",
+      "kind": "main",
+      "timingPolicy": "fault-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix one rate-limit event followed by recovery; check the HTTP status and request count to support the current retry policy."
+    },
+    {
+      "id": "r3-faults-http-429-recover",
+      "description": "Automatic or explicit retry recovery after rate limiting",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Forms an explicit [429,200] recovery sequence with the single 429."
+    },
+    {
+      "id": "r3-faults-auth-once",
+      "description": "First request returns a 401 auth error (not retryable) and is consumed only once",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Remote model errors must surface as explicit errors and preserve input"
+    },
+    {
+      "id": "r3-faults-rate-limit-recover",
+      "description": "Normal reply after retry",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Retry recovery"
+    },
+    {
+      "id": "r3-faults-truncated-once",
+      "description": "Stream disconnects midway (no message_stop)",
+      "kind": "main",
+      "timingPolicy": "fault-stream",
+      "source": "synthetic",
+      "syntheticReason": "A truncated stream must not fake completed or stay running forever"
+    },
+    {
+      "id": "r3-faults-truncated-recover",
+      "description": "Normal reply after retry",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Retry recovery"
+    },
+    {
+      "id": "r3-faults-main",
+      "description": "Other",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "First send"
+    }
+  ]
+}

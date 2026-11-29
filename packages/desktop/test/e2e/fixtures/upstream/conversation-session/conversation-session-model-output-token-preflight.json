@@ -1,0 +1,316 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-output-token-preflight",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-output-token-preflight.test.ts",
+  "fixtures": [
+    {
+      "id": "model-output-token-preflight-title",
+      "description": "Fixed title-generation response in the Preflight case.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of budget policy semantics; it only needs to avoid disturbing main requests and Compact matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"id\":\"chatcmpl-otb-preflight-title\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb-preflight-title\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"{\\\"title\\\":\\\"Preflight Budget\\\"}\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb-preflight-title\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":32,\"completion_tokens\":8,\"total_tokens\":40}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb08-history",
+      "description": "OTB08 creates compactable first-round history.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The first round only builds the history Auto Compact needs and confirms preflight-v1 still sends 64K at low usage."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB08_HISTORY"],
+        "bodyIncludes": [
+          "E2E_OTB08_HISTORY",
+          "\"max_completion_tokens\":64000",
+          "otb-preflight-64k"
+        ],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"id\":\"chatcmpl-otb08-history\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb08-history\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb08-history-ready\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb08-history\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":192,\"completion_tokens\":8,\"total_tokens\":200}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb08-seed",
+      "description": "OTB08 returns 94K provider usage, driving Auto Compact by the preflight-v1 threshold in the next round.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The controlled 94K usage proves the 94K threshold for 128K context, 21K reserve, and 13K buffer."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB08_SEED"],
+        "bodyIncludes": ["E2E_OTB08_SEED", "\"max_completion_tokens\":64000", "otb-preflight-64k"],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"id\":\"chatcmpl-otb08-seed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb08-seed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb08-seed-ready\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb08-seed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":94000,\"completion_tokens\":8,\"total_tokens\":94008}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb08-auto-compact",
+      "description": "OTB08 Auto Compact summary uses a 21K reserve.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The successful summary request body and the compact.auto.started log together verify preflight-v1's reserve and summary budget."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": [
+          "E2E_OTB08_SEED",
+          "create a detailed summary",
+          "\"max_completion_tokens\":21000",
+          "otb-preflight-64k"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"id\":\"chatcmpl-otb08-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb08-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"<summary>OTB08 retained the preflight strategy history.</summary>\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb08-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":256,\"completion_tokens\":32,\"total_tokens\":288}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb08-post-compact",
+      "description": "OTB08 after Compact, the main request uses the canonical 64K baseline again.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify Compact clears the old usage anchor and the preflight cap is not persisted into later model steps."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB08_POST"],
+        "bodyIncludes": ["E2E_OTB08_POST", "\"max_completion_tokens\":64000", "otb-preflight-64k"],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"id\":\"chatcmpl-otb08-post\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb08-post\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb08-post-compact-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb08-post\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":320,\"completion_tokens\":8,\"total_tokens\":328}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb09-seed",
+      "description": "OTB09 creates a provider usage anchor with inputTokens=1.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix provider base at 1; provider usage already covers the previous assistant, and the shared /3 estimator plus the exactly sized next-round message reliably yields estimatedCurrentUsage=85,329."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB09_SEED"],
+        "bodyIncludes": ["E2E_OTB09_SEED", "\"max_completion_tokens\":64000", "otb-preflight-64k"],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"id\":\"chatcmpl-otb09-seed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb09-seed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb09-seed-ready\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb09-seed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":0,\"total_tokens\":1}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb09-exact-cap",
+      "description": "OTB09 sends max_tokens=41,671 when estimatedCurrentUsage=85,329.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The request body is end-to-end evidence of the preflight formula under the shared /3 estimator: 128,000 - 85,329 - 1,000 = 41,671."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB09_CAP"],
+        "bodyIncludes": ["E2E_OTB09_CAP", "\"max_completion_tokens\":41671", "otb-preflight-64k"],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"id\":\"chatcmpl-otb09-cap\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb09-cap\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb09-preflight-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb09-cap\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":85329,\"completion_tokens\":8,\"total_tokens\":85337}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb10-history",
+      "description": "OTB10 creates compactable first-round history for reactive compact.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The first round only satisfies the existing reactive compact history precondition."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB10_HISTORY"],
+        "bodyIncludes": [
+          "E2E_OTB10_HISTORY",
+          "\"max_completion_tokens\":64000",
+          "otb-preflight-64k"
+        ],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"id\":\"chatcmpl-otb10-history\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb10-history\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb10-history-ready\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb10-history\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":192,\"completion_tokens\":8,\"total_tokens\":200}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb10-seed",
+      "description": "OTB10 creates a 64K provider usage anchor so the next round runs the preflight cap first.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Controlled usage reliably proves the request was trimmed before the error occurred instead of sending the 64K baseline directly."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB10_SEED"],
+        "bodyIncludes": ["E2E_OTB10_SEED", "\"max_completion_tokens\":64000", "otb-preflight-64k"],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"id\":\"chatcmpl-otb10-seed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb10-seed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb10-seed-ready\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb10-seed\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64000,\"completion_tokens\":8,\"total_tokens\":64008}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb10-capped-context-error",
+      "description": "OTB10 the trimmed main request still receives the existing recognizable context_length_exceeded from the provider.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "immediate-error",
+        "source": "synthetic",
+        "syntheticReason": "The failure only enters the project's existing reactive compact; this requirement neither adds nor modifies error-recognition corpora."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB10_REACTIVE"],
+        "bodyIncludes": ["E2E_OTB10_REACTIVE", "otb-preflight-64k"],
+        "bodyExcludes": [
+          "\"max_completion_tokens\":64000",
+          "Generate a concise title",
+          "create a detailed summary"
+        ]
+      },
+      "response": {
+        "statusCode": 400,
+        "statusMessage": "Bad Request",
+        "headers": { "content-type": "application/json; charset=utf-8" },
+        "body": "{\"error\":{\"message\":\"This model's maximum context length is 128000 tokens. Please reduce the length of the messages.\",\"type\":\"invalid_request_error\",\"code\":\"context_length_exceeded\"}}"
+      }
+    },
+    {
+      "id": "otb10-reactive-compact",
+      "description": "OTB10 the existing reactive compact summary uses a 21K reserve.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify a capped failure produces no reduction retry and goes directly into the existing reactive compact summary."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": [
+          "E2E_OTB10_SEED",
+          "create a detailed summary",
+          "\"max_completion_tokens\":21000",
+          "otb-preflight-64k"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"id\":\"chatcmpl-otb10-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb10-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"<summary>OTB10 retained enough context to retry the original turn.</summary>\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb10-compact\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":256,\"completion_tokens\":32,\"total_tokens\":288}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "otb10-post-reactive-compact",
+      "description": "OTB10 after reactive compact, the original request restores the 64K baseline and succeeds.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The successful request proves the trimmed value was not persisted; together with the first error model-io it makes exactly two main requests."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_OTB10_REACTIVE"],
+        "bodyIncludes": [
+          "E2E_OTB10_REACTIVE",
+          "\"max_completion_tokens\":64000",
+          "otb-preflight-64k"
+        ],
+        "bodyExcludes": ["Generate a concise title", "create a detailed summary"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"id\":\"chatcmpl-otb10-post\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb10-post\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"otb10-reactive-compact-ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-otb10-post\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"otb-preflight-64k\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":320,\"completion_tokens\":8,\"total_tokens\":328}}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

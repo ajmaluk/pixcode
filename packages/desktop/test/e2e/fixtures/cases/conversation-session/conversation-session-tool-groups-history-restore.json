@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-tool-groups-history-restore",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-tool-groups-history-restore.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-tool-groups-history-restore.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-tool-groups-history-restore",
+      "source": "created-by-spec",
+      "description": "Case-owned fixture for TGE05 Read/Write."
+    }
+  ],
+  "requests": [
+    {
+      "id": "tool-groups-history-restore-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the session_title sidecar lacks a fixture; fix the title response to isolate title generation, since the main case does not verify title content."
+    },
+    {
+      "id": "tge05-read",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the minimal history for the three kinds of groups to verify cold restore."
+    },
+    {
+      "id": "tge05-read-b",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the minimal history for the three kinds of groups to verify cold restore."
+    },
+    {
+      "id": "tge05-execute",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the minimal history for the three kinds of groups to verify cold restore."
+    },
+    {
+      "id": "tge05-execute-b",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the minimal history for the three kinds of groups to verify cold restore."
+    },
+    {
+      "id": "tge05-write",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the minimal history for the three kinds of groups to verify cold restore."
+    },
+    {
+      "id": "tge05-edit",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "tool-use",
+      "syntheticReason": "Fix the minimal history for the three kinds of groups to verify cold restore."
+    },
+    {
+      "id": "tge05-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the minimal history for the three kinds of groups to verify cold restore."
+    }
+  ]
+}

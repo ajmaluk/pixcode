@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-legacy-part-cold-load",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-legacy-part-cold-load.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-legacy-part-cold-load.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-subagent-legacy-part-cold-load-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of SAT31; a stable response prevents mis-matching business fixtures."
+    },
+    {
+      "id": "conversation-session-subagent-legacy-part-cold-load-parent-sync-agent",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Fix dispatching of the real foreground Agent; child completion, persistence, and cold loading all run production code."
+    },
+    {
+      "id": "conversation-session-subagent-legacy-part-cold-load-sync-child",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After the foreground child completes, the synchronous result text carries the agentId line; it is the sole identity source for the legacy part."
+    },
+    {
+      "id": "conversation-session-subagent-legacy-part-cold-load-parent-background-agent",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "The agentId line in bodyIncludes proves the foreground result was returned; fix dispatching of the real background Agent."
+    },
+    {
+      "id": "conversation-session-subagent-legacy-part-cold-load-background-child",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The background child stops halfway to keep the completion notification out of the parent turn; the test releases it after seeing the parent model's launch reply, and the completion notification wakes the parent session separately."
+    },
+    {
+      "id": "conversation-session-subagent-legacy-part-cold-load-parent-after-launch",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The receipt prefix in bodyIncludes proves the background launch receipt entered the parent transcript; it is the basis for the legacy part to detect a background launch."
+    },
+    {
+      "id": "conversation-session-subagent-legacy-part-cold-load-parent-notification",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "The background Agent's completion notification returns to the parent model through the runtime command queue and closes, then the app restarts."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ssh-remote-server-fault",
+  "spec": "./test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-server-fault.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ssh-remote-server-fault.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "ssh-server-fault-title",
+      "description": "Title helper response for the SSH server fault task.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the remote server-fault assertion."
+    },
+    {
+      "id": "ssh-server-fault-main",
+      "description": "First-send and follow-up responses before and after SSH server fault reconnect.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "slow-stream",
+      "syntheticReason": "After the server fault, assert recovery routing from task history and the new remoteSessionId."
+    }
+  ]
+}

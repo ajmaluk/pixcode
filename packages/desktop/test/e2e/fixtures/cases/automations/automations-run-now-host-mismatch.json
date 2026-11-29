@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "caseName": "automations-run-now-host-mismatch",
+  "spec": "./test/e2e/automations/schedule/automations-run-now-host-mismatch.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/automations/automations-run-now-host-mismatch.json"
+  ],
+  "requests": [
+    {
+      "id": "upstream-automations-run-now-host-mismatch-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The case only verifies dispatch and the failure hint; the execution round reply has no business meaning, and fixed text makes the first round complete deterministically."
+    }
+  ]
+}

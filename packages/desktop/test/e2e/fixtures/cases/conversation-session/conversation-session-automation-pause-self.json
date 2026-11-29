@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-automation-pause-self",
+  "spec": "./test/e2e/conversation-session/automations/conversation-session-automation-pause-self.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-automation-pause-self.json"
+  ],
+  "requests": [
+    {
+      "id": "upstream-conversation-automation-pause-self-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The real provider's stop-condition judgment is unstable; fix the first response to CronPauseSelf and delay it so the UI can select the just-dispatched run session first."
+    },
+    {
+      "id": "upstream-conversation-automation-pause-self-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final reply only ends the case and verifies no card is generated outside the tool row."
+    }
+  ]
+}

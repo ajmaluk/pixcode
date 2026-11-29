@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-automation-cron-update",
+  "spec": "./test/e2e/conversation-session/automations/conversation-session-automation-cron-update.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-automation-cron-update.json"
+  ],
+  "requests": [
+    {
+      "id": "upstream-conversation-automation-cron-update-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of CronUpdate product semantics; it only needs a stable reply."
+    },
+    {
+      "id": "upstream-conversation-automation-cron-list-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real provider does not reliably call CronList first; this response fixes the query order to verify real ID propagation."
+    },
+    {
+      "id": "upstream-conversation-automation-cron-update-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The dynamic ID comes from the real CronList tool_result; the fixed 200-day interval carrier patch verifies in-place updates and detail echo."
+    },
+    {
+      "id": "upstream-conversation-automation-cron-update-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "CronList output significantly grows the context and triggers real auto compact; the fixed summary reliably keeps the facts the final matcher needs."
+    },
+    {
+      "id": "upstream-conversation-automation-cron-update-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final reply only ends the case and verifies no text fenced code block is generated."
+    }
+  ]
+}

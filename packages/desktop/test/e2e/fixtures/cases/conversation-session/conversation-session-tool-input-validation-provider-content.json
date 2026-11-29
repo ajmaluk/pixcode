@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-tool-input-validation-provider-content",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-tool-input-validation-provider-content.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-tool-input-validation-provider-content.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "tool-input-validation-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is unrelated to tool input validation but must close independently so it does not preempt or block main-path fixtures."
+    },
+    {
+      "id": "tool-input-validation-malformed-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Regular toolUse fixtures JSON.stringify input; raw SSE is required to reliably cover final tool-call malformed arguments."
+    },
+    {
+      "id": "tool-input-validation-live-continuation",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response body only ends the first turn stably; the core evidence is the normalized tool_use and exact error tool_result in the request."
+    },
+    {
+      "id": "tool-input-validation-cold-followup",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response body only ends the cold follow-up stably; the core evidence is that the historical tool_result content matches the live continuation byte for byte."
+    }
+  ]
+}

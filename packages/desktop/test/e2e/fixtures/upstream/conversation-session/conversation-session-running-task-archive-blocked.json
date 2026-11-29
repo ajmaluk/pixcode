@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-running-task-archive-blocked",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-running-task-archive-blocked.test.ts",
+  "fixtures": [
+    {
+      "id": "running-task-archive-blocked-title",
+      "description": "Case-local title-generation response for a running task.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the title so the task row appears reliably; the title itself is not a product assertion."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_RUNNING_TASK_ARCHIVE_BLOCKED"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"running-task-archive-blocked-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\": \\\"Running Task Archive Blocked E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "running-task-archive-blocked-turn",
+      "description": "Hold the running window while the provider has not returned, verifying archiving is disabled while running.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "Stably create a running-task window; the case checks the archive entry inside it and then stops actively."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_HOLD_STREAM", "E2E_RUNNING_TASK_ARCHIVE_BLOCKED"],
+        "lastUserMessageIncludes": ["E2E_RUNNING_TASK_ARCHIVE_BLOCKED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 60000,
+        "text": {
+          "id": "running-task-archive-blocked-turn",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "should-be-stopped"
+        }
+      }
+    }
+  ]
+}

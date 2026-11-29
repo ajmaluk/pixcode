@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-compile",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-compile.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-compile.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwe-title",
+      "description": "Case-local title-generation response for each E2E_DWE_ session's first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Each session's E2E_DWE_ first send triggers the default title sidecar; fix the case-local title response and use a marker to isolate cross-case matching."
+    },
+    {
+      "id": "dwe-inline-skill",
+      "description": "DWE-01: load the workflow Skill first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-inline-create",
+      "description": "DWE-01: submit an inline script that fails to compile (three agents share a name; the analyzer reports two 9005s).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-inline-final",
+      "description": "DWE-01: after reading compilation diagnostics, the model stops and the turn settles.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-inline-edit",
+      "description": "DWE-01: next turn directly edits the inline draft (without reading first).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-inline-resubmit",
+      "description": "DWE-01: resubmit the revised draft by path; the confirmation window appears.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-inline-resubmit-final",
+      "description": "DWE-01: the resubmitted confirmation window is denied and terminal text follows.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-gate-create-1",
+      "description": "DWE-02: call CreateWorkflow without loading the Skill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-gate-skill",
+      "description": "DWE-02: after the skill-gate denial, load the Skill.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-gate-create-2",
+      "description": "DWE-02: after loading the Skill, CreateWorkflow shows the confirmation window.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-gate-final",
+      "description": "DWE-02: the confirmation window is denied and terminal text follows.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-path-skill",
+      "description": "DWE-03: load the workflow Skill first.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-path-write",
+      "description": "DWE-03: write a script file with a metadata block in the draft directory.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-path-create-1",
+      "description": "DWE-03: submit the draft by path; it fails to compile.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-path-edit",
+      "description": "DWE-03: revise the draft based on diagnostics.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-path-create-2",
+      "description": "DWE-03: resubmit by path after revision; the confirmation window appears.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    },
+    {
+      "id": "dwe-path-final",
+      "description": "DWE-03: the confirmation window is denied and terminal text follows.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Compile feedback, the skill gate, and draft files are triggered only by the model's Skill / Write / Edit / CreateWorkflow choices; replay fixes only those choices and the closing text, while real Skill loading, the skill gate, compilation, draft persistence, skip-confirmation decisions, confirmation dialogs, and responses all go through the product pipeline."
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-runtime-catalog-reasoning",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-runtime-catalog-reasoning.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-runtime-catalog-reasoning.json"
+  ],
+  "fileFixtures": [
+    {
+      "kind": "app-config",
+      "path": "~/.pixcode/v2/agents-state.json",
+      "description": "Write Claude builtin model/effort initial values and verify runtime catalog display, illegal-value correction, model-switch clearing, and cold-start child requests.",
+      "source": "created-by-helper"
+    },
+    {
+      "kind": "app-config",
+      "path": "~/.pixcode/agents/e2e-claude-catalog-reviewer.md",
+      "description": "Write a Claude custom agent with an illegal thoughtLevel and verify save blocking, legal correction, model-switch clearing, and cold-start child requests.",
+      "source": "created-by-helper"
+    }
+  ],
+  "requests": [
+    {
+      "id": "claude-catalog-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not this case's product semantics; it only needs a stable response."
+    },
+    {
+      "id": "claude-catalog-general-parent-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parent request only needs to trigger general-purpose reliably; the request itself is verified as low by capture and model-io."
+    },
+    {
+      "id": "claude-catalog-general-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The child response only needs to complete stably; the request itself verifies high/16000."
+    },
+    {
+      "id": "claude-catalog-general-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the parent session consumes the child tool_result and returns to idle."
+    },
+    {
+      "id": "claude-catalog-cold-auto-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "If consecutive scenarios trigger auto-compact, fix the summary so the goal path is not blocked."
+    },
+    {
+      "id": "claude-catalog-explore-parent-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parent request only needs to trigger Explore reliably; the request itself is verified as low by capture and model-io."
+    },
+    {
+      "id": "claude-catalog-explore-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The child response only needs to complete stably; the request itself verifies xhigh catalog 32000, provider-visible 31999, and the Explore tool restriction."
+    },
+    {
+      "id": "claude-catalog-explore-auto-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "If auto-compact triggers before the Explore continuation, fix the summary to preserve the current request."
+    },
+    {
+      "id": "claude-catalog-explore-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the parent session consumes the Explore child tool_result and returns to idle."
+    },
+    {
+      "id": "claude-catalog-custom-parent-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parent request only needs to trigger the saved custom agent reliably."
+    },
+    {
+      "id": "claude-catalog-custom-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The child response only needs to complete stably; the request itself verifies medium/8000."
+    },
+    {
+      "id": "claude-catalog-custom-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the parent session consumes the custom child tool_result and returns to idle."
+    }
+  ]
+}

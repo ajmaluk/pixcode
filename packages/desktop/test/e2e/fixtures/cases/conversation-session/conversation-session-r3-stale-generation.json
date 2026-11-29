@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-stale-generation",
+  "spec": "./test/e2e/conversation-session/remote/connection/conversation-session-r3-stale-generation.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-stale-generation.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-stale-title",
+      "description": "Title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the assertion"
+    },
+    {
+      "id": "r3-stale-slow",
+      "description": "The old link is withheld and then explicitly completed; the final marker can only recover through the new generation.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Use a gate to place the Source completion while the old link is still withheld, avoiding holding only heartbeats or relying on a 45-second race."
+    },
+    {
+      "id": "r3-stale-next",
+      "description": "Turn whose request body is Model B",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Verify the new generation can still complete a model request carrying the original task history"
+    },
+    {
+      "id": "r3-stale-main",
+      "description": "Other",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Preserve deterministic task history for old-generation recovery"
+    }
+  ]
+}

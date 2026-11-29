@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-live-zapi",
+  "spec": "./test/e2e/conversation-session/remote/configuration/conversation-session-r3-live-zapi.test.ts",
+  "providerRequestPolicy": "external-live",
+  "externalProviderReason": "Verify model requests and follow-up after a real Personal Provider configuration is delivered over SSH; the case checks the actual response, remote provider/model identity, and that replay request counts do not increase.",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-live-zapi.json"
+  ],
+  "fileFixtures": [],
+  "requests": []
+}

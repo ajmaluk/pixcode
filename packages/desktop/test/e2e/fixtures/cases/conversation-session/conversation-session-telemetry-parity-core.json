@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-telemetry-parity-core",
+  "spec": "./test/e2e/conversation-session/telemetry/conversation-session-telemetry-parity-core.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-telemetry-parity-core.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "Read-only tool input created by prepareConversationE2E; both versions perform exactly the same Read."
+    }
+  ],
+  "requests": [
+    {
+      "id": "telemetry-parity-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the conversation telemetry statistics; a fixed success avoids background title retries disturbing main-path timing."
+    },
+    {
+      "id": "telemetry-parity-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the tool type and input so the old version and V4 execute the same read-only tool."
+    },
+    {
+      "id": "telemetry-parity-tool-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "End the tool turn stably so the tool and generation steps can be fully reconciled."
+    },
+    {
+      "id": "telemetry-parity-compact-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Manual compaction needs one completed turn of history."
+    },
+    {
+      "id": "telemetry-parity-compact-success-legacy",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The old version uses non-streaming generateText for compact; return Messages-protocol non-streaming JSON with the same summary semantics as the V4 streaming response."
+    },
+    {
+      "id": "telemetry-parity-compact-success",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "V4 compact uses a streaming response; the content is identical to the old-version non-streaming fixture."
+    },
+    {
+      "id": "telemetry-parity-reasoning",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Whether a real model emits thought is unstable; use deterministic Messages-protocol SSE."
+    },
+    {
+      "id": "telemetry-parity-stall",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "recorded-stream",
+      "syntheticReason": "Exact 3000/3001ms is covered by a fake clock; the Electron dual run uses 4001ms so OS timer jitter does not push 3001ms back under the threshold."
+    },
+    {
+      "id": "telemetry-parity-interrupted",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "A real model may finish before stop is clicked; use a one-minute tail gap to reliably produce interrupted."
+    }
+  ]
+}

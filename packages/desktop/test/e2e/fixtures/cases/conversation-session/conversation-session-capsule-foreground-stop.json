@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-capsule-foreground-stop",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-capsule-foreground-stop.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-capsule-foreground-stop.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "capsule-foreground-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of SAT12's stop semantics; the fixed response keeps replay reproducible."
+    },
+    {
+      "id": "capsule-foreground-parent-launch",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Fix two parallel foreground children to verify that stopping only the user-selected execution takes effect."
+    },
+    {
+      "id": "capsule-foreground-stop-controlled",
+      "kind": "subagent",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Explicit controlled model responses keep the foreground running window; Stop must interrupt the original Agent call."
+    },
+    {
+      "id": "capsule-foreground-keep-controlled",
+      "kind": "subagent",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Keep the sibling running independently to prove stopping one does not stop the other child."
+    },
+    {
+      "id": "capsule-foreground-parent-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the parent model's continuation reply to assert that stopping one child does not interrupt the original parent turn."
+    }
+  ]
+}

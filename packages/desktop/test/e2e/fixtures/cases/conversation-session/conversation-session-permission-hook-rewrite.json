@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-permission-hook-rewrite",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-permission-hook-rewrite.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-permission-hook-rewrite.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-permission-hook-rewrite/hook.mjs",
+      "source": "created-by-spec",
+      "description": "Copy the real Hook from the case-local fs fixture; configuration is written only to the isolated E2E HOME and restored after the test."
+    },
+    {
+      "path": ".pixcode-e2e/conversation-session-permission-hook-rewrite/B-after-hook.txt",
+      "source": "created-by-provider-tool",
+      "description": "Created by the real Write handler only after B is approved; A must not exist; the PostToolUse trace verifies one execution."
+    }
+  ],
+  "requests": [
+    {
+      "id": "permission-hook-rewrite-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix one Write A call and the post-tool_result response; the real Hook rewrites it to B through a file barrier, and the real UI approval package is delivered unchanged after a delay, reliably observing confirmation replacement and late-response isolation."
+    },
+    {
+      "id": "permission-hook-rewrite-setup",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix one Write A call and the post-tool_result response; the real Hook rewrites it to B through a file barrier, and the real UI approval package is delivered unchanged after a delay, reliably observing confirmation replacement and late-response isolation."
+    },
+    {
+      "id": "permission-hook-rewrite-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix one Write A call and the post-tool_result response; the real Hook rewrites it to B through a file barrier, and the real UI approval package is delivered unchanged after a delay, reliably observing confirmation replacement and late-response isolation."
+    },
+    {
+      "id": "permission-hook-rewrite-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix one Write A call and the post-tool_result response; the real Hook rewrites it to B through a file barrier, and the real UI approval package is delivered unchanged after a delay, reliably observing confirmation replacement and late-response isolation."
+    }
+  ]
+}

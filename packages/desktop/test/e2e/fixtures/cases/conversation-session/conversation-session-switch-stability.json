@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-switch-stability",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-switch-stability.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-switch-stability.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-composer-draft-switching-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Stably establish real completed and running sessions and verify frame-by-frame display during switching; session snapshots and command receipts are not faked."
+    },
+    {
+      "id": "upstream-composer-draft-completed-seed-final",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Stably establish real completed and running sessions and verify frame-by-frame display during switching; session snapshots and command receipts are not faked."
+    },
+    {
+      "id": "upstream-model-switch-held-running-slow",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Stably establish real completed and running sessions and verify frame-by-frame display during switching; session snapshots and command receipts are not faked."
+    }
+  ]
+}

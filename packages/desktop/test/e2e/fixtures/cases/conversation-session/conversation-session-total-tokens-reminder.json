@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-total-tokens-reminder",
+  "spec": "./test/e2e/conversation-session/goals/conversation-session-total-tokens-reminder.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-total-tokens-reminder.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "tt-title-a-mcs",
+      "description": "Deterministic title response for the first send of a-mcs.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first send triggers the title sidecar asynchronously; isolate it with the first-turn marker and fix the title response."
+    },
+    {
+      "id": "tt-a1-mcs",
+      "description": "First request of A MCS round 1: Read, usage 1000/5.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-a2-mcs",
+      "description": "After A MCS's first tool batch: Read, usage 2400/7.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-a3-mcs",
+      "description": "After A MCS's second tool batch: text closing, usage 2600/9.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-a4-mcs",
+      "description": "First request of A MCS round 2: Read, usage 3000/10.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-a5-mcs",
+      "description": "After A MCS's tool batch: text stopped by the output limit, usage 3050/8.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix one text reply stopped by max_tokens to trigger output continuation; the continuation request likewise has no reminder."
+    },
+    {
+      "id": "tt-a6-mcs",
+      "description": "A MCS output continuation: text closing, usage 3100/3.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-a7-mcs",
+      "description": "First request of A MCS round 3 after cold recovery: Read, usage 3300/4.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-a8-mcs",
+      "description": "After the tool batch following A MCS cold recovery: text closing, usage 3400/6.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-title-a-plain",
+      "description": "Deterministic title response for the first send of a-plain.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first send triggers the title sidecar asynchronously; isolate it with the first-turn marker and fix the title response."
+    },
+    {
+      "id": "tt-a1-plain",
+      "description": "First request of A PLAIN round 1: Read, usage 1000/5.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-a2-plain",
+      "description": "After A PLAIN's first tool batch: Read, usage 2400/7.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-a3-plain",
+      "description": "After A PLAIN's second tool batch: text closing, usage 2600/9.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-a4-plain",
+      "description": "First request of A PLAIN round 2: Read, usage 3000/10.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-a5-plain",
+      "description": "After A PLAIN's tool batch: text stopped by the output limit, usage 3050/8.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix one text reply stopped by max_tokens to trigger output continuation; the continuation request likewise has no reminder."
+    },
+    {
+      "id": "tt-a6-plain",
+      "description": "A PLAIN output continuation: text closing, usage 3100/3.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-a7-plain",
+      "description": "First request of A PLAIN round 3 after cold recovery: Read, usage 3300/4.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-a8-plain",
+      "description": "After the tool batch following A PLAIN cold recovery: text closing, usage 3400/6.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-title-c",
+      "description": "Deterministic title response for the first send of c.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first send triggers the title sidecar asynchronously; isolate it with the first-turn marker and fix the title response."
+    },
+    {
+      "id": "tt-c1",
+      "description": "C's first request of round 1: Read, usage 1000/5.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-c2",
+      "description": "After C's first tool batch: Read, usage 975000/7, exceeding the auto-compaction threshold of the 1000000 window.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-c-auto-summary",
+      "description": "C's auto-compaction summary request.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed auto-compact summary response with hardcoded usage."
+    },
+    {
+      "id": "tt-c3",
+      "description": "C's first request after auto-compaction: Read, usage 3000/10.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-c4",
+      "description": "After C's post-compaction tool batch: text closing, usage 3100/3.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-c-manual-summary",
+      "description": "C's manual /compact summary request.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed manual-compact summary response with hardcoded usage."
+    },
+    {
+      "id": "tt-c5",
+      "description": "C's first request of round 2 after manual compaction: Read, usage 3300/4.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-c6",
+      "description": "After C's round-2 tool batch: text closing, usage 3400/6.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-c7",
+      "description": "C's first request of round 3: Read, usage 3500/5.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-c8-too-long",
+      "description": "After C's round-3 tool batch: the upstream returns prompt is too long, triggering reactive compaction.",
+      "kind": "main",
+      "timingPolicy": "fault-stream",
+      "source": "synthetic",
+      "syntheticReason": "Inject one context-limit error to trigger reactive compaction; the error response has no usage."
+    },
+    {
+      "id": "tt-c-reactive-summary",
+      "description": "C's reactive compaction summary request.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed reactive-compaction summary response with hardcoded usage."
+    },
+    {
+      "id": "tt-c9",
+      "description": "Retry after C reactive compaction: Read, usage 3700/6.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-c10",
+      "description": "After C's post-retry tool batch: text closing, usage 3800/2.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-title-s",
+      "description": "Deterministic title response for the first send of s.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first send triggers the title sidecar asynchronously; isolate it with the first-turn marker and fix the title response."
+    },
+    {
+      "id": "tt-s-parent-agent",
+      "description": "S parent session's first request: start the Explore subagent, usage 1000/5.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-s-child-1",
+      "description": "S subagent's first request: Read, usage 1000/5.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-s-child-2",
+      "description": "After the S subagent's tool batch: text closing, usage 2400/7.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-s-parent-launched",
+      "description": "After the S parent session's Agent result: text, usage 2600/9.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-s-parent-notified",
+      "description": "S parent session's notification round: text closing, usage 2700/4.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-title-n",
+      "description": "Deterministic title response for the first send of n.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first send triggers the title sidecar asynchronously; isolate it with the first-turn marker and fix the title response."
+    },
+    {
+      "id": "tt-n1",
+      "description": "N round 1: text, usage 1000/5.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-n2",
+      "description": "N round 2 after the snapshot adds the budget line and cold recovery: text, usage 1200/6.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-n-summary",
+      "description": "N manual /compact summary request.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed manual-compact summary; after compaction the system prompt is rebuilt from current code."
+    },
+    {
+      "id": "tt-n3",
+      "description": "N round 3 after compaction: text, usage 1300/4.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-title-o",
+      "description": "Deterministic title response for the first send of O.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first send triggers the title sidecar asynchronously; isolate it with the first-turn marker and fix the title response."
+    },
+    {
+      "id": "tt-o1",
+      "description": "O's first request of round 1: Read, usage 1000/5.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-o2",
+      "description": "After O's tool batch: text closing, usage 2400/7.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    },
+    {
+      "id": "tt-o3",
+      "description": "O round 2: text, usage 2600/9.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts there is no token-budget reminder."
+    }
+  ]
+}

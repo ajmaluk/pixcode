@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-markdown-table-layout",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-markdown-table-layout.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-markdown-table-layout.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "markdown-table-layout-title",
+      "description": "Fixed title-generation response inside the Markdown table layout case, so title requests do not hit the table main response.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not block the main message stream."
+    },
+    {
+      "id": "markdown-table-layout-small",
+      "description": "MT/V01 small-table layout sample: fixed Markdown table that does not exceed the body width.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This case verifies completed assistant Markdown table layout; whether the real model strictly returns a table is not part of the layout contract."
+    },
+    {
+      "id": "markdown-table-layout-large",
+      "description": "MT/V02 large-table layout sample: fixed 14-column, 100-row Markdown table that reliably triggers horizontal scrolling in the table viewport.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This case verifies the large-table overflow, 100-row content, and scrolling viewport DOM contract; it needs a reliably generated assistant Markdown table that is wide enough and has many rows."
+    }
+  ]
+}

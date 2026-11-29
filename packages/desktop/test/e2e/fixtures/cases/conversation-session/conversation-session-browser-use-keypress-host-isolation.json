@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-browser-use-keypress-host-isolation",
+  "spec": "./test/e2e/conversation-session/browser-use/conversation-session-browser-use-keypress-host-isolation.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-browser-use-keypress-host-isolation.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-browser-use-keypress-title",
+      "description": "Asynchronous title response for the keypress isolation case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of this case's semantics; it only needs isolation from the Browser tool continuation."
+    },
+    {
+      "id": "upstream-browser-use-keypress-action",
+      "description": "Open the test page, use only page script to put focus in the input (no click), wait for the test to give the host Composer focus, press a, b, Enter with cua.keypress, press Escape after the dialog opens, and read page state back.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create the timing where the web page has no keyboard focus but the host Composer does, driving the real BrowserControl keypress path."
+    },
+    {
+      "id": "upstream-browser-use-keypress-action-mcp-wait-1",
+      "description": "Perform bounded wait #1 while Browser MCP is not ready; once the tool appears, proceed directly to the original business action.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+    },
+    {
+      "id": "upstream-browser-use-keypress-action-mcp-wait-2",
+      "description": "Perform bounded wait #2 while Browser MCP is not ready; once the tool appears, proceed directly to the original business action.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+    },
+    {
+      "id": "upstream-browser-use-keypress-action-mcp-wait-3",
+      "description": "Perform bounded wait #3 while Browser MCP is not ready; once the tool appears, proceed directly to the original business action.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first request does not wait for MCP; a real wait tool advances the plain step, preserving both replay paths: not-yet-ready and call-after-ready."
+    },
+    {
+      "id": "upstream-browser-use-keypress-final",
+      "description": "Complete the turn normally when the keypress result is correct; if the session is stopped by Escape, this step is not reached.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove via normal completion that Escape did not stop the session."
+    }
+  ]
+}

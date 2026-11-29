@@ -1,0 +1,6 @@
+phase phase#1
+participant phase#1:actor#1 "Reviewer" steps=ask#1
+phase hole#062accf6
+participant hole#062accf6:hole#062accf6/actor#1 "Judge" steps=hole#062accf6/ask#1
+phase phase#2
+participant phase#2:actor#2 "Recorder" steps=ask#2

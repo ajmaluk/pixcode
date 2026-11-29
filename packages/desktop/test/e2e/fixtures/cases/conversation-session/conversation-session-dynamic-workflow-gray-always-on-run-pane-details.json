@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-run-pane-details",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-run-pane-details.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-run-pane-details.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwd-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and each round's replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, GUI configuration, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwd-agent-check",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, model binding, stage progression, cache import, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwd-agent-write",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, model binding, stage progression, cache import, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwd-agent-probe",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, model binding, stage progression, cache import, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwd-agent-prep",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, model binding, stage progression, cache import, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwd-agent-long-held",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The long-running subagent's answer is suspended on a latch so the run stays running for configuration in the side panel; when the GUI revision replaces the old run, this request aborts with it, without depending on a fixed response delay."
+    },
+    {
+      "id": "dwd-agent-long",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, model binding, stage progression, cache import, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwd-ok-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and each round's replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, GUI configuration, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwd-fail-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and each round's replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, GUI configuration, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwd-live-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and each round's replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, GUI configuration, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwd-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and each round's replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, GUI configuration, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwd-create-ok",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and each round's replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, GUI configuration, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwd-create-fail",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and each round's replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, GUI configuration, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwd-create-live",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and each round's replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, GUI configuration, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwd-ok-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and each round's replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, GUI configuration, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwd-fail-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and each round's replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, GUI configuration, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwd-live-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and each round's replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, GUI configuration, and completion notifications are executed by the Agent."
+    }
+  ]
+}

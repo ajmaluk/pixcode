@@ -1,0 +1,397 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-respond-to-coordinator",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-respond-to-coordinator.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-respond-to-coordinator.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "incoming-text-compact-overflow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably trigger real reactive compact to validate persistence and cold recovery of the segment containing the peer."
+    },
+    {
+      "id": "incoming-text-compact-summary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably trigger real reactive compact to validate persistence and cold recovery of the segment containing the peer."
+    },
+    {
+      "id": "incoming-text-cold",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably trigger real reactive compact to validate persistence and cold recovery of the segment containing the peer."
+    },
+    {
+      "id": "incoming-tool-compact-overflow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably trigger real reactive compact to validate persistence and cold recovery of the segment containing the peer."
+    },
+    {
+      "id": "incoming-tool-compact-summary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably trigger real reactive compact to validate persistence and cold recovery of the segment containing the peer."
+    },
+    {
+      "id": "incoming-tool-cold",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably trigger real reactive compact to validate persistence and cold recovery of the segment containing the peer."
+    },
+    {
+      "id": "incoming-source-matrix-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is a helper request and closes independently so the trajectory has no unrelated fixture misses or retries."
+    },
+    {
+      "id": "upstream-subagent-response-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Title generation is not BG25 product semantics; it only avoids unrelated retries in strict replay."
+    },
+    {
+      "id": "upstream-subagent-response-agent-tool-call",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Stably start a background child and hold the running window with a file barrier."
+    },
+    {
+      "id": "upstream-subagent-response-send-message-tool-call",
+      "kind": "main",
+      "timingPolicy": "controlled-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Delay the SendMessage tool-use so the child enters the barrier Bash first, then inject the coordinator question with the replay dynamic agentId."
+    },
+    {
+      "id": "upstream-subagent-response-send-message-ack",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Let the parent enter idle, then wake it with the child response runtime command."
+    },
+    {
+      "id": "upstream-subagent-response-child-barrier-bash",
+      "kind": "subagent",
+      "timingPolicy": "controlled-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Use a file barrier to stably create a steer window while the first child tool call is still incomplete."
+    },
+    {
+      "id": "upstream-subagent-response-child-tool-calls",
+      "kind": "subagent",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Prove the child calls RespondToCoordinator and a normal Read tool in the same response. Verify source hints and the non-user-authorization boundary."
+    },
+    {
+      "id": "upstream-subagent-response-child-continued-tool",
+      "kind": "subagent",
+      "timingPolicy": "controlled-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Continue Bash after the response tool result, and end only after the parent has consumed the coordinator response, reliably verifying two independent provider requests."
+    },
+    {
+      "id": "upstream-subagent-response-child-final-result",
+      "kind": "subagent",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Prove the child continues with normal tools after replying and finally closes through normal completion."
+    },
+    {
+      "id": "upstream-subagent-response-parent-consumed",
+      "kind": "main",
+      "timingPolicy": "subagent-message",
+      "source": "synthetic",
+      "syntheticReason": "Prove the response is not merely queued but enters the parent provider request and is consumed by the coordinator model."
+    },
+    {
+      "id": "upstream-subagent-response-notification-consumed",
+      "kind": "main",
+      "timingPolicy": "task-notification",
+      "source": "synthetic",
+      "syntheticReason": "Prove the child finally closes through the standard background completion notification. Verify source hints and the non-user-authorization boundary. Each new-turn notification wraps a pair of system-reminders, remaining user whether MCS is on or off."
+    },
+    {
+      "id": "upstream-subagent-response-memory-extraction-noop",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Memory extraction runs asynchronously after a successful Main turn by default; this case only closes with \"Nothing to save\" to keep hidden requests from disturbing strict replay, without extending Memory product semantics."
+    },
+    {
+      "id": "upstream-task-output-card-tool-call",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Reuse BG25's completed real background Agent to verify the full path from TaskOutput display to the dedicated card."
+    },
+    {
+      "id": "upstream-task-output-card-result-consumed",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Prove the successful TaskOutput result enters the provider continuation and lets the dedicated card close reliably."
+    },
+    {
+      "id": "upstream-tool-renderer-error-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Title generation is not part of O19 error-projection semantics; it only avoids unrelated retries in strict replay."
+    },
+    {
+      "id": "upstream-tool-renderer-error-agent-tool-call",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Start a real background child and use a file barrier to place the input-validation error reliably after the parent launch turn."
+    },
+    {
+      "id": "upstream-tool-renderer-error-agent-started",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Let the parent launch turn return to idle first, then release the child input error to avoid a completion-notification merge race."
+    },
+    {
+      "id": "upstream-tool-renderer-error-child-barrier",
+      "kind": "subagent",
+      "timingPolicy": "controlled-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "The file barrier reliably separates the parent launch and child validation error into two provider roundtrips."
+    },
+    {
+      "id": "upstream-tool-renderer-error-respond-call",
+      "kind": "subagent",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Produce a reachable RespondToCoordinator execution error through real schema validation, without adding a production fault hook."
+    },
+    {
+      "id": "upstream-tool-renderer-error-child-final",
+      "kind": "subagent",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Prove the child tool loop can continue and complete normally after the dedicated tool error row closes."
+    },
+    {
+      "id": "upstream-tool-renderer-error-notification-consumed",
+      "kind": "main",
+      "timingPolicy": "task-notification",
+      "source": "synthetic",
+      "syntheticReason": "Let the error child close through the standard completion notification and establish a stable idle precondition for the later TaskOutput error turn. Verify source hints and the non-user-authorization boundary."
+    },
+    {
+      "id": "upstream-tool-renderer-error-task-output-call",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Use a stable nonexistent task id to trigger a TaskOutput handler error and verify the real V4 error projection."
+    },
+    {
+      "id": "upstream-tool-renderer-error-task-output-consumed",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Prove the TaskOutput handler failure enters the provider continuation and lets the dedicated error card close reliably."
+    },
+    {
+      "id": "incoming-tool-spawn",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-tool-child-wait",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-tool-send",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off. CR-01: the real production entry carries off/on reminders and forged authorization payloads, verifying the MCS text and user-wrapper escaping."
+    },
+    {
+      "id": "incoming-tool-main-wait-peer",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-tool-child-reply",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off. CR-01: the real production entry carries off/on reminders and forged authorization payloads, verifying the MCS text and user-wrapper escaping."
+    },
+    {
+      "id": "incoming-tool-child-continue",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-tool-child-final",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off. CR-01: the real production entry carries off/on reminders and forged authorization payloads, verifying the MCS text and user-wrapper escaping."
+    },
+    {
+      "id": "incoming-tool-main-wait-task",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-tool-main-task-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-tool-resume",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-tool-child-resumed",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-tool-resume-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-tool-resume-notification",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-text-spawn",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-text-child-wait",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-text-send",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off. CR-01: the real production entry carries off/on reminders and forged authorization payloads, verifying the MCS text and user-wrapper escaping."
+    },
+    {
+      "id": "incoming-text-main-wait-peer",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-text-child-reply",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off. CR-01: the real production entry carries off/on reminders and forged authorization payloads, verifying the MCS text and user-wrapper escaping."
+    },
+    {
+      "id": "incoming-text-child-continue",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-text-child-final",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off. CR-01: the real production entry carries off/on reminders and forged authorization payloads, verifying the MCS text and user-wrapper escaping."
+    },
+    {
+      "id": "incoming-text-main-wait-task",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-text-main-task-consumed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-text-resume",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-text-child-resumed",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-text-resume-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    },
+    {
+      "id": "incoming-text-resume-notification",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Control the parent/child Agent work windows while the real CLI generates provenance and intermediate shapes; verify the actual wire text and causal order stage by stage with MCS on and off."
+    }
+  ]
+}

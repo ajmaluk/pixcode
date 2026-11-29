@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-rewind-files",
+  "spec": "./test/e2e/conversation-session/editing/conversation-session-v4-rewind-files.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-rewind-files.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "v4-rewind-files-e2e/safe.txt",
+      "source": "created-by-helper",
+      "description": "PV4-21 safe-before created inside the test and restored by the combined rewind after Write."
+    },
+    {
+      "path": "v4-rewind-files-e2e/conflict.txt",
+      "source": "created-by-helper",
+      "description": "PV4-22 created inside the test and modified externally to verify blocked and degradation."
+    }
+  ],
+  "requests": [
+    {
+      "id": "v4-rewind-files-title",
+      "description": "PV4-21/22 file rewind case-local title response.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of workspace rewind semantics; use a generic marker to isolate the two cases."
+    },
+    {
+      "id": "v4-rewind-files-safe-read",
+      "description": "PV4-21 first Read safe.txt to establish the pre-Write read state.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically produce an existing-file checkpoint that can be safely rolled back."
+    },
+    {
+      "id": "v4-rewind-files-safe-write",
+      "description": "PV4-21 Write safe.txt and produce a safe checkpoint.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Actually modify the file so the combined rewind can restore beforeContent."
+    },
+    {
+      "id": "v4-rewind-files-safe-final",
+      "description": "PV4-21 original branch reply after the file write.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Provide visible old-reply evidence for the branch cut."
+    },
+    {
+      "id": "v4-rewind-files-safe-edited",
+      "description": "PV4-21 edited reply after file restore + branch cut.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Confirm the combined command resends only the edited intent."
+    },
+    {
+      "id": "v4-rewind-files-conflict-read",
+      "description": "PV4-22 first Read conflict.txt to establish a checkpoint.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "A later external rewrite will make preview return external_modified."
+    },
+    {
+      "id": "v4-rewind-files-conflict-write",
+      "description": "PV4-22 Write conflict.txt and produce a checkpoint.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The test externally rewrites before edit, triggering fail-closed."
+    },
+    {
+      "id": "v4-rewind-files-conflict-final",
+      "description": "PV4-22 original branch reply before the external modification.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "It must remain visible while blocked."
+    },
+    {
+      "id": "v4-rewind-files-conflict-edited",
+      "description": "PV4-22 reply of the conversation-only reset degradation command.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the new commandId preserve issues only one new request."
+    }
+  ]
+}

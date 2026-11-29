@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-cold-failed-resume",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-cold-failed-resume.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-cold-failed-resume.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "subagent-cold-failed-resume-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of SAT32; a stable response prevents mis-matching business fixtures."
+    },
+    {
+      "id": "subagent-cold-failed-resume-parent-agent",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Fix dispatching of the real foreground Agent; child failure, persistence, cold recovery, and UI projection all run production code."
+    },
+    {
+      "id": "subagent-cold-failed-resume-child-400",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "fault-stream",
+      "syntheticReason": "400 is not retried; the child session fails after becoming ready, the Agent tool call stays failed, and the agentId line enters only the model-visible modelContent."
+    },
+    {
+      "id": "subagent-cold-failed-resume-parent-after-failure",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The agentId line in bodyIncludes proves the synchronous failure result handed over the continuation identity."
+    },
+    {
+      "id": "subagent-cold-failed-resume-parent-send-message",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-tool-use",
+      "syntheticReason": "Use the real agentId read from the request by replay; after cold resume the registry is empty, so SendMessage must resolve it via metadata.json."
+    },
+    {
+      "id": "subagent-cold-failed-resume-child-resumed",
+      "kind": "subagent",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "bodyIncludes the original child task proves the continuation is the same child session; the resumed child stops halfway, and the test checks that only one child-session entry exists in the original Agent card before releasing. The parent turn closes first, then the completion notification wakes the parent session separately."
+    },
+    {
+      "id": "subagent-cold-failed-resume-parent-resume-ack",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Let the parent session return to idle first, then wake it with the completed task notification."
+    },
+    {
+      "id": "subagent-cold-failed-resume-parent-notification",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "task-notification",
+      "syntheticReason": "Prove the resumed run's completion notification returns to the parent model through the runtime command queue and closes normally."
+    }
+  ]
+}

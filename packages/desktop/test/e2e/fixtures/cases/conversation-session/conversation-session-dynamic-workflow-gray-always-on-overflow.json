@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-overflow",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-overflow.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-overflow.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwv-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwv-agent-1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, pipeline item passing, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwv-agent-2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, pipeline item passing, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwv-agent-3",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, pipeline item passing, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwv-agent-fail",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The fixed typed-ask subagent replies with text only and does not call submit_result; after one nudge, the real run engine marks the node failed (ResultNotSubmitted)."
+    },
+    {
+      "id": "dwv-produce-1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, pipeline item passing, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwv-produce-2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The subagent's answer is suspended on a latch and released explicitly by the test after the running-state assertions, without depending on a fixed response delay."
+    },
+    {
+      "id": "dwv-digest-1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The subagent's answer is suspended on a latch and released explicitly by the test after the running-state assertions, without depending on a fixed response delay."
+    },
+    {
+      "id": "dwv-digest-2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, pipeline item passing, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwv-draft-1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, pipeline item passing, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwv-review-1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, pipeline item passing, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwv-draft-2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, pipeline item passing, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwv-review-2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The subagent's answer is suspended on a latch and released explicitly by the test after the running-state assertions, without depending on a fixed response delay."
+    },
+    {
+      "id": "dwv-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the workflow subagent answers; subagent sessions, parallel scheduling, stage progression, pipeline item passing, and result return still go through the real run engine."
+    },
+    {
+      "id": "dwv-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwv-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwv-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    },
+    {
+      "id": "dwv-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the closing reply; real Skill loading, workflow compilation, confirmation dialogs, run engine, subagent sessions, and completion notifications are executed by the Agent."
+    }
+  ]
+}

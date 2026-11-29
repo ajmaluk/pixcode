@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-draft-model-migration",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-draft-model-migration.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-draft-model-migration.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "draft-model-migration-title",
+      "description": "Title generation for the draft model migration case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of the migration assertions; it only needs a stable reply."
+    },
+    {
+      "id": "draft-model-migration-first-send",
+      "description": "DMM-01 first send after migration; assert the request model is the target model.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This case verifies draft model migration and Recent rewriting; the model reply content is not part of the assertions."
+    },
+    {
+      "id": "draft-model-migration-source-send",
+      "description": "DMM-05 send after the user switches back to the source model; assert the request model is the source model.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This case verifies draft model migration and Recent rewriting; the model reply content is not part of the assertions."
+    },
+    {
+      "id": "draft-model-migration-rule-removed-send",
+      "description": "DMM-08 send after switching back to the source model before deleting the rule; assert the request model is the source model.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This case verifies draft model migration and Recent rewriting; the model reply content is not part of the assertions."
+    },
+    {
+      "id": "draft-model-migration-inflight-send",
+      "description": "DMM-11 rule arrives mid first send; assert the request model is the source model.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This case verifies draft model migration and Recent rewriting; the model reply content is not part of the assertions."
+    }
+  ]
+}

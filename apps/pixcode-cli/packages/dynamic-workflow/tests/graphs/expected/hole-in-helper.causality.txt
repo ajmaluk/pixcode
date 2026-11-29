@@ -1,0 +1,9 @@
+phase unphased
+lane main
+lane actor#1 name-head="Review-" @7:26
+region seq#1 seq
+step ask#1 ask "ask" label-head="Review-" @7:51 lane=actor#1 phase=unphased region=seq#1 always
+step hole#062accf6 hole "Verdict" @8:16 lane=main phase=unphased region=seq#1 always
+edge ask#1 -> hole#062accf6 data always exact
+edge hole#062accf6 -> ask#1 seq always
+sink hole#062accf6

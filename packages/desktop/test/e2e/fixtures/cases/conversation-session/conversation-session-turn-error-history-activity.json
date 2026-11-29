@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-turn-error-history-activity",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-turn-error-history-activity.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-turn-error-history-activity.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "turn-error-history-activity-source-500",
+      "description": "Main turn 500 response when opening a historical task after TurnError cold recovery.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fault-stream",
+      "syntheticReason": "Stably create an accepted future queue and an observable cold-recovery cleanup window."
+    },
+    {
+      "id": "turn-error-history-activity-followup",
+      "description": "The failed head input remains in the persisted queue and is cleaned up by the runtime on cold recovery.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Provide complete provider routing for the abnormal turn so the test is not affected by the running state of unmatched requests."
+    }
+  ]
+}

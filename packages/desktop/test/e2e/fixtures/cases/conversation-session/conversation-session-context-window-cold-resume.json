@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-context-window-cold-resume",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-context-window-cold-resume.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-context-window-cold-resume.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "cw-create-history",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Create the target session through a real UI request instead of a fake cold history written directly to sqlite."
+    },
+    {
+      "id": "cw-create-parking",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Ensure the target session is still not restored by the Agent before the first click after restart."
+    },
+    {
+      "id": "cw-high-usage-tool-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Deterministically reproduce the 157762 provider usage from the user log without generating a real 150K-token history."
+    },
+    {
+      "id": "cw-tool-result-followup",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably prove no Compact is mistakenly inserted after high usage; the readonly tool result is consumed directly."
+    },
+    {
+      "id": "cw-literal-continue",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reproduce the \"continue\" recovery path from the user log and make any unexpected Compact fail closed due to the missing fixture."
+    },
+    {
+      "id": "cw-manual-compact-summary",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the compact summary and keep high provider usage so CW04 can deterministically verify cold resume reads the post-compaction boundary rather than the pre-compaction assistant usage."
+    }
+  ]
+}

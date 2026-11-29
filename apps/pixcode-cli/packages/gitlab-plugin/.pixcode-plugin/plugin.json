@@ -1,0 +1,8 @@
+{
+  "name": "gitlab",
+  "version": "0.1.0",
+  "description": "Work with GitLab projects, issues, merge requests, and pipelines through the GitLab CLI.",
+  "author": { "name": "PixCode" },
+  "license": "MIT",
+  "skills": "skills"
+}

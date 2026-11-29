@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ssh-remote-task-lifecycle",
+  "spec": "./test/e2e/conversation-session/remote/execution/conversation-session-ssh-remote-task-lifecycle.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ssh-remote-task-lifecycle.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "ssh-task-lifecycle-title",
+      "description": "Title helper response for SSH task lifecycle.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title content is not part of the lifecycle assertion; it only needs a stable task row."
+    },
+    {
+      "id": "ssh-task-lifecycle-a-first",
+      "description": "Workspace A first-send response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "slow-stream",
+      "syntheticReason": "Reliably verify A's first send and task creation."
+    },
+    {
+      "id": "ssh-task-lifecycle-b-first",
+      "description": "Workspace B first-send response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "slow-stream",
+      "syntheticReason": "Reliably verify B's first send and task creation."
+    },
+    {
+      "id": "ssh-task-lifecycle-a-follow",
+      "description": "Follow-up response after reopening workspace A.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "slow-stream",
+      "syntheticReason": "Reliably verify A still hits the original task after reopening."
+    },
+    {
+      "id": "ssh-task-lifecycle-b-follow",
+      "description": "Workspace B follow-up response.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "slow-stream",
+      "syntheticReason": "Reliably verify B can keep working while A is closed."
+    }
+  ]
+}

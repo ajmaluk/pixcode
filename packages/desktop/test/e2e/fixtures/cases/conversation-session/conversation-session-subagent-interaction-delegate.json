@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-subagent-interaction-delegate",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-subagent-interaction-delegate.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-interaction-delegate.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "subagent-hitl-yolo-parent-agent",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Stably create the parent Agent tool_use; the core semantics is that the child AskUserQuestion must be delegated back to the parent task."
+    },
+    {
+      "id": "subagent-hitl-yolo-child-ask",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Stably create the child AskUserQuestion waiting state, verifying that under yolo it still delegates to the parent task instead of being swallowed by the deny broker."
+    },
+    {
+      "id": "subagent-hitl-yolo-child-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response proves the AskUserQuestion answer entered the child's provider-visible request and the child can continue to completion."
+    },
+    {
+      "id": "subagent-hitl-yolo-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final reply proves the Agent tool_result is consumed by the parent session continuation and closes normally."
+    },
+    {
+      "id": "subagent-hitl-permission-parent-agent",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Stably create the parent Agent tool_use; the core semantics is that the child Bash permission must be delegated back to the parent task."
+    },
+    {
+      "id": "subagent-hitl-permission-child-bash",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Stably create the child Bash permission waiting state, verifying the permission request is delegated back to the parent task."
+    },
+    {
+      "id": "subagent-hitl-permission-child-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response proves the Bash output entered the child's provider-visible request and the child can continue to completion."
+    },
+    {
+      "id": "subagent-hitl-permission-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final reply proves the Agent tool_result is consumed by the parent session continuation and closes normally."
+    }
+  ]
+}

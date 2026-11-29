@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "lib": ["es2024"],
+    "types": ["node"]
+  },
+  "include": ["src"],
+  // If the project reference to rpc was not declared before, tsc would treat rpc as an ordinary source code dependency and repeatedly check it, causing errors to appear repeatedly in multiple consumers.
+  // Add references here to allow services to directly consume the declared products of rpc.
+  "references": [{ "path": "../shared" }, { "path": "../rpc" }]
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-availability-fallback",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-availability-fallback.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-availability-fallback.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "model-availability-fallback-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of model fallback semantics; it only needs to complete stably and avoid matching the main-flow fixture."
+    },
+    {
+      "id": "model-availability-fallback-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion starts after disabling the provider in the completed source session; the first-round response only needs to complete reliably."
+    },
+    {
+      "id": "model-availability-fallback-target",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the target provider/model and UI projection of the real continuation request; the response only needs to complete reliably."
+    },
+    {
+      "id": "model-availability-fallback-draft-target",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "I61's core assertion is that the first real request after the unsent prewarm fallback still uses the target provider/model; the response text only needs to complete reliably."
+    }
+  ]
+}

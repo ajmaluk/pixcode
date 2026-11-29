@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-mixed-media-path-strip",
+  "spec": "./test/e2e/conversation-session/attachments/conversation-session-mixed-media-path-strip.test.ts",
+  "fixtures": [
+    {
+      "id": "mixed-media-path-title",
+      "description": "VI05 fixed title-generation response for the mixed-media session so the title sidecar does not consume the feature-request fixture.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title content is not part of the media path/strip contract; it only needs isolation from the main request."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["Generate a concise title", "E2E_MIXED_MEDIA_PATH_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"chatcmpl-mixed-media-title\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"deepseek-v4-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"title\\\":\\\"Mixed Media Path\\\"}\"},\"finish_reason\":\"stop\"}]}"
+      }
+    },
+    {
+      "id": "mixed-media-path-supported",
+      "description": "VI05 media-capable first round sends image/video blocks together and keeps two absolute path texts at the end of the same user content.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The response only settles reliably; E2E asserts the count, order, and MCS boundaries of mixed-media blocks/paths on the really captured requestJson."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_MIXED_MEDIA_PATH_SUPPORTED"],
+        "bodyIncludes": [
+          "E2E_MIXED_MEDIA_PATH_SUPPORTED",
+          "e2e-mixed-media-model",
+          "data:image/png;base64",
+          "data:video/mp4;base64",
+          "[Image: source:",
+          "[Video: source:"
+        ],
+        "bodyExcludes": [
+          "does not support image input",
+          "does not support video input",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-mixed-media-supported\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-mixed-media-model\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-mixed-media-supported\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-mixed-media-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"E2E_MIXED_MEDIA_PATH_SUPPORTED_OK\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-mixed-media-supported\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-mixed-media-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":180,\"completion_tokens\":12,\"total_tokens\":192}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "mixed-media-path-text-only",
+      "description": "VI05 after switching to explicitly text-only, historical image/video become omitted text while the original paths stay unchanged.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The response only settles reliably; the fixture and structured capture together require the request to have no media data/block and to keep double omitted + double path."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "lastUserMessageIncludes": ["E2E_MIXED_MEDIA_PATH_TEXT_ONLY"],
+        "bodyIncludes": [
+          "E2E_MIXED_MEDIA_PATH_TEXT_ONLY",
+          "deepseek-v4-flash",
+          "Media omitted from provider request because the selected model does not support image input.",
+          "Media omitted from provider request because the selected model does not support video input.",
+          "[Image: source:",
+          "[Video: source:"
+        ],
+        "bodyExcludes": [
+          "data:image",
+          "data:video",
+          "video_url",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-mixed-media-text-only\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-v4-flash\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-mixed-media-text-only\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-v4-flash\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"E2E_MIXED_MEDIA_PATH_TEXT_ONLY_OK\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-mixed-media-text-only\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"deepseek-v4-flash\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":210,\"completion_tokens\":12,\"total_tokens\":222}}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

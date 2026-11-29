@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "project-location-decrypt-recovery",
+  "spec": "./test/e2e/workspace/recovery/project-location-decrypt-recovery.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "app-config-seed",
+      "path": "~/.pixcode/v2/credentials.json",
+      "purpose": "Valid synthetic OAuth coexists with a bad project location to verify automatic rebuild; 503 keeps the login, and credential refresh works normally once the service recovers, with no extra login or App restart."
+    }
+  ],
+  "requests": []
+}

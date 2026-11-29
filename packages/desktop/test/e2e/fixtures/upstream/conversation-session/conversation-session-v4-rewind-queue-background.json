@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-rewind-queue-background",
+  "spec": "./test/e2e/conversation-session/editing/conversation-session-v4-rewind-queue-background.test.ts",
+  "fixtures": [
+    {
+      "id": "pv4-20-title",
+      "description": "PV4-20 held queue case-local title.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of queue conservation."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_PV4_20_ORIGINAL"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "pv4-20-title",
+          "inputTokens": 48,
+          "outputTokens": 8,
+          "text": "{\"title\":\"PV4 20 Queue Rewind\"}"
+        }
+      }
+    },
+    {
+      "id": "pv4-20-original",
+      "description": "PV4-20 latest-query reply before compact coverage.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "After editing it should leave the active branch."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PV4_20_ORIGINAL"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "pv4-20-original",
+          "inputTokens": 56,
+          "outputTokens": 8,
+          "text": "PV4_20_ORIGINAL_REPLY"
+        }
+      }
+    },
+    {
+      "id": "pv4-20-compact-interrupted",
+      "description": "PV4-20 first compact stays running, during which future intents and the second compact are queued.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "Fix the running window then stop to build the held queue reachable in the current product."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_PV4_20_ORIGINAL",
+          "PV4_20_ORIGINAL_REPLY",
+          "CRITICAL: Respond with TEXT ONLY",
+          "\"stream\":true"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 30000,
+        "text": {
+          "id": "pv4-20-compact-interrupted",
+          "inputTokens": 128,
+          "outputTokens": 24,
+          "text": "<summary>PV4_20_INTERRUPTED_COMPACT_SHOULD_NOT_APPLY</summary>"
+        }
+      }
+    },
+    {
+      "id": "pv4-20-compact-stable",
+      "description": "Under the PV4-20 held queue, the send-now second compact successfully covers the latest query.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify that after stable compact, edit still preserves the other two held future intents."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_PV4_20_ORIGINAL",
+          "PV4_20_ORIGINAL_REPLY",
+          "CRITICAL: Respond with TEXT ONLY",
+          "\"stream\":true"
+        ],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "pv4-20-compact-stable",
+          "inputTokens": 128,
+          "outputTokens": 24,
+          "text": "<summary>PV4_20_COMPACT_SUMMARY</summary>"
+        }
+      }
+    },
+    {
+      "id": "pv4-20-edited",
+      "description": "PV4-20 edited-intent reply after the queue is preserved.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The new request consumes only the edited intent and does not drain the held queue."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PV4_20_EDITED"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "pv4-20-edited",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "PV4_20_EDITED_REPLY"
+        }
+      }
+    },
+    {
+      "id": "pv4-20-queue-one",
+      "description": "PV4-20 explicitly consumes the first preserved queue item after rewind.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify queue identity and order are preserved and consumption happens only once."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PV4_20_QUEUE_ONE"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "pv4-20-queue-one",
+          "inputTokens": 72,
+          "outputTokens": 8,
+          "text": "PV4_20_QUEUE_ONE_REPLY"
+        }
+      }
+    },
+    {
+      "id": "pv4-20-queue-two",
+      "description": "PV4-20 explicitly consumes the second preserved queue item after rewind.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verify queue identity and order are preserved and consumption happens only once."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PV4_20_QUEUE_TWO"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "pv4-20-queue-two",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "PV4_20_QUEUE_TWO_REPLY"
+        }
+      }
+    },
+    {
+      "id": "pv4-23-title",
+      "description": "PV4-23 background generation case-local title.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The title is not part of background task generation."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_PV4_23_BACKGROUND_ORIGINAL"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "pv4-23-title",
+          "inputTokens": 48,
+          "outputTokens": 8,
+          "text": "{\"title\":\"PV4 23 Background Rewind\"}"
+        }
+      }
+    },
+    {
+      "id": "pv4-23-background-tool",
+      "description": "PV4-23 original turn starts a long-running background Bash.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "Keep running until the edit's stop barrier cancels it."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PV4_23_BACKGROUND_ORIGINAL"],
+        "bodyExcludes": ["Generate a concise title", "Command running in background"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_pv4_23_background",
+          "messageId": "msg_pv4_23_background",
+          "name": "Bash",
+          "input": {
+            "command": "sleep 300",
+            "run_in_background": true,
+            "description": "PV4-23 rewind fence"
+          }
+        }
+      }
+    },
+    {
+      "id": "pv4-23-background-final",
+      "description": "PV4-23 original turn's closing reply after background detachment.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Keep the running task after the main turn settles so edit can cancel it."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_PV4_23_BACKGROUND_ORIGINAL", "Command running in background"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "pv4-23-background-final",
+          "inputTokens": 96,
+          "outputTokens": 8,
+          "text": "PV4_23_BACKGROUND_ORIGINAL_REPLY"
+        }
+      }
+    },
+    {
+      "id": "pv4-23-background-edited",
+      "description": "PV4-23 edited-intent reply after the old Bash is cancelled.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The new branch starts only one provider request."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PV4_23_BACKGROUND_EDITED"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "pv4-23-background-edited",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "PV4_23_BACKGROUND_EDITED_REPLY"
+        }
+      }
+    }
+  ]
+}

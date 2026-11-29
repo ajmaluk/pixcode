@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "caseName": "composer-voice-input",
+  "spec": "./test/e2e/ui-shell/composer/composer-voice-input.test.ts",
+  "fixtures": [
+    {
+      "id": "composer-voice-input-blocked-title",
+      "description": "Title side-path response for the VI-22 first message.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "The VI-22 first message triggers the title side path; fix the title for this case to avoid depending on the legacy fixture or triggering background retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_VOICE_BLOCKED"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": { "content-type": "application/json; charset=utf-8" },
+        "body": "{\"id\":\"composer-voice-input-blocked-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Voice input blocked E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "composer-voice-input-blocked-call",
+      "description": "VI-22: returns a Bash call that needs approval after a delay, so the approval card appears during recording.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "controlled-stream",
+        "syntheticReason": "Needs the approval card to appear reliably while recording: return a Bash tool call after 4 seconds; in guarded mode a recursive delete triggers a guard approval, the case then denies it, and the command does not run."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_VOICE_BLOCKED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "lastUserMessageIncludes": ["E2E_VOICE_BLOCKED"]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 4000,
+        "toolUse": {
+          "id": "toolu_E2E_VOICE_BLOCKED",
+          "name": "Bash",
+          "input": {
+            "command": "rm -r .pixcode-e2e/composer-voice-input/vi22-missing-target"
+          }
+        }
+      }
+    },
+    {
+      "id": "composer-voice-input-blocked-final",
+      "description": "VI-22: closing reply after the approval is denied.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "After the approval is denied, fixed closing text is enough to confirm the turn ended and the input box is displayed again."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_VOICE_BLOCKED", "toolu_E2E_VOICE_BLOCKED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "composer-voice-input-blocked-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_VOICE_BLOCKED_DONE"
+        }
+      }
+    }
+  ]
+}

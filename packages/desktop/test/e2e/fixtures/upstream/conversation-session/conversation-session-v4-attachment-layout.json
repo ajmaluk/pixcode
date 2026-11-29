@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-attachment-layout",
+  "spec": "./test/e2e/conversation-session/attachments/conversation-session-v4-attachment-layout.test.ts",
+  "fixtures": [
+    {
+      "id": "v4-attachment-layout-send",
+      "description": "AL01-AL14: first send with attachments, context, and visible text.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the attachment and four context combinations to reliably verify layout and edit parsing. Image requests use the cache path and do not match the original filename; the original filename is covered by UI assertions."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": [
+          "E2E_ATTACHMENT_LAYOUT_VISIBLE",
+          "\"type\":\"image\"",
+          "image/png",
+          "e2e-attachment-layout-a-very-long-filename-for-truncation.txt",
+          "E2E comment",
+          "e2e.example.test",
+          "E2E selection"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-attachment-layout-send",
+          "inputTokens": 100,
+          "outputTokens": 8,
+          "text": "V4_ATTACHMENT_LAYOUT_SEND_OK"
+        }
+      }
+    },
+    {
+      "id": "v4-attachment-layout-edit",
+      "description": "AL15: re-serialize after removing the web context.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "bodyExcludes the web URL, proving the edit branch does not retain removed context."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_ATTACHMENT_LAYOUT_VISIBLE", "E2E comment", "E2E selection"],
+        "bodyExcludes": [
+          "e2e.example.test",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-attachment-layout-edit",
+          "inputTokens": 100,
+          "outputTokens": 8,
+          "text": "V4_ATTACHMENT_LAYOUT_EDIT_OK"
+        }
+      }
+    },
+    {
+      "id": "v4-attachment-context-only",
+      "description": "AL02/AL14: conversation selection alone produces no empty bubble.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Context prompt alone is a deterministic renderer/provider contract."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_ATTACHMENT_CONTEXT_ONLY"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-attachment-context-only",
+          "inputTokens": 30,
+          "outputTokens": 8,
+          "text": "V4_ATTACHMENT_CONTEXT_ONLY_OK"
+        }
+      }
+    },
+    {
+      "id": "v4-attachment-failed-image",
+      "description": "AL18/AL19: failed images degrade statically and the gallery keeps messages isolated.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the second image message to reliably verify renderer thumbnail failure and cross-message gallery boundaries."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_ATTACHMENT_FAILED_IMAGE", "\"type\":\"image\"", "image/png"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-attachment-failed-image",
+          "inputTokens": 30,
+          "outputTokens": 8,
+          "text": "V4_ATTACHMENT_FAILED_IMAGE_OK"
+        }
+      }
+    }
+  ]
+}

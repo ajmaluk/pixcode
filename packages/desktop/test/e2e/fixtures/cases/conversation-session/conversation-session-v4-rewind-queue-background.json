@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-rewind-queue-background",
+  "spec": "./test/e2e/conversation-session/editing/conversation-session-v4-rewind-queue-background.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-rewind-queue-background.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "pv4-20-title",
+      "description": "PV4-20 held queue case-local title.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of queue conservation."
+    },
+    {
+      "id": "pv4-20-original",
+      "description": "PV4-20 reply to the latest query before compact coverage.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After editing it should leave the active branch."
+    },
+    {
+      "id": "pv4-20-compact-interrupted",
+      "description": "PV4-20 first compact stays running; future intents and the second compact are queued during it.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix the running window then stop to build the held queue reachable in the current product."
+    },
+    {
+      "id": "pv4-20-compact-stable",
+      "description": "PV4-20 send-now in the held queue: the second compact successfully covers the latest query.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify that after stable compact, edit still preserves the other two held future intents."
+    },
+    {
+      "id": "pv4-20-edited",
+      "description": "PV4-20 edited intent reply after the queue is retained.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The new request consumes only the edited intent and does not drain the held queue."
+    },
+    {
+      "id": "pv4-20-queue-one",
+      "description": "PV4-20 explicitly consume the retained first queue item after rewind.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify queue identity and order are preserved and consumption happens only once."
+    },
+    {
+      "id": "pv4-20-queue-two",
+      "description": "PV4-20 explicitly consume the retained second queue item after rewind.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify queue identity and order are preserved and consumption happens only once."
+    },
+    {
+      "id": "pv4-23-title",
+      "description": "PV4-23 background generation case-local title.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of background task generation."
+    },
+    {
+      "id": "pv4-23-background-tool",
+      "description": "PV4-23 original turn starts a long-running background Bash.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Keep running until the edit's stop barrier cancels it."
+    },
+    {
+      "id": "pv4-23-background-final",
+      "description": "PV4-23 original turn closing reply after background detachment.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Keep the running task after the main turn settles so edit can cancel it."
+    },
+    {
+      "id": "pv4-23-background-edited",
+      "description": "PV4-23 edited intent reply after the old Bash is canceled.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The new branch starts only one provider request."
+    }
+  ]
+}

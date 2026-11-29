@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "jwt-expiry-reauthentication",
+  "spec": "./test/e2e/auth-config/session/jwt-expiry-reauthentication.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "app-config-seed",
+      "path": "~/.pixcode/v2/credentials.json",
+      "purpose": "Writes a complete OAuth cache and an expired pixcodejwttoken before cold start to verify cleanup and the re-authentication interaction."
+    }
+  ],
+  "requests": []
+}

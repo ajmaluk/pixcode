@@ -1,0 +1,624 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-selection-streaming",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-selection-streaming.test.ts",
+  "fixtures": [
+    {
+      "id": "title-e2e_scs_",
+      "description": "Fixed title-generation response.",
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_SCS_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "scs-title",
+          "model": "deepseek-v4-flash",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"Selection Streaming\"}"
+        }
+      },
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the upstream reply and control streaming pacing to reliably reproduce selecting already-completed text while the answer is still streaming; the real Agent, tool execution, timeline rendering, and selection logic are not replaced."
+      }
+    },
+    {
+      "id": "scs-seed",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the upstream reply and control streaming pacing to reliably reproduce selecting already-completed text while the answer is still streaming; the real Agent, tool execution, timeline rendering, and selection logic are not replaced."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SCS_SEED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "A completed answer from the previous turn, with marker E2E_SCS_HISTORY_PARA here.\n\nThe line before the code block, select from E2E_SCS_CROSS_START onward:\n\nThe middle paragraph will be selected as a whole.\n\n```text\nDesktop (Mac) --SSH--> app-server on playground --> this line is intentionally long to trigger horizontal scrolling in the code block 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789 0123456789\nconst value = `A\n\n\nB`;\n```\n\nThe line after the code block, select through E2E_SCS_CROSS_END; some more text follows.\n\nThe E2E_SCS_MIX_START paragraph has **bold text** and inline code `inline_code_one`, for three reasons:\n\n1. **First bold item.** The host already stores one copy of `user_oauth_token`; storing another would make the two sides disagree.\n2. **Second bold item.** This item is intentionally long to force line wrapping: refresh is read, refresh, write back; when one user opens two conversations at once, two processes refresh simultaneously, and if the server rotates `refresh_token` on every refresh, the token held by one side goes stale immediately.\n3. The third item contains `HeaderSource` and ends at E2E_SCS_MIX_END.\n\nThe E2E_SCS_MATH_START line has inline formulas $E = mc^2$ and $\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}$, followed by a display formula:\n\n$$\n\\int_0^1 x^2 \\, dx = \\frac{1}{3}\n$$\n\nThe line after the formulas ends at E2E_SCS_MATH_END.\n"
+      }
+    },
+    {
+      "id": "scs-live-step-1",
+      "description": "Step 1 of this turn: emit a paragraph of text, then read a file once.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "controlled-stream",
+        "syntheticReason": "Fix the upstream reply and control streaming pacing to reliably reproduce selecting already-completed text while the answer is still streaming; the real Agent, tool execution, timeline rendering, and selection logic are not replaced."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SCS_STREAM"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_scs_read_1"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "chunks": [
+          {
+            "offsetMs": 0,
+            "text": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"scs-live-step-1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"deepseek-v4-flash\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 80, \"cache_creation_input_tokens\": 0, \"cache_read_input_tokens\": 0, \"output_tokens\": 0, \"service_tier\": \"standard\"}}}\n\n"
+          },
+          {
+            "offsetMs": 50,
+            "text": "event: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\n"
+          },
+          {
+            "offsetMs": 100,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"A first paragraph completed in this turn, marked E2E_SCS_LIVE_PARA, with some more text after it.\"}}\n\n"
+          },
+          {
+            "offsetMs": 150,
+            "text": "event: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\n"
+          },
+          {
+            "offsetMs": 200,
+            "text": "event: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 1, \"content_block\": {\"type\": \"tool_use\", \"id\": \"toolu_scs_read_1\", \"name\": \"Read\", \"input\": {}}}\n\n"
+          },
+          {
+            "offsetMs": 250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 1, \"delta\": {\"type\": \"input_json_delta\", \"partial_json\": \"{\\\"file_path\\\": \\\"{{e2eRuntimeRoot}}/shared/readonly-tool.txt\\\"}\"}}\n\n"
+          },
+          {
+            "offsetMs": 300,
+            "text": "event: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 1}\n\n"
+          },
+          {
+            "offsetMs": 350,
+            "text": "event: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"tool_use\", \"stop_sequence\": null}, \"usage\": {\"input_tokens\": 80, \"output_tokens\": 64}}\n\n"
+          },
+          {
+            "offsetMs": 400,
+            "text": "event: message_stop\ndata: {\"type\": \"message_stop\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scs-live-step-2",
+      "description": "Step 2 of this turn: after about 1.2 seconds, emit another paragraph and read a file once so the tool-row state changes.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "controlled-stream",
+        "syntheticReason": "Fix the upstream reply and control streaming pacing to reliably reproduce selecting already-completed text while the answer is still streaming; the real Agent, tool execution, timeline rendering, and selection logic are not replaced."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SCS_STREAM", "toolu_scs_read_1"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_scs_read_2"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "chunks": [
+          {
+            "offsetMs": 1200,
+            "text": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"scs-live-step-2\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"deepseek-v4-flash\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 80, \"cache_creation_input_tokens\": 0, \"cache_read_input_tokens\": 0, \"output_tokens\": 0, \"service_tier\": \"standard\"}}}\n\n"
+          },
+          {
+            "offsetMs": 1250,
+            "text": "event: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"thinking\", \"thinking\": \"\", \"signature\": \"\"}}\n\n"
+          },
+          {
+            "offsetMs": 1300,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"Thinking fragment 0: verifying the result of the previous step.\"}}\n\n"
+          },
+          {
+            "offsetMs": 1450,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"Thinking fragment 1: verifying the result of the previous step.\"}}\n\n"
+          },
+          {
+            "offsetMs": 1600,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"Thinking fragment 2: verifying the result of the previous step.\"}}\n\n"
+          },
+          {
+            "offsetMs": 1750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"Thinking fragment 3: verifying the result of the previous step.\"}}\n\n"
+          },
+          {
+            "offsetMs": 1900,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"Thinking fragment 4: verifying the result of the previous step.\"}}\n\n"
+          },
+          {
+            "offsetMs": 2050,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"Thinking fragment 5: verifying the result of the previous step.\"}}\n\n"
+          },
+          {
+            "offsetMs": 2200,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"signature_delta\", \"signature\": \"c2lnbmF0dXJl\"}}\n\n"
+          },
+          {
+            "offsetMs": 2220,
+            "text": "event: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\n"
+          },
+          {
+            "offsetMs": 2250,
+            "text": "event: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 1, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\n"
+          },
+          {
+            "offsetMs": 2300,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 1, \"delta\": {\"type\": \"text_delta\", \"text\": \"Second body paragraph E2E_SCS_SECOND_PARA, then read once more.\"}}\n\n"
+          },
+          {
+            "offsetMs": 2350,
+            "text": "event: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 1}\n\n"
+          },
+          {
+            "offsetMs": 2400,
+            "text": "event: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 2, \"content_block\": {\"type\": \"tool_use\", \"id\": \"toolu_scs_read_2\", \"name\": \"Read\", \"input\": {}}}\n\n"
+          },
+          {
+            "offsetMs": 2450,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 2, \"delta\": {\"type\": \"input_json_delta\", \"partial_json\": \"{\\\"file_path\\\": \\\"{{e2eRuntimeRoot}}/shared/readonly-tool.txt\\\"}\"}}\n\n"
+          },
+          {
+            "offsetMs": 2500,
+            "text": "event: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 2}\n\n"
+          },
+          {
+            "offsetMs": 2550,
+            "text": "event: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"tool_use\", \"stop_sequence\": null}, \"usage\": {\"input_tokens\": 80, \"output_tokens\": 64}}\n\n"
+          },
+          {
+            "offsetMs": 2600,
+            "text": "event: message_stop\ndata: {\"type\": \"message_stop\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scs-live-step-3",
+      "description": "Step 3 of this turn: read files twice in a row to trigger automatic tool-row grouping.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "controlled-stream",
+        "syntheticReason": "Fix the upstream reply and control streaming pacing to reliably reproduce selecting already-completed text while the answer is still streaming; the real Agent, tool execution, timeline rendering, and selection logic are not replaced."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SCS_STREAM", "toolu_scs_read_2"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_scs_read_3"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "chunks": [
+          {
+            "offsetMs": 1200,
+            "text": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"scs-live-step-3\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"deepseek-v4-flash\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 80, \"cache_creation_input_tokens\": 0, \"cache_read_input_tokens\": 0, \"output_tokens\": 0, \"service_tier\": \"standard\"}}}\n\n"
+          },
+          {
+            "offsetMs": 1250,
+            "text": "event: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"thinking\", \"thinking\": \"\", \"signature\": \"\"}}\n\n"
+          },
+          {
+            "offsetMs": 1300,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"Thinking fragment 0: verifying the result of the previous step.\"}}\n\n"
+          },
+          {
+            "offsetMs": 1450,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"Thinking fragment 1: verifying the result of the previous step.\"}}\n\n"
+          },
+          {
+            "offsetMs": 1600,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"Thinking fragment 2: verifying the result of the previous step.\"}}\n\n"
+          },
+          {
+            "offsetMs": 1750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"Thinking fragment 3: verifying the result of the previous step.\"}}\n\n"
+          },
+          {
+            "offsetMs": 1900,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"Thinking fragment 4: verifying the result of the previous step.\"}}\n\n"
+          },
+          {
+            "offsetMs": 2050,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"Thinking fragment 5: verifying the result of the previous step.\"}}\n\n"
+          },
+          {
+            "offsetMs": 2200,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"signature_delta\", \"signature\": \"c2lnbmF0dXJl\"}}\n\n"
+          },
+          {
+            "offsetMs": 2220,
+            "text": "event: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\n"
+          },
+          {
+            "offsetMs": 2250,
+            "text": "event: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 1, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\n"
+          },
+          {
+            "offsetMs": 2300,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 1, \"delta\": {\"type\": \"text_delta\", \"text\": \"Third body paragraph E2E_SCS_THIRD_PARA, read twice in a row.\"}}\n\n"
+          },
+          {
+            "offsetMs": 2350,
+            "text": "event: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 1}\n\n"
+          },
+          {
+            "offsetMs": 2400,
+            "text": "event: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 2, \"content_block\": {\"type\": \"tool_use\", \"id\": \"toolu_scs_read_3\", \"name\": \"Read\", \"input\": {}}}\n\n"
+          },
+          {
+            "offsetMs": 2450,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 2, \"delta\": {\"type\": \"input_json_delta\", \"partial_json\": \"{\\\"file_path\\\": \\\"{{e2eRuntimeRoot}}/shared/readonly-tool.txt\\\"}\"}}\n\n"
+          },
+          {
+            "offsetMs": 2500,
+            "text": "event: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 2}\n\n"
+          },
+          {
+            "offsetMs": 2550,
+            "text": "event: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 3, \"content_block\": {\"type\": \"tool_use\", \"id\": \"toolu_scs_read_4\", \"name\": \"Read\", \"input\": {}}}\n\n"
+          },
+          {
+            "offsetMs": 2600,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 3, \"delta\": {\"type\": \"input_json_delta\", \"partial_json\": \"{\\\"file_path\\\": \\\"{{e2eRuntimeRoot}}/shared/readonly-tool.txt\\\"}\"}}\n\n"
+          },
+          {
+            "offsetMs": 2650,
+            "text": "event: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 3}\n\n"
+          },
+          {
+            "offsetMs": 2700,
+            "text": "event: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"tool_use\", \"stop_sequence\": null}, \"usage\": {\"input_tokens\": 80, \"output_tokens\": 64}}\n\n"
+          },
+          {
+            "offsetMs": 2750,
+            "text": "event: message_stop\ndata: {\"type\": \"message_stop\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scs-live-final",
+      "description": "Final step of this turn: slow streaming output for about 15 seconds, forming a stable output window.",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "controlled-stream",
+        "syntheticReason": "Fix the upstream reply and control streaming pacing to reliably reproduce selecting already-completed text while the answer is still streaming; the real Agent, tool execution, timeline rendering, and selection logic are not replaced."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_SCS_STREAM", "toolu_scs_read_3"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "chunks": [
+          {
+            "offsetMs": 1200,
+            "text": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"id\": \"scs-live-final\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"deepseek-v4-flash\", \"content\": [], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 80, \"cache_creation_input_tokens\": 0, \"cache_read_input_tokens\": 0, \"output_tokens\": 0, \"service_tier\": \"standard\"}}}\n\n"
+          },
+          {
+            "offsetMs": 1250,
+            "text": "event: content_block_start\ndata: {\"type\": \"content_block_start\", \"index\": 0, \"content_block\": {\"type\": \"text\", \"text\": \"\"}}\n\n"
+          },
+          {
+            "offsetMs": 1500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_01 streaming output paragraph 1, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 1750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_02 streaming output paragraph 2, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 2000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_03 streaming output paragraph 3, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 2250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_04 streaming output paragraph 4, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 2500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_05 streaming output paragraph 5, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 2750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_06 streaming output paragraph 6, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 3000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_07 streaming output paragraph 7, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 3250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_08 streaming output paragraph 8, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 3500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_09 streaming output paragraph 9, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 3750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_10 streaming output paragraph 10, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 4000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_11 streaming output paragraph 11, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 4250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_12 streaming output paragraph 12, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 4500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_13 streaming output paragraph 13, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 4750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_14 streaming output paragraph 14, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 5000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_15 streaming output paragraph 15, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 5250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_16 streaming output paragraph 16, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 5500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_17 streaming output paragraph 17, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 5750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_18 streaming output paragraph 18, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 6000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_19 streaming output paragraph 19, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 6250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_20 streaming output paragraph 20, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 6500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_21 streaming output paragraph 21, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 6750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_22 streaming output paragraph 22, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 7000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_23 streaming output paragraph 23, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 7250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_24 streaming output paragraph 24, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 7500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_25 streaming output paragraph 25, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 7750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_26 streaming output paragraph 26, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 8000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_27 streaming output paragraph 27, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 8250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_28 streaming output paragraph 28, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 8500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_29 streaming output paragraph 29, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 8750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_30 streaming output paragraph 30, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 9000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_31 streaming output paragraph 31, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 9250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_32 streaming output paragraph 32, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 9500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_33 streaming output paragraph 33, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 9750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_34 streaming output paragraph 34, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 10000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_35 streaming output paragraph 35, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 10250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_36 streaming output paragraph 36, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 10500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_37 streaming output paragraph 37, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 10750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_38 streaming output paragraph 38, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 11000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_39 streaming output paragraph 39, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 11250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_40 streaming output paragraph 40, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 11500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_41 streaming output paragraph 41, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 11750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_42 streaming output paragraph 42, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 12000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_43 streaming output paragraph 43, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 12250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_44 streaming output paragraph 44, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 12500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_45 streaming output paragraph 45, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 12750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_46 streaming output paragraph 46, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 13000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_47 streaming output paragraph 47, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 13250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_48 streaming output paragraph 48, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 13500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_49 streaming output paragraph 49, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 13750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_50 streaming output paragraph 50, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 14000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_51 streaming output paragraph 51, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 14250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_52 streaming output paragraph 52, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 14500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_53 streaming output paragraph 53, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 14750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_54 streaming output paragraph 54, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 15000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_55 streaming output paragraph 55, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 15250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_56 streaming output paragraph 56, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 15500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_57 streaming output paragraph 57, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 15750,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_58 streaming output paragraph 58, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 16000,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_59 streaming output paragraph 59, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 16250,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_LINE_60 streaming output paragraph 60, used to add height and trigger follow-scroll.\\n\\n\"}}\n\n"
+          },
+          {
+            "offsetMs": 16500,
+            "text": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"E2E_SCS_STREAM_DONE\"}}\n\n"
+          },
+          {
+            "offsetMs": 16550,
+            "text": "event: content_block_stop\ndata: {\"type\": \"content_block_stop\", \"index\": 0}\n\n"
+          },
+          {
+            "offsetMs": 16600,
+            "text": "event: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\", \"stop_sequence\": null}, \"usage\": {\"input_tokens\": 80, \"output_tokens\": 64}}\n\n"
+          },
+          {
+            "offsetMs": 16650,
+            "text": "event: message_stop\ndata: {\"type\": \"message_stop\"}\n\n"
+          }
+        ]
+      }
+    }
+  ]
+}

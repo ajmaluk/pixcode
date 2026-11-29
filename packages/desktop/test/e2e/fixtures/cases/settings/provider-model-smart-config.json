@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "provider-model-smart-config",
+  "spec": "./test/e2e/settings/providers/provider-model-smart-config.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "app-data-seed",
+      "path": "provider_config.json",
+      "purpose": "Seeds isolated providers when exiting the window; SC90 verifies smart/fixed editing, and F98 verifies real Built-in Map inheritance and Personal saving as-is, without requesting a model."
+    }
+  ],
+  "requests": []
+}

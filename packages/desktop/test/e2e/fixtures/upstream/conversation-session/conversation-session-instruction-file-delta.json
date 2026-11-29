@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-instruction-file-delta",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-instruction-file-delta.test.ts",
+  "fixtures": [
+    {
+      "id": "ifd-a-title",
+      "description": "Deterministic title response for task A's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The first send asynchronously triggers the title sidecar; isolate it with a first-round marker and fix the title response."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_IFD_U1"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ifd-a-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\": \"Instruction File Delta\"}"
+        }
+      }
+    },
+    {
+      "id": "ifd-u1",
+      "description": "IFD01 first round: full announcement with AGENTS.md as V1.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_IFD_U1"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ifd-u1",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "IFD_A1"
+        }
+      }
+    },
+    {
+      "id": "ifd-u2-edited",
+      "description": "IFD01 second round after changing to V2 while running.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_IFD_U2_EDITED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ifd-u2-edited",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "IFD_A2"
+        }
+      }
+    },
+    {
+      "id": "ifd-u3-cold",
+      "description": "IFD02 first round after cold resume: append the session_start delta at the end.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_IFD_U3_COLD"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ifd-u3-cold",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "IFD_A3"
+        }
+      }
+    },
+    {
+      "id": "ifd-u4-again",
+      "description": "IFD02 second round after cold resume: no repeated delta.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_IFD_U4_AGAIN"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ifd-u4-again",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "IFD_A4"
+        }
+      }
+    },
+    {
+      "id": "ifd-u5-removed",
+      "description": "IFD03 first round after deleting AGENTS.md and cold-resuming: append the deletion delta.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_IFD_U5_REMOVED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ifd-u5-removed",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "IFD_A5"
+        }
+      }
+    },
+    {
+      "id": "ifd-c-title",
+      "description": "Deterministic title response for task C's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The first send asynchronously triggers the title sidecar; isolate it with a first-round marker and fix the title response."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_IFD_C1"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ifd-c-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\": \"Instruction File Compact\"}"
+        }
+      }
+    },
+    {
+      "id": "ifd-c1",
+      "description": "IFD04 first round: full announcement with AGENTS.md as V1.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_IFD_C1"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ifd-c1",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "IFD_C_A1"
+        }
+      }
+    },
+    {
+      "id": "ifd-c-compact-summary",
+      "description": "IFD04 summary request for a manual /compact.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Manual compact needs a fixed summary; the summary text is not part of the assertions."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_IFD_C1", "CRITICAL: Respond with TEXT ONLY"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ifd-c-compact-summary",
+          "inputTokens": 256,
+          "outputTokens": 64,
+          "text": "<analysis>The user greeted the assistant once.</analysis>\n\n<summary>1. Primary Request and Intent:\n   The user said hello and asked for a fixed reply. The assistant replied with the fixed text.\n</summary>"
+        }
+      }
+    },
+    {
+      "id": "ifd-c2-compacted",
+      "description": "IFD04 first round after compact: announcement of the re-read V3.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Match the last user message with this round's marker and return a fixed reply; the instruction announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_IFD_C2_COMPACTED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "ifd-c2-compacted",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "IFD_C_A2"
+        }
+      }
+    }
+  ]
+}

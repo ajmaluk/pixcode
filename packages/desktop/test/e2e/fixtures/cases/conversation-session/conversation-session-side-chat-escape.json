@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-side-chat-escape",
+  "spec": "./test/e2e/conversation-session/branching/conversation-session-side-chat-escape.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-side-chat-escape.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "ssc-escape-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title request only needs to complete normally; it is not part of the Esc focus-routing assertion."
+    },
+    {
+      "id": "ssc-escape-running",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The main and side chats must both stay running to verify Esc focus isolation and repeated key presses after stop."
+    },
+    {
+      "id": "ssc-escape-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Only establish a parent session that can create a side chat; tool history is not part of the keyboard-focus regression."
+    }
+  ]
+}

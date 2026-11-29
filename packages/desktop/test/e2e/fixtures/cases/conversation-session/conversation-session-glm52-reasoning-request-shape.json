@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-glm52-reasoning-request-shape",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-glm52-reasoning-request-shape.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-glm52-reasoning-request-shape.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "glm52-reasoning-request-shape-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real title request explicitly disables thinking via thinking.type=disabled and reasoning_effort=none; the old matcher forbade the entire thinking field and caused a Missing Fixture 500."
+    },
+    {
+      "id": "glm52-reasoning-max-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is provider/model identity, OpenAI-compatible transport, and the GLM-5.2 max request body; the response only needs to complete reliably and contain the agreed text."
+    },
+    {
+      "id": "glm52-reasoning-nothink-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is GLM-5.2's specific request body in later requests after switching to nothink under the same provider/model; the response only needs to complete reliably and contain the agreed text."
+    }
+  ]
+}

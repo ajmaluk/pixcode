@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-plan-approval-feedback-user-message",
+  "spec": "./test/e2e/conversation-session/planning/conversation-session-plan-approval-feedback-user-message.test.ts",
+  "fixtures": [
+    {
+      "id": "conversation-session-plan-approval-feedback-user-message-title-sidecar",
+      "description": "Title sidecar response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-conversation-plan-approval-enter-plan-call",
+      "description": "First request reliably returns an EnterPlanMode tool call to create the pre-approval plan mode state.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Need to reliably create the plan mode state without depending on whether the real model chooses EnterPlanMode."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PLAN_APPROVAL_FEEDBACK_USER_MESSAGE"],
+        "bodyIncludes": [
+          "E2E_PLAN_APPROVAL_FEEDBACK_USER_MESSAGE",
+          "E2E_PLAN_APPROVAL_ENTER_PLAN",
+          "E2E_PLAN_APPROVAL_EXIT_PLAN"
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_plan_approval_enter_plan_mode",
+          "name": "EnterPlanMode",
+          "input": {}
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-plan-approval-exit-plan-call",
+      "description": "Return an ExitPlanMode tool call after entering plan mode to trigger the approval dialog.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Need to reliably trigger the ExitPlanMode approval dialog so the model cannot skip the tool by emitting text."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_PLAN_APPROVAL_EXIT_PLAN", "toolu_e2e_plan_approval_enter_plan_mode"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_plan_approval_exit_plan_mode",
+          "name": "ExitPlanMode",
+          "input": {
+            "plan": "E2E_PLAN_APPROVAL_PLAN_BODY: 1. Add runtime bridge. 2. Add UI regression coverage."
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-plan-approval-feedback-final",
+      "description": "Return final text after the custom feedback approval is continued by a user message.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Need to assert custom feedback appears in the next user message rather than being stuffed back into the ExitPlanMode tool_result."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PLAN_APPROVAL_FEEDBACK"],
+        "bodyIncludes": [
+          "E2E_PLAN_APPROVAL_FEEDBACK",
+          "E2E_PLAN_APPROVAL_EXIT_PLAN",
+          "toolu_e2e_plan_approval_exit_plan_mode",
+          "The plan was not approved by the user."
+        ],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "upstream-e2e-ok"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-compact-goal",
+  "spec": "./test/e2e/conversation-session/remote/execution/conversation-session-r3-compact-goal.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-compact-goal.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-cg-title",
+      "description": "Title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the assertion"
+    },
+    {
+      "id": "r3-cg-compact",
+      "description": "M4 /compact gate: successful streaming summary response for manual compact.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The core assertion for manual compact is that the v4 projection produces the [compact] · completed marker; the summary text only needs to be fixed."
+    },
+    {
+      "id": "r3-cg-goal-continuation",
+      "description": "Continuation slow stream after setting M4 /goal, keeping the active target window to assert the goal banner.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "After setting a goal, a streaming window is needed to reliably verify the active-target banner; a real model may finish too fast or trigger verification."
+    },
+    {
+      "id": "r3-cg-goal-verifier",
+      "description": "Verifier pass for naturally completing the goal.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix a passed result to stably produce a completed goal."
+    },
+    {
+      "id": "r3-cg-main",
+      "description": "Other",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "First send/fork/edit"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-worker-effective-selection",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-worker-effective-selection.test.ts",
+  "fixtures": [
+    {
+      "id": "conversation-session-worker-effective-selection-title-sidecar",
+      "description": "Title sidecar response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "w99-explicit-parent-tool",
+      "description": "The parent session triggers an explicit personal-plan intent through the real Agent tool.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Deterministically trigger child execution; verify real Worker parsing and requests, without testing model autonomy."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_W99_EXPLICIT_PARENT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_w99_explicit",
+          "name": "Agent",
+          "input": {
+            "description": "Run account reviewer",
+            "subagent_type": "e2e-worker-account-reviewer",
+            "prompt": "E2E_W99_EXPLICIT_CHILD: Reply with the requested marker."
+          }
+        }
+      }
+    },
+    {
+      "id": "w99-explicit-parent-final",
+      "description": "End the parent session after consuming the real child agent result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The Account child request returns fixed text from the existing isolated Coding Plan data plane; the parent result only proves the tool completed."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_W99_EXPLICIT_PARENT", "coding-plan-e2e-ok"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "w99-parent-final",
+          "text": "E2E_W99_PARENT_DONE",
+          "inputTokens": 160,
+          "outputTokens": 12
+        }
+      }
+    }
+  ]
+}

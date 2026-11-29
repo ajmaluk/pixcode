@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-settings-scopes",
+  "spec": "./test/e2e/conversation-session/remote/configuration/conversation-session-r3-settings-scopes.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-settings-scopes.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-settings-scopes-title",
+      "description": "Title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the assertion"
+    },
+    {
+      "id": "r3-settings-scopes-main",
+      "description": "Fallback main turn (this case has no planned model messages; prevents future expansion from directly hitting the real upstream)",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The settings-scope assertion does not depend on model output"
+    }
+  ]
+}

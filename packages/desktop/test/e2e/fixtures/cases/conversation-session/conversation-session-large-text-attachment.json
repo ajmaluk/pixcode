@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-large-text-attachment",
+  "spec": "./test/e2e/conversation-session/attachments/conversation-session-large-text-attachment.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-large-text-attachment.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-large-text-attachment-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "large-text-only",
+      "description": "T18 only: first send of a large text attachment crossing a Chinese character at 4096 bytes.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the reply to isolate model randomness; the real file selection, Agent read, and provider request body are asserted by E2E, with no simulated attachment reads."
+    },
+    {
+      "id": "large-text-with-query",
+      "description": "T18 with-query: first send of a large text attachment crossing a Chinese character at 4096 bytes.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the reply to isolate model randomness; the real file selection, Agent read, and provider request body are asserted by E2E, with no simulated attachment reads."
+    },
+    {
+      "id": "large-text-gbk",
+      "description": "T18 gbk: GBK characters after an ASCII prefix cross the 4096-byte sampling boundary; after supplementary read, exclude UTF-8.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the reply to isolate model randomness; the real file selection, Agent read, and provider request body are asserted by E2E, with no simulated attachment reads."
+    }
+  ]
+}

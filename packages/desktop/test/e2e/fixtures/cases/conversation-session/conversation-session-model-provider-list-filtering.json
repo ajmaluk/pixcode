@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-provider-list-filtering",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-provider-list-filtering.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-provider-list-filtering.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "model-provider-list-filtering-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match the first-send business fixture."
+    },
+    {
+      "id": "model-provider-list-filtering-first-send",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is Provider/Model visibility filtering, the Built-in conflict member remaining selectable, and the request hitting this Provider's Effective Endpoint; the response only needs to complete reliably and contain the agreed text."
+    }
+  ]
+}

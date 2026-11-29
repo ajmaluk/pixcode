@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-message-image-gallery",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-message-image-gallery.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-message-image-gallery.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/message-image-gallery/*.svg",
+      "source": "created-by-spec",
+      "description": "MIG01-MIG05/MIG07 write four differently colored 1200x800 SVGs into the Agent workspace, verifying local fileService loading, grouping, navigation, and zoom."
+    },
+    {
+      "path": "${TMPDIR}/pixcode-e2e-message-image-gallery-*.svg",
+      "source": "created-by-spec",
+      "description": "MIG08 mocks desktop native Save As, then verifies the complete on-disk bytes of the current preview image and covers cancel without creating a file."
+    }
+  ],
+  "requests": [
+    {
+      "id": "message-image-gallery-title",
+      "description": "Fixed title response for the message image gallery case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of the image layout contract; it only keeps the sidecar from blocking the main message."
+    },
+    {
+      "id": "message-image-gallery-main",
+      "description": "Stably return three consecutive local Markdown images and one independent image separated by body text.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The image gallery layout needs deterministic adjacent Markdown blocks, alt text, and workspace-relative file paths; real model output is unstable."
+    }
+  ]
+}

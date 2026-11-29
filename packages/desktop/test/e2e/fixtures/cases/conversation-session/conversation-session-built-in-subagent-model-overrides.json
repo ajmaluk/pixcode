@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-built-in-subagent-model-overrides",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-built-in-subagent-model-overrides.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-built-in-subagent-model-overrides.json"
+  ],
+  "fileFixtures": [
+    {
+      "kind": "app-config",
+      "path": "~/.pixcode/v2/agents-state.json",
+      "description": "Before cold start, write the initial builtin model/effort values, verifying Settings correction, combined persistence, bootstrap injection, and the child provider-visible request.",
+      "source": "created-by-helper"
+    },
+    {
+      "kind": "app-config",
+      "path": "~/.pixcode/agents/e2e-reasoning-reviewer.md",
+      "description": "Write a custom agent with an illegal thoughtLevel, verifying save is blocked, model switch clears it, a legal value is persisted, and the cold-start child request.",
+      "source": "created-by-helper"
+    }
+  ],
+  "requests": [
+    {
+      "id": "built-in-subagent-model-overrides-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs a stable reply so title requests do not accidentally match business fixtures."
+    },
+    {
+      "id": "built-in-subagent-general-parent-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core verification point is that the Agent schema no longer declares model and extra historical parameters cannot override the built-in general-purpose profile; the parent request only needs to reliably trigger a legacy-shape Agent tool_use."
+    },
+    {
+      "id": "built-in-subagent-general-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The child request itself is this case's verification evidence; the response only needs to complete reliably and return the child-result token."
+    },
+    {
+      "id": "built-in-subagent-general-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final reply only proves the Agent tool_result is further consumed by the parent session and returns to idle."
+    },
+    {
+      "id": "built-in-subagent-model-overrides-cold-auto-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Process-level cold start restores the full parent session and triggers auto compact before the next round; the fixed summary keeps the sidecar from blocking the target path."
+    },
+    {
+      "id": "built-in-subagent-explore-parent-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core verification point is that the built-in Explore child request uses the override model and computes the tool surface from the effective model; the parent request only needs to reliably trigger an Agent tool_use."
+    },
+    {
+      "id": "built-in-subagent-explore-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The child request itself is this case's verification evidence; the response only needs to complete reliably and return the child-result token."
+    },
+    {
+      "id": "built-in-subagent-model-overrides-explore-auto-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The full E2E system prompt makes the Explore turn trigger auto compact again before consuming the child tool_result; the fixed summary preserves the current request semantics."
+    },
+    {
+      "id": "built-in-subagent-explore-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final reply only proves the Agent tool_result is further consumed by the parent session and returns to idle."
+    },
+    {
+      "id": "custom-subagent-reasoning-parent-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The parent request only needs to reliably trigger the custom agent saved in Settings; the core evidence comes from the later child provider request."
+    },
+    {
+      "id": "custom-subagent-reasoning-child",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The child request verifies that model and thoughtLevel in the custom Markdown actually enter the provider request after cold start."
+    },
+    {
+      "id": "custom-subagent-reasoning-parent-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final reply only proves the custom Agent tool_result is further consumed by the parent session and returns to idle."
+    }
+  ]
+}

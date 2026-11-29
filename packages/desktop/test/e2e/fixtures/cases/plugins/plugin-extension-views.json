@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "caseName": "plugin-extension-views",
+  "spec": "./test/e2e/plugins/extensions/plugin-extension-views.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/plugin-management/plugin-extension-views.json"
+  ],
+  "fileFixtures": [
+    "fixtures/fs/plugins/plugin-extension-views: plain JS extension plugins (helper-form context view, factory-form view) copied into the isolated HOME and loaded via plugins.dirs"
+  ],
+  "requests": [
+    {
+      "id": "plugin-extension-views-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "note": "Migrated from upstream-title-generic in provider-basic.json; the title is not asserted by this case.",
+      "syntheticReason": "Reuses the existing fixed title helper response; the title is not asserted by this case and matches on a dedicated prompt marker so background title requests do not consume the main business response."
+    },
+    {
+      "id": "plugin-extension-views-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "recorded-stream",
+      "note": "Migrated from upstream-slow-stream in provider-basic.json; the response content and chunking remain unchanged.",
+      "syntheticReason": "Reuses the existing fixed slow-stream sample to give stable timing for real extension generation-rate and view-state assertions; the 8, 16, and 24 second chunks and the 90 second end are kept and do not represent online model speed."
+    }
+  ]
+}

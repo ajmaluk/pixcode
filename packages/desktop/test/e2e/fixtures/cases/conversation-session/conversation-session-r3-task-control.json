@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-task-control",
+  "spec": "./test/e2e/conversation-session/remote/execution/conversation-session-r3-task-control.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-task-control.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-task-title",
+      "description": "Title helper response",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the assertion"
+    },
+    {
+      "id": "r3-task-slow-turn",
+      "description": "Keep the real running window until Stop interrupts, covering queue edit, delete, and resume; no relying on fixed durations and luck",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Keep a real running window until Stop interrupts it, covering queue edit, delete, and recovery without gambling on fixed durations"
+    },
+    {
+      "id": "r3-task-queued",
+      "description": "Normal reply after a queued item is consumed",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Queue consumption follows FIFO"
+    },
+    {
+      "id": "r3-task-permission-write",
+      "description": "Write tool triggers a remote permission request",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The permission block must be carried by a real blocking request"
+    },
+    {
+      "id": "r3-task-permission-final",
+      "description": "Final-state text after the tool result",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Terminal state"
+    },
+    {
+      "id": "r3-task-main-fallback",
+      "description": "Other requests in this case",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "First-send/follow-up normal reply"
+    }
+  ]
+}

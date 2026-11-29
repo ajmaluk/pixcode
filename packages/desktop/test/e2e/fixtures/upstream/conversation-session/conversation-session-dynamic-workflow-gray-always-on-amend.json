@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-amend",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-amend.test.ts",
+  "fixtures": [
+    {
+      "id": "dwa-title",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [],
+        "bodyIncludes": ["Generate a concise title", "E2E_DWA_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"msg_upstream_e2e_text\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Workflow amendment E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":128,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":12,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "dwa-subagent-prep",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "lastUserMessageIncludes": ["E2E_DWA_PREP"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "Items organized: one, two."
+      }
+    },
+    {
+      "id": "dwa-done",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "bodyIncludes": ["E2E_DWA_START", "toolu_dwa_amend"],
+        "lastUserMessageIncludes": ["<task-notification>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWA_DONE The amended workflow has completed."
+      }
+    },
+    {
+      "id": "dwa-hole-waiting",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "bodyIncludes": ["E2E_DWA_START"],
+        "lastUserMessageIncludes": ["<workflow-hole>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWA_WAITING The workflow is waiting for you to decide the next step."
+      }
+    },
+    {
+      "id": "dwa-skill",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwa_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWA_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwa_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwa-create",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwa_create"
+        ],
+        "bodyIncludes": ["E2E_DWA_START", "toolu_dwa_skill"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwa_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E amend workflow",
+            "script": "interface Next { note: string }\nphase(\"Prepare\");\nconst prep = await agent(\"Organizer\").ask(\"E2E_DWA_PREP List the items to process\");\nphase(\"Wait\");\nconst next = await hole<Next>(\"Wait for amendment\", \"Wait for the user to decide the next step\");\nreturn { prep, next };"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwa-retune",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwa_retune"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWA_RETUNE"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwa_retune",
+          "name": "AmendWorkflow",
+          "input": {
+            "run_id": "{{latestWorkflowRunId}}",
+            "max_concurrency": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "dwa-amend",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwa_amend"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWA_AMEND"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwa_amend",
+          "name": "AmendWorkflow",
+          "input": {
+            "run_id": "{{latestWorkflowRunId}}",
+            "script": "phase(\"Prepare\");\nconst prep = await agent(\"Organizer\").ask(\"E2E_DWA_PREP List the items to process\");\nphase(\"Wrap up\");\nreturn { prep, amended: true };"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwa-amended",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "bodyIncludes": ["E2E_DWA_START", "toolu_dwa_amend"],
+        "lastUserMessageExcludes": ["<task-notification>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWA_AMENDED Workflow amended with the new script."
+      }
+    },
+    {
+      "id": "dwa-retuned",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwa_amend"
+        ],
+        "bodyIncludes": ["E2E_DWA_START", "toolu_dwa_retune"],
+        "lastUserMessageExcludes": ["E2E_DWA_AMEND"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWA_RETUNED Concurrency changed to 2."
+      }
+    },
+    {
+      "id": "dwa-created",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow and the subagent replies; real workflow compilation, approval, running, gap notification, in-place concurrency adjustment, revision, and replacement are executed by the Agent, and run IDs are read from real gap notifications."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwa_retune",
+          "toolu_dwa_amend"
+        ],
+        "bodyIncludes": ["E2E_DWA_START", "toolu_dwa_create"],
+        "lastUserMessageExcludes": [
+          "<workflow-hole>",
+          "E2E_DWA_RETUNE",
+          "E2E_DWA_AMEND",
+          "<task-notification>"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWA_STARTED Workflow started."
+      }
+    }
+  ]
+}

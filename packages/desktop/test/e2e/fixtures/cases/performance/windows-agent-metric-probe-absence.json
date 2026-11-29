@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "caseName": "windows-agent-metric-probe-absence",
+  "spec": "./test/e2e/resource-manager/telemetry/windows-agent-metric-probe-absence.test.ts",
+  "providerRequestPolicy": "none",
+  "noProviderRequests": true,
+  "providerFixtures": [],
+  "fileFixtures": [
+    {
+      "kind": "cli-session-seed",
+      "path": "~/.pixcode/cli/db/db.sqlite",
+      "purpose": "Seeds interactive Agent history so the cold start goes through the real read-only Agent registration path."
+    },
+    {
+      "kind": "app-config-seed",
+      "path": "~/.pixcode/v2/tasks-index.sqlite",
+      "purpose": "Seeds the same task membership so the sidebar reads history through a real cold start."
+    }
+  ],
+  "requests": []
+}

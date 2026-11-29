@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-lookup",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-lookup.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-lookup.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwl-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-subagent-prep",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-subagent-check",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-seen",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-after-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-after-list",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-after-get",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-get-b-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-get-b",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-list-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-get-a-stopped",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-list-limited",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-list-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-amended",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-amend",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-peek-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-peek-get",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-peek-list",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-look-done",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-look-list",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-look-get",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    },
+    {
+      "id": "dwl-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/AmendWorkflow/ListWorkflowRuns/GetWorkflowRun and the subagent replies; real workflow compilation, approval, running, escalation parking, revision replacement, the journal read surface, and tool cards go through the product pipeline, and the case reads the run ID from the real run card and writes it into the prompt."
+    }
+  ]
+}

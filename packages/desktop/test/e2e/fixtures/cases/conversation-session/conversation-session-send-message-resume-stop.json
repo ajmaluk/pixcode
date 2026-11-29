@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-send-message-resume-stop",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-send-message-resume-stop.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-send-message-resume-stop.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "send-message-resume-stop-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Title generation is not part of SAT12 semantics; fix the response so hidden request retries do not block the main turn."
+    },
+    {
+      "id": "send-message-resume-stop-parent-agent",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Fix the foreground Agent launch so a live model cannot alter SAT12 preconditions."
+    },
+    {
+      "id": "send-message-resume-stop-foreground-child",
+      "kind": "subagent",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Stably form a terminal local agent that SendMessage can resume."
+    },
+    {
+      "id": "send-message-resume-stop-parent-foreground-idle",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Form a stable idle boundary before SendMessage so E2E can pin the original foreground identity."
+    },
+    {
+      "id": "send-message-resume-stop-parent-send-message",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Use the real agentId injected by replay to trigger terminal resume deterministically."
+    },
+    {
+      "id": "send-message-resume-stop-parent-idle",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the parent idle boundary after a successful SendMessage so a live model does not call TaskOutput extra."
+    },
+    {
+      "id": "send-message-resume-stop-stop-notification",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Provide the single completion barrier for the background completion-notification turn after Stop."
+    },
+    {
+      "id": "send-message-resume-stop-foreground-compact",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The E2E default model window compacts after the foreground tool result; a fixed summary preserves the identity needed by the second turn."
+    },
+    {
+      "id": "send-message-resume-stop-resume-pending-compact",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The SendMessage tool call/result sits in the compact preserved segment; the summary keeps only the current user request and the original agent identity."
+    },
+    {
+      "id": "send-message-resume-stop-resumed-compact",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The compact after the parent turn ends must preserve the real SendMessage success result so the Stop notification turn can continue."
+    },
+    {
+      "id": "send-message-resume-stop-child-bash",
+      "kind": "subagent",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the resumed child's running window to verify Stop is visible and cancellation is accepted."
+    }
+  ]
+}

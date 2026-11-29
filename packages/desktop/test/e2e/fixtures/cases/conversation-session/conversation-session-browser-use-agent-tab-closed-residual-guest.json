@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-browser-use-agent-tab-closed-residual-guest",
+  "spec": "./test/e2e/conversation-session/browser-use/conversation-session-browser-use-agent-tab-closed-residual-guest.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-browser-use-agent-tab-closed-residual-guest.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-agent-tab-ws-switch-title",
+      "description": "Asynchronous title response for the warm-up turn.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of this case's semantics; it only needs isolation from the Browser tool continuation."
+    },
+    {
+      "id": "upstream-agent-tab-ws-switch-warmup",
+      "description": "Warm-up turn: when the first turn is sent, the session's MCP may not be connected yet; the test decides whether to warm up one more turn (up to 5) based on whether the request already exposes the Browser Use tool.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first-round tool snapshot does not wait for MCP startup; warm-up is not part of this case's semantics."
+    },
+    {
+      "id": "upstream-agent-tab-ws-switch-open",
+      "description": "The Agent opens the fixture page with Browser Use and hands off; the tab stays Agent-owned.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably open a real Agent Browser Use tab so switching workspaces leaves a residual shell in another workspace, then verify that closing the tab does not leave a shell with an audible guest."
+    },
+    {
+      "id": "upstream-agent-tab-ws-switch-final",
+      "description": "End this turn normally after opening the page; the tab stays under the Agent.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Return the turn to idle, then switch workspace and archive tasks."
+    }
+  ]
+}

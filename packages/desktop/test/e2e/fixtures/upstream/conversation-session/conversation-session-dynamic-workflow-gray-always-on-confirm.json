@@ -1,0 +1,596 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-confirm",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-confirm.test.ts",
+  "fixtures": [
+    {
+      "id": "dwc-title",
+      "description": "Case-local title-generation response for each session's E2E_DWC_ first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Each session's E2E_DWC_ first send triggers the default title sidecar; fix the case-local title response and use a marker to isolate cross-case matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_DWC_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"dwc-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\": \\\"Workflow Confirm E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "dwc-run-notified",
+      "description": "The run completes after approval; closing text after the main agent reads <task-notification>.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "task-notification",
+        "source": "synthetic",
+        "syntheticReason": "The approved run is completed by the real engine and emits a real notification; replay fixes only the main agent's closing text after reading the notification."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"],
+        "lastUserMessageIncludes": ["<task-notification>"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "dwc-run-notified",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_DWC_NOTIFIED Workflow completed."
+        }
+      }
+    },
+    {
+      "id": "dwc-deny-skill",
+      "description": "DWC-01: load the workflow Skill first.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwc_deny_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWC_DENY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwc_deny_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwc-deny-create",
+      "description": "DWC-01: CreateWorkflow opens the confirmation dialog.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_DENY", "toolu_dwc_deny_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwc_deny_create"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwc_deny_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWC_DENY_RUN",
+            "script": "phase(\"Check\");\nreturn \"E2E_DWC_DENY_RESULT\";"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwc-deny-final",
+      "description": "DWC-01: after rejection, the model reads the unapproved result and returns final text.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_DENY", "toolu_dwc_deny_create"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "dwc-deny-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_DWC_DENY_DONE OK, not running it."
+        }
+      }
+    },
+    {
+      "id": "dwc-refine-skill",
+      "description": "DWC-02: load the workflow Skill first.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwc_refine_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWC_REFINE_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwc_refine_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwc-refine-create-1",
+      "description": "DWC-02: the first CreateWorkflow opens the confirmation dialog.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_REFINE_START", "toolu_dwc_refine_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwc_refine_create_1"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwc_refine_create_1",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWC_REFINE_RUN_1",
+            "script": "phase(\"Check\");\nreturn \"E2E_DWC_REFINE_1_RESULT\";"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwc-refine-create-2",
+      "description": "DWC-02: after reading the Refine feedback, the model revises and resubmits; the confirmation dialog appears again.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_REFINE_START", "toolu_dwc_refine_create_1"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwc_refine_create_2"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWC_REFINE_FEEDBACK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwc_refine_create_2",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWC_REFINE_RUN_2",
+            "script": "phase(\"Check\");\nreturn \"E2E_DWC_REFINE_2_RESULT\";"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwc-refine-final",
+      "description": "DWC-02: the revised dialog is rejected and final text is returned.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_REFINE_START", "toolu_dwc_refine_create_2"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "dwc-refine-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_DWC_REFINE_DONE OK, not running it."
+        }
+      }
+    },
+    {
+      "id": "dwc-session-skill",
+      "description": "DWC-03: load the workflow Skill first.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwc_session_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWC_SESSION_FIRST"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwc_session_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwc-session-create-1",
+      "description": "DWC-03: the first CreateWorkflow opens the confirmation dialog; the user chooses always allow for this session.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_SESSION_FIRST", "toolu_dwc_session_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwc_session_create_1"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwc_session_create_1",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWC_SESSION_RUN_1",
+            "script": "phase(\"Check\");\nreturn \"E2E_DWC_SESSION_1_RESULT\";"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwc-session-started-1",
+      "description": "DWC-03: text after the first run starts.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_SESSION_FIRST", "toolu_dwc_session_create_1"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_DWC_SESSION_AGAIN"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "dwc-session-started-1",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_DWC_SESSION_FIRST_STARTED Workflow started."
+        }
+      }
+    },
+    {
+      "id": "dwc-session-create-2",
+      "description": "DWC-03: the second CreateWorkflow in the same session does not show the dialog again.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_SESSION_FIRST", "toolu_dwc_session_create_1"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwc_session_create_2"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWC_SESSION_AGAIN"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwc_session_create_2",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWC_SESSION_RUN_2",
+            "script": "phase(\"Check\");\nreturn \"E2E_DWC_SESSION_2_RESULT\";"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwc-session-started-2",
+      "description": "DWC-03: text after the second run starts.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_SESSION_AGAIN", "toolu_dwc_session_create_2"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "dwc-session-started-2",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_DWC_SESSION_AGAIN_STARTED Workflow started."
+        }
+      }
+    },
+    {
+      "id": "dwc-session-new-skill",
+      "description": "DWC-03: the new session loads the workflow Skill first.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwc_session_new_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWC_SESSION_NEW"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwc_session_new_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwc-session-new-create",
+      "description": "DWC-03: CreateWorkflow in a new session; session authorization does not cross sessions, so the dialog appears again.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_SESSION_NEW", "toolu_dwc_session_new_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwc_session_new_create"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwc_session_new_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWC_SESSION_RUN_NEW",
+            "script": "phase(\"Check\");\nreturn \"E2E_DWC_SESSION_NEW_RESULT\";"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwc-session-new-final",
+      "description": "DWC-03: the new session's dialog is rejected and final text is returned.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_SESSION_NEW", "toolu_dwc_session_new_create"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "dwc-session-new-final",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_DWC_SESSION_NEW_DONE OK, not running it."
+        }
+      }
+    },
+    {
+      "id": "dwc-adjust-skill",
+      "description": "DWC-04: load the workflow Skill first.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwc_adjust_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWC_ADJUST"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwc_adjust_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwc-adjust-create",
+      "description": "DWC-04: CreateWorkflow without max_concurrency; the concurrency stepper in the dialog starts at the default.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_ADJUST", "toolu_dwc_adjust_skill"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "toolu_dwc_adjust_create"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwc_adjust_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E_DWC_ADJUST_RUN",
+            "script": "phase(\"Check\");\nreturn \"E2E_DWC_ADJUST_RESULT\";"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwc-adjust-started",
+      "description": "DWC-04: text after starting with the adjusted settings.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The confirmation dialog is opened only by the model calling CreateWorkflow; replay fixes only the Skill / CreateWorkflow model choices and closing text, while real Skill loading, compilation, the confirmation dialog, answers, run launch, and notifications all go through the product pipeline."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_DWC_ADJUST", "toolu_dwc_adjust_create"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "dwc-adjust-started",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "E2E_DWC_ADJUST_STARTED Workflow started."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,387 @@
+import { useBottomFollowingScroll } from "@/mentions/components/scrollMask.js";
+import { useContext, useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { BrainIcon, ChevronRightIcon } from "lucide-react";
+import { testId, TID_TOOL_SUMMARY_TRIGGER } from "@pixcode/shared/test-ids";
+import { cn } from "@/components/lib/utils.js";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible.js";
+import { QueuedSummaryContent } from "@/ToolCallBlocks/QueuedSummaryContent.js";
+
+import {
+  SummaryIconOnlyContext,
+  SummaryPreviewContext,
+  SummaryGroupBoundaryContext,
+} from "@/v4/conversationRowContext.js";
+
+export interface ToolSummaryAction {
+  ariaLabel: string;
+  onActivate: () => void;
+  testId?: string;
+}
+
+export function handleToolSummaryActionKeyDown(
+  event: Pick<KeyboardEvent<HTMLDivElement>, "key" | "preventDefault">,
+  onActivate: () => void,
+): boolean {
+  if (event.key !== "Enter" && event.key !== " ") {
+    return false;
+  }
+
+  event.preventDefault();
+  onActivate();
+  return true;
+}
+
+interface ToolSummaryRowProps {
+  action?: ToolSummaryAction;
+  animateContent: boolean;
+  canToggle: boolean;
+  contentKey: string;
+  contentRefreshVersion?: string;
+  diffCount?: ReactNode;
+  disableContentAnimation: boolean;
+  forceOpen: boolean;
+  icon: ReactNode;
+  isExpanded: boolean;
+  kindDetail?: ReactNode;
+  kindLabel: ReactNode;
+  kindLabelClassName: string;
+  primaryText: ReactNode;
+  prioritizePrimaryText?: boolean;
+  secondaryText?: ReactNode;
+  showIcon: boolean;
+  sourceLabel?: ReactNode;
+  statusNode?: ReactNode;
+  title?: string;
+  toggleAriaLabel: string;
+  toolId: string;
+}
+
+function SummaryLeadingContent({
+  icon,
+  kindDetail,
+  kindLabel,
+  kindLabelClassName,
+  showIcon,
+  sourceLabel,
+  prioritizePrimaryText,
+}: Pick<
+  ToolSummaryRowProps,
+  | "icon"
+  | "kindDetail"
+  | "kindLabel"
+  | "kindLabelClassName"
+  | "prioritizePrimaryText"
+  | "showIcon"
+  | "sourceLabel"
+>) {
+  // The collapsed unclosed group header reuses the completed tool summary, and the sweep expression grouping continues without overwriting the tool status.
+  const preview = useContext(SummaryPreviewContext);
+  return (
+    <>
+      {/* The icon slot directly has the hover color to avoid the global SVG selector and the fixed color class of the icon itself from overwriting each other. */}
+      {showIcon ? (
+        <span
+          data-summary-leading-icon
+          className="shrink-0 text-foreground-subtle [&_svg]:text-foreground-subtle group-hover/tool-summary:text-foreground group-hover/tool-summary:[&_svg]:text-foreground"
+        >
+          {icon}
+        </span>
+      ) : null}
+      {kindLabel != null && kindLabel !== false && kindLabel !== "" ? (
+        <span
+          className={cn(
+            "tool-summary-kind-label",
+            kindLabelClassName,
+            preview && "animated-gradient-text animated-gradient-text-foreground",
+            prioritizePrimaryText && "@max-[360px]/conversation:hidden",
+          )}
+        >
+          {kindLabel}
+        </span>
+      ) : null}
+      {kindDetail ? <span className="min-w-0 shrink-0">{kindDetail}</span> : null}
+      {sourceLabel ? (
+        <span
+          className={cn(
+            "shrink-0 rounded border border-border bg-background-alt px-1.5 py-0.5 text-ui-xs leading-none text-foreground-subtlest",
+            prioritizePrimaryText && "@max-[360px]/conversation:hidden",
+          )}
+        >
+          {sourceLabel}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+function SummaryContent({
+  animateContent,
+  contentKey,
+  contentRefreshVersion,
+  diffCount,
+  disableContentAnimation,
+  isExpanded,
+  primaryText,
+  prioritizePrimaryText,
+  secondaryText,
+  statusNode,
+}: Pick<
+  ToolSummaryRowProps,
+  | "animateContent"
+  | "contentKey"
+  | "contentRefreshVersion"
+  | "diffCount"
+  | "disableContentAnimation"
+  | "isExpanded"
+  | "primaryText"
+  | "prioritizePrimaryText"
+  | "secondaryText"
+  | "statusNode"
+>) {
+  const hasSummaryContent = [primaryText, secondaryText, diffCount, statusNode].some(
+    (node) => node != null && node !== false && node !== "",
+  );
+
+  // The expanded state may automatically clear the summary, but if an empty flex container is rendered, the gap in the title row will
+  // It will be counted twice between "Category-Empty Container-Arrow", visually forming an unusually large blank space.
+  if (!hasSummaryContent) {
+    return null;
+  }
+
+  // Summary fields are uniformly separated by gaps, no decorative punctuation is inserted, and tool or user text is not rewritten.
+  return (
+    <div
+      className={cn(
+        "tool-summary-content min-w-0 flex max-w-full items-center gap-2 font-normal text-foreground-subtle",
+        prioritizePrimaryText && "flex-1 overflow-hidden",
+      )}
+    >
+      <QueuedSummaryContent
+        contentKey={contentKey}
+        contentRefreshVersion={contentRefreshVersion}
+        primaryText={primaryText}
+        secondaryText={secondaryText}
+        trailingText={diffCount}
+        enabled={animateContent && !isExpanded}
+        disableAnimation={disableContentAnimation}
+      />
+      {statusNode}
+    </div>
+  );
+}
+
+export function ToolSummaryRow(props: ToolSummaryRowProps) {
+  const preview = useContext(SummaryPreviewContext);
+  const { action, canToggle, forceOpen, isExpanded, title, toggleAriaLabel, toolId } = props;
+  const sharedContent = (
+    <>
+      <SummaryLeadingContent {...props} />
+      <SummaryContent {...props} />
+    </>
+  );
+
+  if (preview) {
+    return (
+      <div className="summary-hover-text group/tool-summary flex min-w-0 max-w-full items-center gap-2 text-ui-base">
+        {sharedContent}
+      </div>
+    );
+  }
+
+  if (action) {
+    return (
+      <div
+        data-testid={action.testId ?? testId(TID_TOOL_SUMMARY_TRIGGER, toolId)}
+        role="button"
+        tabIndex={0}
+        aria-label={action.ariaLabel}
+        onClick={action.onActivate}
+        onKeyDown={(event) => handleToolSummaryActionKeyDown(event, action.onActivate)}
+        className="summary-hover-text group/tool-summary inline-flex max-w-full cursor-pointer items-center gap-2 self-start text-left text-ui-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused"
+        title={title}
+      >
+        {sharedContent}
+      </div>
+    );
+  }
+
+  if (canToggle) {
+    return (
+      <CollapsibleTrigger asChild>
+        <div
+          data-testid={testId(TID_TOOL_SUMMARY_TRIGGER, toolId)}
+          role="button"
+          tabIndex={0}
+          aria-expanded={isExpanded}
+          aria-label={toggleAriaLabel}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" && event.key !== " ") {
+              return;
+            }
+
+            // The summary may contain a file preview button, so the entire line cannot be wrapped with a full-width button.
+            // Keep the div trigger and complete the expansion capabilities of Enter/Space here.
+            event.preventDefault();
+            event.currentTarget.click();
+          }}
+          className="summary-hover-text group/tool-summary inline-flex max-w-full cursor-pointer items-center gap-2 self-start text-left text-ui-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused"
+          title={title}
+        >
+          {sharedContent}
+          <ChevronRightIcon
+            data-summary-chevron
+            aria-hidden
+            className={cn(
+              "size-4 text-foreground-subtlest opacity-0 transition-transform transition-opacity duration-200 ease-out will-change-transform group-hover/tool-summary:opacity-100 shrink-0",
+              isExpanded ? "rotate-90 opacity-100" : "rotate-0",
+              forceOpen && "opacity-100",
+            )}
+          />
+        </div>
+      </CollapsibleTrigger>
+    );
+  }
+
+  return (
+    <div
+      data-testid={testId(TID_TOOL_SUMMARY_TRIGGER, toolId)}
+      className="summary-hover-text group/tool-summary cursor-default flex w-full items-center gap-2 text-left text-ui-base transition-colors focus-visible:outline-none"
+      title={title}
+    >
+      {sharedContent}
+    </div>
+  );
+}
+
+/** Grouping only holds the expanded state; the full summary continues to be provided by the original row renderer, avoiding duplication of tool copy and state rules. */
+export function ConsecutiveSummaryGroup({
+  summary,
+  children,
+  contentKey,
+  refreshVersion,
+  statistics,
+  statisticsIcon,
+  collapsedStatistics,
+  lastRowId,
+  hasActiveItem,
+}: {
+  summary: ReactNode;
+  children: ReactNode;
+  contentKey: string;
+  refreshVersion: unknown;
+  statistics: string;
+  statisticsIcon?: ReactNode;
+  collapsedStatistics?: ReactNode;
+  lastRowId: number;
+  hasActiveItem: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const contentId = useId();
+  const scroll = useBottomFollowingScroll(open, children);
+  const boundary = useContext(SummaryGroupBoundaryContext);
+  // The temporary end of all tools does not mean that the structure is closed; only the entire tail group can continue to roll, and the subsequent boundary immediately closes the front group.
+  const groupRunning = boundary.taskRunning && boundary.tailRowId === lastRowId;
+  return (
+    <Collapsible
+      open={open}
+      onOpenChange={setOpen}
+      className="min-w-0"
+      data-consecutive-summary-group
+      data-group-running={groupRunning}
+    >
+      {/* Use block-level flex to avoid inline-flex's baseline gaps from raising the statistics group header. */}
+      <CollapsibleTrigger asChild>
+        <div
+          role="button"
+          tabIndex={0}
+          aria-expanded={open}
+          aria-controls={contentId}
+          data-summary-group-trigger
+          aria-label={statistics}
+          onKeyDown={(event) =>
+            handleToolSummaryActionKeyDown(event, () => setOpen((value) => !value))
+          }
+          className="summary-hover-text group/tool-summary flex w-fit max-w-full min-w-0 cursor-pointer items-center gap-2 text-ui-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused"
+        >
+          {/* Inactive items are just tool gaps; the end summary is retained when collapsed, and statistics are switched after the structure is closed. */}
+          {open || !groupRunning ? (
+            <>
+              <span
+                data-summary-group-icon
+                className="flex size-4 shrink-0 items-center justify-center text-foreground-subtle group-hover/tool-summary:text-foreground [&_svg]:size-4 [&_svg]:text-current"
+              >
+                <SummaryPreviewContext.Provider value={true}>
+                  <SummaryIconOnlyContext.Provider value={true}>
+                    {statisticsIcon ?? <BrainIcon className="size-4" />}
+                  </SummaryIconOnlyContext.Provider>
+                </SummaryPreviewContext.Provider>
+              </span>
+              <span
+                // Statistical text is allowed to shrink but not wrap, preventing narrow screen group headers from increasing in height and squeezing icons and arrows.
+                className={cn(
+                  "min-w-0 truncate text-foreground-subtle",
+                  groupRunning &&
+                    !hasActiveItem &&
+                    "animated-gradient-text animated-gradient-text-foreground",
+                )}
+                data-summary-group-statistics
+                title={statistics}
+              >
+                {open ? statistics : (collapsedStatistics ?? statistics)}
+              </span>
+            </>
+          ) : (
+            <div
+              className="pointer-events-none flex min-w-0 items-center [&_button]:pointer-events-none"
+              inert
+            >
+              {/* The tumbling component is inline-flex, and there will be more gaps in the inline baseline of the block container, causing up and down jitters when switching statistics. */}
+              <SummaryPreviewContext.Provider value={true}>
+                <QueuedSummaryContent
+                  contentKey={contentKey}
+                  contentRefreshVersion={refreshVersion}
+                  primaryText={summary}
+                  enabled={groupRunning}
+                />
+              </SummaryPreviewContext.Provider>
+            </div>
+          )}
+          <ChevronRightIcon
+            data-summary-chevron
+            aria-hidden
+            className={cn(
+              "size-4 shrink-0 text-foreground-subtlest opacity-0 transition-transform transition-opacity group-hover/tool-summary:opacity-100 group-focus-visible/tool-summary:opacity-100",
+              open && "rotate-90",
+            )}
+          />
+        </div>
+      </CollapsibleTrigger>
+      {/* Conditional uninstallation will skip the collapsing animation and let the Presence of the shared Collapsible manage the life cycle. */}
+      <CollapsibleContent id={contentId}>
+        <div
+          ref={scroll.scrollRef}
+          data-summary-group-scroll
+          data-scroll-mask={scroll.maskData}
+          onScroll={scroll.onScroll}
+          style={scroll.maskStyle}
+          // contain will truncate the scroll chain at the edge of short content and long content; retain native delivery and allow the outer layer to be scrolled when there is no scroll space in the group.
+          className="mt-2 max-h-[calc(16lh+30*var(--spacing))] overflow-y-auto text-ui-base"
+        >
+          <div
+            ref={scroll.contentRef}
+            // The solid border plus 14px padding is only 23px, and the sub-text will be shifted to the left; the wire does not occupy the layout, and 8px + 16px is strictly aligned with the group header text.
+            // Thinking within the group that the original wires and indentations will overlap a second layer of boundaries; the grouping will provide unified wires, align the text with the title, and tighten the space between the title and the body of the text.
+            className="relative ml-2 flex flex-col gap-2 pl-4 before:absolute before:inset-y-0 before:left-0 before:border-l before:border-border [&_[data-summary-leading-icon]]:hidden [&_[data-reasoning-content]>div>div]:pt-1 [&_[data-reasoning-scroll-mask]]:ml-0 [&_[data-reasoning-scroll-mask]]:border-l-0 [&_[data-reasoning-scroll-mask]]:pl-0"
+            data-conversation-work-items="group"
+          >
+            {children}
+          </div>
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}

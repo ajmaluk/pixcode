@@ -1,0 +1,146 @@
+import { collectDiagnostics, createWorkflowProgram } from "../compiler/compile.js";
+import type { CompileDiagnostic } from "../compiler/compile.js";
+import { collectSites } from "./sites.js";
+import { collectFacadeMisuse } from "./facade-misuse.js";
+import { collectWorldRunCommands } from "./world-run.js";
+import { collectArtifactDeclarations, type DeclaredArtifact } from "./artifacts.js";
+import { collectPhaseMarkerDiagnostics } from "./phases.js";
+import { collectHoleDiagnostics } from "./hole-sites.js";
+import { collectDuplicateActorNames, FANOUT_ACTOR_NAME_CODE } from "./actor-names.js";
+import { collectActorBudgetDiagnostics } from "./actor-budgets.js";
+import { collectActorModels, type ModelReference } from "./actor-models.js";
+import { interpret } from "./interpret.js";
+import { projectSiteGraph } from "./graph.js";
+import { projectCausalityGraph, type CausalityGraph } from "./causality-graph.js";
+import { projectControlFlow, type ControlFlowGraph } from "./flow-graph.js";
+import { projectHandoffGraph, type HandoffGraph } from "./handoff-graph.js";
+import type { AnalysisCore } from "./core.js";
+import type { SiteGraph } from "./types.js";
+
+/**
+ * Result of analyzing a workflow script: the same diagnostics `compileWorkflowScript`
+ * produces, plus the analysis core and its two projected views.
+ *
+ * `ok` means "submittable": any diagnostic clears it. The core and the graphs are present
+ * whenever the script was analyzable at all, which is *almost* the same thing — the one
+ * diagnostic that leaves them in place is {@link FANOUT_ACTOR_NAME_CODE} (a static actor
+ * name inside a fan-out). That clause describes a **run-time** failure, not something that
+ * stops the analysis: the shape is perfectly analyzable, and withholding the graph would
+ * hide the picture exactly when the author needs it to see which fan-out to fix. So:
+ * graphs present ⟸ ok, but not the converse.
+ */
+export interface AnalyzeResult {
+  diagnostics: CompileDiagnostic[];
+  ok: boolean;
+  /**
+   * The all-in-one analysis artifact: taint
+   * facts + temporal trace, position-free. `graph` and `causality` are pure projections
+   * of it — deriving them again later needs the core only, never the script.
+   */
+  core?: AnalysisCore;
+  graph?: SiteGraph;
+  /** The presentation-level happens-before view. */
+  causality?: CausalityGraph;
+  /** Where execution can go next, per occurrence and per phase. */
+  flow?: ControlFlowGraph;
+  /** Who takes part in each phase and who hands off to whom. */
+  handoff?: HandoffGraph;
+  /**
+   * **User interface product** declared by the script: `[{id, kind}]`, remove duplicates and press id
+   * Sort. Compiled products of the same family as world.run's command set - you can tell what this workflow will produce before running it.
+   * Unlike the graph, it is given as usual when the diagnostic is non-null (the fact that it is read directly from the site table and does not rely on interpretation).
+   */
+  declaredArtifacts: DeclaredArtifact[];
+  /**
+   * One entry for each model name that the script can hand to a subagent (docs/dynamic-workflow/authoring.md "Choosing a
+   * model per subagent"). The launch tool parses them against the host's model directory before confirming windows
+   * (docs/dynamic-workflow/launch.md "Models the script names"). Same as `declaredArtifacts`:
+   * Compiled to an empty array, authoring diagnostics are given as usual when present.
+   */
+  modelReferences: ModelReference[];
+}
+
+/**
+ * Typecheck a workflow script and, when clean, interpret it. The pipeline is
+ * createWorkflowProgram -> collectSites (the site-table substrate) -> interpret (the
+ * fused taint-fixpoint + temporal walk, minting the {@link AnalysisCore}) ->
+ * projectSiteGraph / projectCausalityGraph (pure projections of the core).
+ *
+ * Between the site table and the interpretation runs the facade-siting check
+ * ({@link collectFacadeMisuse}): a facade callable that escapes into value space has
+ * no site, so the graph cannot represent it. Its diagnostics are surfaced exactly like
+ * typechecker diagnostics — `ok: false`, graphs withheld.
+ */
+export function analyzeWorkflowScript(scriptText: string): AnalyzeResult {
+  const workflow = createWorkflowProgram(scriptText);
+  const diagnostics = collectDiagnostics(workflow.program);
+  // When compilation fails and /facade escapes, even the site table cannot be trusted, so the artifact list can only be empty
+  // (default rather than absent: readers always get an array and never have to distinguish "no artifact" from "unable to analyze").
+  if (diagnostics.length > 0) {
+    return { declaredArtifacts: [], diagnostics, modelReferences: [], ok: false };
+  }
+
+  const table = collectSites(workflow);
+  const misuse = collectFacadeMisuse(workflow, table);
+  if (misuse.length > 0) {
+    return { declaredArtifacts: [], diagnostics: misuse, modelReferences: [], ok: false };
+  }
+
+  // world.run literal cmd check and misuse: a runtime command has no demonstrable authorization
+  // Object (the command set displayed in the confirmation window is closed at compile time), so it is the same as "facade call must have a site"
+  // The kind of errors that are taught during compilation. Same for phase tag: non-literal
+  // Neither names nor non-sentence position markers have anything to refer to.
+  // Literal actor has the same name: the main entrance of the rule is at runtime (DuplicateActorName of engine createActor),
+  // This trip just moves the part that can be seen through the literal to the cheaper side.
+  // Apply three times together - the author can see everything that needs to be changed in one go.
+  const worldRun = collectWorldRunCommands(workflow, table);
+  // The compile-time rules of the product are the same: id is a compile-time literal, and the label points to a
+  // Declared presets and the same ID do not span two types of members - all three are of the "it is better to teach and rewrite now than explode during runtime" category.
+  const artifacts = collectArtifactDeclarations(workflow, table);
+  // Closure of subagent model name collection (9010): A model name formed during runtime cannot be parsed before the confirmation window.
+  // The displayed object (docs/dynamic-workflow/authoring.md "Choosing a model per subagent").
+  const models = collectActorModels(workflow, table);
+  const authoring = [
+    ...worldRun.diagnostics,
+    ...artifacts.diagnostics,
+    ...models.diagnostics,
+    // Subagent Tool Budget (9013): The script in the confirmation window indicates how many times each subagent can be searched
+    // (docs/dynamic-workflow/authoring.md "A subagent's search budget").
+    ...collectActorBudgetDiagnostics(workflow, table),
+    ...collectPhaseMarkerDiagnostics(workflow, table),
+    // Blank compile-time rules (9012) share the same seat (docs/dynamic-workflow/authoring.md "Holes").
+    ...collectHoleDiagnostics(workflow, table),
+    ...collectDuplicateActorNames(workflow, table),
+  ];
+  // The static actor name (9006) in fan-out is the only one in this batch that does not include the picture below: it says that the script is running
+  // will hit DuplicateActorName instead of "this code cannot be analyzed" - the shape itself is completely analyzable, and deducting the image will only
+  // Take the picture away when the author most needs to see which fan-out the picture is targeting. It clears `ok` as usual (the commit is still blocked).
+  // Incidental benefit: The analysis corpus can also pin down the graphic product in the form of "static name in fan-out", otherwise a blockage will block the way.
+  // Compile-time diagnostics can render its own shape inexpressible in the corpus.
+  const withholding = authoring.filter((d) => d.code !== FANOUT_ACTOR_NAME_CODE);
+  if (withholding.length > 0) {
+    return {
+      declaredArtifacts: artifacts.declaredArtifacts,
+      diagnostics: authoring,
+      modelReferences: models.references,
+      ok: false,
+    };
+  }
+
+  // One interpretation feeds everything: the core carries the taint facts AND the
+  // temporal trace, and both graphs project off it without touching the AST again.
+  const core = interpret(workflow, table);
+  const graph = projectSiteGraph(core);
+  const causality = projectCausalityGraph(core, graph);
+  return {
+    causality,
+    core,
+    declaredArtifacts: artifacts.declaredArtifacts,
+    diagnostics: authoring,
+    flow: projectControlFlow(core),
+    graph,
+    handoff: projectHandoffGraph(core, causality, graph),
+    modelReferences: models.references,
+    ok: authoring.length === 0,
+  };
+}

@@ -1,0 +1,6 @@
+phase phase#1
+participant phase#1:actor#1 "Surveyor" steps=ask#1
+participant phase#1:main steps=hole#0c74657b
+phase phase#2
+participant phase#2:actor#2 "Executor" steps=ask#2
+handoff phase#1:actor#1 -> phase#1:main types="Survey"

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-fetch-failed",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-fetch-failed.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-fetch-failed.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwg24-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand provisioning on request failure, tool surface registration, and /workflow activation all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwg24-f1",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand provisioning on request failure, tool surface registration, and /workflow activation all go through the product pipeline, and the assertions read the real model requests sent."
+    },
+    {
+      "id": "dwg24-f2",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix each round's model answers; onDemand provisioning on request failure, tool surface registration, and /workflow activation all go through the product pipeline, and the assertions read the real model requests sent."
+    }
+  ]
+}

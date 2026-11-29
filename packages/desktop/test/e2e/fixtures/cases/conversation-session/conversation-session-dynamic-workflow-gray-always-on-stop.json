@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-stop",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-stop.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-dynamic-workflow-gray-always-on-stop.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "dwx-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, user stop, and stop notification are executed by the Agent."
+    },
+    {
+      "id": "dwx-skill",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, user stop, and stop notification are executed by the Agent."
+    },
+    {
+      "id": "dwx-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, user stop, and stop notification are executed by the Agent."
+    },
+    {
+      "id": "dwx-created",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, user stop, and stop notification are executed by the Agent."
+    },
+    {
+      "id": "dwx-stopped-notified",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, user stop, and stop notification are executed by the Agent."
+    },
+    {
+      "id": "dwx-after",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the model choices for Skill/CreateWorkflow and the notification replies; real workflow compilation, approval, running, user stop, and stop notification are executed by the Agent."
+    }
+  ]
+}

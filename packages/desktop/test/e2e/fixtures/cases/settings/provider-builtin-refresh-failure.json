@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "caseName": "provider-builtin-refresh-failure",
+  "spec": "./test/e2e/settings/providers/provider-builtin-refresh-failure.test.ts",
+  "providerFixtures": [],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "E2E_BUILTIN_REFRESH_FAILURE_CONTROL",
+      "kind": "synthetic",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The local control plane returns an invalid HTTP download URL and the real downloader rejects it; plan identity reuses the local account control plane with no real account or paid model requests."
+    }
+  ]
+}

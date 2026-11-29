@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-composer-settlement",
+  "spec": "./test/e2e/conversation-session/composer/conversation-session-composer-settlement.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-composer-settlement.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-composer-settlement-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "composer-settlement",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Only control the order of the real send RPC and queries to verify draft settlement and the placeholder; fixed model responses complete the real session."
+    }
+  ]
+}

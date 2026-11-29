@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-queue-edit-freeze",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-queue-edit-freeze.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-queue-edit-freeze.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-queue-edit-freeze-title",
+      "description": "Case-local title-generation response for the E2E_QEF_ first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_QEF_'s first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic."
+    },
+    {
+      "id": "qef-slow-g",
+      "description": "Slow stream for the first B09h/B09i/B09o round, keeping the queue present.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The editing state needs a running window; the test releases it explicitly after UI actions and assertions, without changing the product clock."
+    },
+    {
+      "id": "qef-a",
+      "description": "Queue items before the frozen item are consumed normally in B09h.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the FIFO before the frozen item is unaffected."
+    },
+    {
+      "id": "qef-c",
+      "description": "After the frozen item edit is submitted in B09o, consumption follows the new configuration.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The request body asserts the model written back by editQueueItem; applying it to the queued message requires D to still be queued, released explicitly by the test without changing the product clock."
+    },
+    {
+      "id": "qef-d",
+      "description": "The queue item after the frozen item is consumed after unlock in B09h.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove D waits during the freeze and is consumed in order after unlock."
+    },
+    {
+      "id": "qef-slow-j",
+      "description": "Slow-stream window for a refresh releasing the lock in B09k.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The editing state needs a running window; the test releases it explicitly after UI actions and assertions, without changing the product clock."
+    },
+    {
+      "id": "qef-j",
+      "description": "Queue items are consumed normally after the refresh releases the lock in B09k.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the lock is released after the initiator refreshes."
+    }
+  ]
+}

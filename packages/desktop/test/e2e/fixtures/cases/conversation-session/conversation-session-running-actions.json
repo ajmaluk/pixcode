@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-running-actions",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-running-actions.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-running-actions.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "Read-only tool input file written by prepareConversationE2E, used to build completed assistant + tool_result history."
+    }
+  ],
+  "requests": [
+    {
+      "id": "conversation-session-running-actions-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar lacks a response; register a fixed title explicitly for this case to avoid relying on legacy fixtures or triggering background network retries."
+    },
+    {
+      "id": "upstream-conversation-readonly-running-actions-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response only needs to stably produce completed assistant history for later running fork/edit guard assertions."
+    },
+    {
+      "id": "upstream-conversation-running-actions-active-slow-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "This case asserts fork/edit entry state while running and needs a controllable streaming window; a real model may finish too quickly."
+    },
+    {
+      "id": "upstream-conversation-readonly-tool-call",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The read-only tool first stage builds stable tool_use/tool_result history; tool behavior is determined by the local file fixture and does not depend on real model selection."
+    }
+  ]
+}

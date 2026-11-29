@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-refresh-permission",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-v4-refresh-permission.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-refresh-permission.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-v4-refresh-permission/write-output.txt",
+      "source": "created-by-provider-tool",
+      "description": "The spec creates the parent directory; after refresh, approve the fixture-driven Bash redirect and create the target file."
+    }
+  ],
+  "requests": [
+    {
+      "id": "v4-refresh-permission-title",
+      "description": "Case-local title-generation response for the E2E_V4_REFRESH_PERM first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_REFRESH_PERM's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-refresh-permission-write-call",
+      "description": "Refresh recovery x permission suspension: Bash redirect exact tool_use triggers the permission popup and the renderer refreshes.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "redirect forces an exact suggestion, reliably verifying scope and response before and after refresh."
+    },
+    {
+      "id": "v4-refresh-permission-final",
+      "description": "Refresh recovery x permission suspension: after approval the tool_result feeds back -> final text.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "After refresh, approval still routes back to the CLI broker deferred, the tool executes, and the turn closes."
+    },
+    {
+      "id": "v4-refresh-permission-repeat-call",
+      "description": "Repeat the exact same Bash exact command after refresh.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify allowAlways updates are persisted and the v4 optionId mapping is not lost."
+    },
+    {
+      "id": "v4-refresh-permission-repeat-final",
+      "description": "Final state after the repeated exact command is automatically allowed.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Close stably without a second permission dialog."
+    }
+  ]
+}

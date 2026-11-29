@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ask-user-question-auto-resolution-setting",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-ask-user-question-auto-resolution-setting.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ask-user-question-auto-resolution-setting.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-ask-user-question-auto-resolution-setting-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-ask-auto-resolution-setting-first-controlled-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Reliably create the GUI window for disabling the setting while the timer runs, avoiding real model tool-choice and speed variance."
+    },
+    {
+      "id": "upstream-ask-auto-resolution-setting-first-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove reopening settings does not retroactively restore the old question's deadline."
+    },
+    {
+      "id": "upstream-ask-auto-resolution-setting-second-controlled-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Reliably prove that re-enabling affects only AskUserQuestions registered afterward."
+    },
+    {
+      "id": "upstream-ask-auto-resolution-setting-second-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final reply only proves the newly registered question restores the five-minute rule; detailed timing is covered by the fake-clock unit test."
+    }
+  ]
+}

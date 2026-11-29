@@ -1,0 +1,7 @@
+{
+  "caseId": "BOT-E2E-RD-01",
+  "classification": "synthetic",
+  "timing": "fast-text",
+  "syntheticReason": "Needs the same provider message ID to enter business processing again outside the in-memory deduplication window, simulating redelivery after an uncommitted cursor. Real channels cannot reliably produce this redelivery, and the task service stand-in records only the sendText commandId.",
+  "promptMarker": "E2E_BOT_PRIVATE_REDELIVERY"
+}

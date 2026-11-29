@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-git-review-entry",
+  "spec": "./test/e2e/conversation-session/projects/conversation-session-git-review-entry.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-git-review-entry.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-git-review-entry/status-panel-review.txt",
+      "source": "created-by-spec",
+      "description": "beforeSession case setup creates untracked files, driving the status panel Git Changes entry and unstaged review data."
+    }
+  ],
+  "requests": [
+    {
+      "id": "git-turn-refresh",
+      "description": "Whole-turn completion triggers Git refresh.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Write the file before the round completes to verify the completion event refreshes Git immediately without depending on the watcher's 60-second debounce."
+    }
+  ]
+}

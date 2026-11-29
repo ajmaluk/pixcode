@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-output-token-preflight",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-output-token-preflight.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-output-token-preflight.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "model-output-token-preflight-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of budget policy semantics; it only needs to avoid disturbing main requests and Compact matching."
+    },
+    {
+      "id": "otb08-history",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first round only builds the history Auto Compact needs and confirms preflight-v1 still sends 64K at low usage."
+    },
+    {
+      "id": "otb08-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The controlled 94K usage proves the 94K threshold for 128K context, 21K reserve, and 13K buffer."
+    },
+    {
+      "id": "otb08-auto-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The successful summary request body and the compact.auto.started log together verify preflight-v1's reserve and summary budget."
+    },
+    {
+      "id": "otb08-post-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify Compact clears the old usage anchor and the preflight cap is not persisted into later model steps."
+    },
+    {
+      "id": "otb09-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix provider base at 1; provider usage already covers the previous assistant, and the shared /3 estimator plus the exactly sized next-round message reliably yields estimatedCurrentUsage=85,329."
+    },
+    {
+      "id": "otb09-exact-cap",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The request body is end-to-end evidence of the preflight formula under the shared /3 estimator: 128,000 - 85,329 - 1,000 = 41,671."
+    },
+    {
+      "id": "otb10-history",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first round only satisfies the existing reactive compact history precondition."
+    },
+    {
+      "id": "otb10-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Controlled usage reliably proves the request was trimmed before the error occurred instead of sending the 64K baseline directly."
+    },
+    {
+      "id": "otb10-capped-context-error",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "immediate-error",
+      "syntheticReason": "The failure only enters the project's existing reactive compact; this requirement neither adds nor modifies error-recognition corpora."
+    },
+    {
+      "id": "otb10-reactive-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify a capped failure produces no reduction retry and goes directly into the existing reactive compact summary."
+    },
+    {
+      "id": "otb10-post-reactive-compact",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The successful request proves the trimmed value was not persisted; together with the first error model-io it makes exactly two main requests."
+    }
+  ]
+}

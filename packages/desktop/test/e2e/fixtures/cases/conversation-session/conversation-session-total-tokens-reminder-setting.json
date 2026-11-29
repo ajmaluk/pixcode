@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-total-tokens-reminder-setting",
+  "spec": "./test/e2e/conversation-session/goals/conversation-session-total-tokens-reminder-setting.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-total-tokens-reminder-setting.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "tt-title-k-a",
+      "description": "Deterministic title response for the first send of a.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first send triggers the title sidecar asynchronously; isolate it with the first-turn marker and fix the title response."
+    },
+    {
+      "id": "tt-k1",
+      "description": "First request after A's toggle is enabled: Read, usage 1000/5.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts the token-budget line and countdown reminder."
+    },
+    {
+      "id": "tt-k2",
+      "description": "After A's tool batch: text closing, usage 1100/2.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts the token-budget line and countdown reminder."
+    },
+    {
+      "id": "tt-k3",
+      "description": "Next round after A's toggle is disabled: Read, usage 2000/5.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts the token-budget line and countdown reminder."
+    },
+    {
+      "id": "tt-k4",
+      "description": "After A's second tool batch: text closing, usage 2100/2.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts the token-budget line and countdown reminder."
+    },
+    {
+      "id": "tt-title-k-b",
+      "description": "Deterministic title response for the first send of b.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first send triggers the title sidecar asynchronously; isolate it with the first-turn marker and fix the title response."
+    },
+    {
+      "id": "tt-k5",
+      "description": "Created after B's toggle is disabled: text, usage 1000/5.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts the token-budget line and countdown reminder."
+    },
+    {
+      "id": "tt-k6",
+      "description": "Cold recovery after restart with B enabled: text, usage 1200/5.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Chain in fixed order by the previous step's tool-call id; the spec reads the request body and asserts the token-budget line and countdown reminder."
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-dynamic-workflow-gray-always-on-questions",
+  "spec": "./test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-questions.test.ts",
+  "fixtures": [
+    {
+      "id": "dwq-title",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [],
+        "bodyIncludes": ["Generate a concise title", "E2E_DWQ_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\": \"msg_upstream_e2e_text\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"deepseek-v4-flash\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"title\\\":\\\"Workflow questions E2E\\\"}\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 128, \"cache_creation_input_tokens\": 0, \"cache_read_input_tokens\": 0, \"output_tokens\": 12, \"service_tier\": \"standard\"}}"
+      }
+    },
+    {
+      "id": "dwq-agent-ask",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the workflow subagent answer: first ask via escalate, then conclude after receiving the answer; the subagent session, parking, answer return, and run progression still go through the real run engine."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["You are a subagent inside a dynamic workflow run"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "toolu_dwq_escalate"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWQ_TASK"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwq_escalate",
+          "name": "escalate",
+          "input": {
+            "question": "E2E_DWQ_QUESTION there are two release checklists in the repo; which one should be used?",
+            "context": "E2E_DWQ_CONTEXT release-a.md and release-b.md have conflicting versions; I cannot tell which one is newest."
+          }
+        }
+      }
+    },
+    {
+      "id": "dwq-agent-resumed",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the workflow subagent answer: first ask via escalate, then conclude after receiving the answer; the subagent session, parking, answer return, and run progression still go through the real run engine."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["You are a subagent inside a dynamic workflow run", "toolu_dwq_escalate"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWQ_ANSWER"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWQ_RESULT checked against release-b.md; the checklists agree."
+      }
+    },
+    {
+      "id": "dwq-notified",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "lastUserMessageIncludes": ["<task-notification>", "<status>completed</status>"],
+        "bodyIncludes": ["E2E_DWQ_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWQ_DONE Workflow completed: checked against release-b.md."
+      }
+    },
+    {
+      "id": "dwq-seen",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "lastUserMessageIncludes": ["<workflow-escalation>"],
+        "bodyIncludes": ["E2E_DWQ_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWQ_SEEN The subagent is asking which checklist to use; please confirm."
+      }
+    },
+    {
+      "id": "dwq-resolve",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwq_resolve"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWQ_REPLY_NOW"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwq_resolve",
+          "name": "ResolveWorkflowQuestion",
+          "input": {
+            "question_id": "{{latestWorkflowQuestionId}}",
+            "answer": "E2E_DWQ_ANSWER check against release-b.md; it is the newest one."
+          }
+        }
+      }
+    },
+    {
+      "id": "dwq-resolved",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["E2E_DWQ_REPLY_NOW", "toolu_dwq_resolve"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWQ_RESOLVED Told the subagent to check against release-b.md."
+      }
+    },
+    {
+      "id": "dwq-skill",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwq_skill"
+        ],
+        "lastUserMessageIncludes": ["E2E_DWQ_START"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwq_skill",
+          "name": "Skill",
+          "input": {
+            "skill": "dynamic-workflows"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwq-create",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run",
+          "toolu_dwq_create"
+        ],
+        "bodyIncludes": ["E2E_DWQ_START", "toolu_dwq_skill"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_dwq_create",
+          "name": "CreateWorkflow",
+          "input": {
+            "name": "E2E question workflow",
+            "script": "phase(\"Verify\");\n// Gate file: the test writes it only after the launch turn ends, so the escalation notification wakes its own turn instead of joining the launch turn.\nawait world.run(\"node\", [\"-e\", \"const fs = require(\\\"node:fs\\\"); const timer = setInterval(() => { if (fs.existsSync(\\\"{{e2eRuntimeRoot}}/dwq-gate\\\")) clearInterval(timer); }, 100);\"], { output: \"discard\", timeoutMs: 600000 });\nconst verdict = await agent(\"Verifier\").ask(\"E2E_DWQ_TASK Check the release checklist and give a one-sentence conclusion; when unsure which checklist to use, ask the main agent via escalate.\");\nreturn { verdict };"
+          }
+        }
+      }
+    },
+    {
+      "id": "dwq-created",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Fix the model choices for Skill/CreateWorkflow/ResolveWorkflowQuestion and the replies; real Skill loading, workflow compilation, confirmation dialogs, run engine, parking and resumption of escalation Q&A, and notification minting and delivery are executed by the Agent."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "You are now acting as the memory extraction subagent",
+          "You are a subagent inside a dynamic workflow run"
+        ],
+        "bodyIncludes": ["E2E_DWQ_START", "toolu_dwq_create"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": "E2E_DWQ_STARTED Workflow started; the subagent will ask when it has questions."
+      }
+    }
+  ]
+}

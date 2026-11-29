@@ -1,0 +1,38 @@
+{
+  "targets": [
+    {
+      "providerId": "test-openai-api",
+      "modelIds": ["gpt-6.1-terra", "gpt-6-luna"]
+    }
+  ],
+  "caseIds": [
+    "TEXT-001",
+    "TOOL-001",
+    "IMAGE-001",
+    "PDF-001",
+    "JSON-001",
+    "OUTPUT-001",
+    "REASON-001"
+  ],
+  "repetitions": 1,
+  "timeoutMs": 600000,
+  "concurrency": {
+    "providers": 1,
+    "models": 1,
+    "cases": 1
+  },
+  "fixtures": {
+    "image": {
+      "path": "fixtures/color.png",
+      "mediaType": "image/png",
+      "prompt": "View the attached image and describe its main colors in English.",
+      "expected": "red"
+    },
+    "pdf": {
+      "path": "fixtures/marker.pdf",
+      "mediaType": "application/pdf",
+      "prompt": "Read the attached PDF and answer with the verification marker in the document.",
+      "expected": "ZCODE-PDF-42"
+    }
+  }
+}

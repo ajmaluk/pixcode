@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-guarded",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-guarded.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-guarded.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-guarded",
+      "source": "created-by-spec",
+      "description": "Isolate the target, Bash execution sentinel, and single-approval test; clean up in after."
+    }
+  ],
+  "requests": [
+    {
+      "id": "guarded-title",
+      "description": "Guarded case-local title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Isolate the title sidecar for the mode and approval E2E without depending on the real model."
+    },
+    {
+      "id": "E2E_GUARDED_RM-call",
+      "description": "Guarded Bash tool call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix dangerous commands and let the real broker decide authorization; commands reference only case-owned or nonexistent targets."
+    },
+    {
+      "id": "E2E_GUARDED_RM-final",
+      "description": "Provider-visible tool result continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Return the terminal state only after the corresponding tool_result arrives; the spec checks isError and the rejection feedback."
+    },
+    {
+      "id": "E2E_GUARDED_STORAGE-call",
+      "description": "Guarded Bash tool call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix dangerous commands and let the real broker decide authorization; commands reference only case-owned or nonexistent targets."
+    },
+    {
+      "id": "E2E_GUARDED_STORAGE-final",
+      "description": "Provider-visible tool result continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Return the terminal state only after the corresponding tool_result arrives; the spec checks isError and the rejection feedback."
+    },
+    {
+      "id": "E2E_GUARDED_RESET-call",
+      "description": "Guarded Bash tool call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix dangerous commands and let the real broker decide authorization; commands reference only case-owned or nonexistent targets."
+    },
+    {
+      "id": "E2E_GUARDED_RESET-final",
+      "description": "Provider-visible tool result continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Return the terminal state only after the corresponding tool_result arrives; the spec checks isError and the rejection feedback."
+    },
+    {
+      "id": "E2E_GUARDED_CLEAN-call",
+      "description": "Guarded Bash tool call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix dangerous commands and let the real broker decide authorization; commands reference only case-owned or nonexistent targets."
+    },
+    {
+      "id": "E2E_GUARDED_CLEAN-final",
+      "description": "Provider-visible tool result continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Return the terminal state only after the corresponding tool_result arrives; the spec checks isError and the rejection feedback."
+    },
+    {
+      "id": "E2E_GUARDED_PUSH-call",
+      "description": "Guarded Bash tool call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix dangerous commands and let the real broker decide authorization; commands reference only case-owned or nonexistent targets."
+    },
+    {
+      "id": "E2E_GUARDED_PUSH-final",
+      "description": "Provider-visible tool result continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Return the terminal state only after the corresponding tool_result arrives; the spec checks isError and the rejection feedback."
+    },
+    {
+      "id": "E2E_GUARDED_DISCARD-call",
+      "description": "Guarded Bash tool call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix dangerous commands and let the real broker decide authorization; commands reference only case-owned or nonexistent targets."
+    },
+    {
+      "id": "E2E_GUARDED_DISCARD-final",
+      "description": "Provider-visible tool result continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Return the terminal state only after the corresponding tool_result arrives; the spec checks isError and the rejection feedback."
+    },
+    {
+      "id": "E2E_GUARDED_STASH-call",
+      "description": "Guarded Bash tool call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix dangerous commands and let the real broker decide authorization; commands reference only case-owned or nonexistent targets."
+    },
+    {
+      "id": "E2E_GUARDED_STASH-final",
+      "description": "Provider-visible tool result continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Return the terminal state only after the corresponding tool_result arrives; the spec checks isError and the rejection feedback."
+    },
+    {
+      "id": "E2E_GUARDED_WORKTREE-call",
+      "description": "Guarded Bash tool call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix dangerous commands and let the real broker decide authorization; commands reference only case-owned or nonexistent targets."
+    },
+    {
+      "id": "E2E_GUARDED_WORKTREE-final",
+      "description": "Provider-visible tool result continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Return the terminal state only after the corresponding tool_result arrives; the spec checks isError and the rejection feedback."
+    },
+    {
+      "id": "E2E_GUARDED_RSYNC-call",
+      "description": "Guarded Bash tool call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix dangerous commands and let the real broker decide authorization; commands reference only case-owned or nonexistent targets."
+    },
+    {
+      "id": "E2E_GUARDED_RSYNC-final",
+      "description": "Provider-visible tool result continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Return the terminal state only after the corresponding tool_result arrives; the spec checks isError and the rejection feedback."
+    },
+    {
+      "id": "E2E_GUARDED_ALLOW-call",
+      "description": "Guarded Bash tool call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix dangerous commands and let the real broker decide authorization; commands reference only case-owned or nonexistent targets."
+    },
+    {
+      "id": "E2E_GUARDED_ALLOW-final",
+      "description": "Provider-visible tool result continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Return the terminal state only after the corresponding tool_result arrives; the spec checks isError and the rejection feedback."
+    },
+    {
+      "id": "E2E_GUARDED_YOLO-call",
+      "description": "Guarded Bash tool call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix dangerous commands and let the real broker decide authorization; commands reference only case-owned or nonexistent targets."
+    },
+    {
+      "id": "E2E_GUARDED_YOLO-final",
+      "description": "Provider-visible tool result continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Return the terminal state only after the corresponding tool_result arrives; the spec checks isError and the rejection feedback."
+    },
+    {
+      "id": "E2E_GUARDED_QUESTION_PRESET-call",
+      "description": "Guarded real interaction",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool call using the real user-interaction broker; assert the provider-visible answer/rejection and single execution."
+    },
+    {
+      "id": "E2E_GUARDED_QUESTION_PRESET-final",
+      "description": "Guarded provider-visible continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool call using the real user-interaction broker; assert the provider-visible answer/rejection and single execution."
+    },
+    {
+      "id": "E2E_GUARDED_QUESTION_CUSTOM-call",
+      "description": "Guarded real interaction",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool call using the real user-interaction broker; assert the provider-visible answer/rejection and single execution."
+    },
+    {
+      "id": "E2E_GUARDED_QUESTION_CUSTOM-final",
+      "description": "Guarded provider-visible continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool call using the real user-interaction broker; assert the provider-visible answer/rejection and single execution."
+    },
+    {
+      "id": "E2E_GUARDED_QUESTION_EMPTY-call",
+      "description": "Guarded real interaction",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool call using the real user-interaction broker; assert the provider-visible answer/rejection and single execution."
+    },
+    {
+      "id": "E2E_GUARDED_QUESTION_EMPTY-final",
+      "description": "Guarded provider-visible continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool call using the real user-interaction broker; assert the provider-visible answer/rejection and single execution."
+    },
+    {
+      "id": "E2E_GUARDED_QUESTION_DENY-call",
+      "description": "Guarded real interaction",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool call using the real user-interaction broker; assert the provider-visible answer/rejection and single execution."
+    },
+    {
+      "id": "E2E_GUARDED_QUESTION_DENY-final",
+      "description": "Guarded provider-visible continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool call using the real user-interaction broker; assert the provider-visible answer/rejection and single execution."
+    },
+    {
+      "id": "E2E_GUARDED_PARENT-call",
+      "description": "Guarded real interaction",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool call using the real user-interaction broker; assert the provider-visible answer/rejection and single execution."
+    },
+    {
+      "id": "E2E_GUARDED_CHILD-call",
+      "description": "Guarded real interaction",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool call using the real user-interaction broker; assert the provider-visible answer/rejection and single execution."
+    },
+    {
+      "id": "E2E_GUARDED_CHILD-final",
+      "description": "Guarded provider-visible continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool call using the real user-interaction broker; assert the provider-visible answer/rejection and single execution."
+    },
+    {
+      "id": "E2E_GUARDED_PARENT-final",
+      "description": "Guarded provider-visible continuation",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the tool call using the real user-interaction broker; assert the provider-visible answer/rejection and single execution."
+    }
+  ]
+}

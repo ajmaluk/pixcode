@@ -1,0 +1,30 @@
+import type { UserInputRow } from "@pixcode/shared/pixcode-protocol-v4";
+
+/** Combined batching is the execution boundary, and messages from multiple people cannot be displayed as the text of one person. */
+export function expandTopicInputMessages(row: UserInputRow): UserInputRow[] {
+  const source = row.botGroupSource;
+  if (!source?.messages?.length) return [row];
+  const claimed = new Set(source.messages.flatMap((message) => message.attachmentIndexes));
+  const shared = row.attachments?.filter((_, index) => !claimed.has(index)) ?? [];
+  return source.messages.map((message, index) => ({
+    ...row,
+    text: message.text,
+    conversationQuotes: message.conversationQuotes ?? [],
+    attachments: [
+      ...(row.attachments?.filter((_, attachmentIndex) =>
+        message.attachmentIndexes.includes(attachmentIndex),
+      ) ?? []),
+      ...(index === 0 ? shared : []),
+    ],
+    botGroupSource: {
+      ...source,
+      messages: undefined,
+      topicContext: undefined,
+      topicHistory: undefined,
+      messageId: message.messageId,
+      contentParts: message.contentParts,
+      senderId: message.senderId,
+      senderName: message.senderName,
+    },
+  }));
+}

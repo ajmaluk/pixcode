@@ -1,0 +1,28 @@
+{
+  // The oxlint configuration that comes with this package: must exist explicitly, otherwise run `pnpm --filter @pixcode/dynamic-workflow lint` from the repository root
+  // PATH will first resolve to the old version of oxlint (1.60) in the root workspace, and its configuration will automatically discover the root .oxlintrc.json.
+  // The ignorePatterns of the root configuration contains "apps/pixcode-cli", resulting in 0 files in the entire package being lintable and failing with exit 1.
+  // After discovering this file recently, the rules still completely inherit the root configuration through extends. Only the override below is the difference specific to this package.
+  //
+  // Bugfix (2026-08-28, root pnpm lint hangs after merging dwf-submit-repair-violations): the appearance of this configuration file
+  // This will cause `pnpm lint` (oxlint) running from the root of the warehouse to scan this package in along with the nested configuration (root ignorePatterns
+  // "apps/pixcode-cli" is recently covered by this file). Directories such as tests/graphs are fed to analyzeWorkflowScript
+  // Figure and body corpus - top-level return, top-level for-await, and naked agent() are not legal module syntax. This package's package.json
+  // The lint script always uses --ignore-pattern to exclude them. Previously, this corpus exemption only existed in CLI parameters and was not included in the configuration file.
+  // The world seen by the two lint entries (root pnpm lint / package pnpm --filter lint) is inconsistent, so the root entry treats the corpus as
+  // Ordinary TS parses out 2 parse errors. Fix: The corpus exemption list is included in this configuration file as a single source of truth.
+  // CLI parameters are no longer repeated in package.json.
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["../../../../.oxlintrc.json"],
+  "ignorePatterns": [
+    "tests/workflows/**",
+    "tests/graphs/**",
+    "tests/holes/**",
+    "tests/schemas/**",
+    "tests/schema-errors/**"
+  ],
+  // 2026-09-12: Previous comments here on causality-graph/causality-order/sites/engine/scheduler/journal-contract
+  // Six dense files off max-lines. In this round, each of them is split into sibling modules with ≤370 count lines (the public side is still exported from the original file),
+  // The exemption is then deleted; if it crosses the line again, the file should be opened instead of coming back here to add to the list.
+  "overrides": []
+}

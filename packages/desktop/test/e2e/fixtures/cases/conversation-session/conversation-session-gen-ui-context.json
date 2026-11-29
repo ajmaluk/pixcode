@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-gen-ui-context",
+  "spec": "./test/e2e/conversation-session/sharing/conversation-session-gen-ui-context.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-gen-ui-context.json"
+  ],
+  "fileFixtures": [
+    "./test/e2e/fixtures/fs/conversation-session/conversation-session-gen-ui-context/context.html"
+  ],
+  "requests": [
+    {
+      "id": "gen-ui-context-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the title sidecar reply so the state snapshot case does not depend on the external network."
+    },
+    {
+      "id": "gen-ui-create",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix page references and replies; actual UI actions and provider requests verify the state snapshot."
+    },
+    {
+      "id": "gen-ui-hold",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Fix page references and replies; actual UI actions and provider requests verify the state snapshot."
+    },
+    {
+      "id": "gen-ui-queue",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix page references and replies; actual UI actions and provider requests verify the state snapshot."
+    },
+    {
+      "id": "gen-ui-cold",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix page references and replies; actual UI actions and provider requests verify the state snapshot."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-provider-settings-transition",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-provider-settings-transition.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-provider-settings-transition.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "model-provider-transition-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Title generation is not part of the settings round-trip model selection semantics, but requests after the first send must replay fully."
+    },
+    {
+      "id": "model-provider-transition-s01",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the first-send request of the upstream deferred draft still uses upstream after switching the account provider Family connection."
+    },
+    {
+      "id": "model-provider-transition-s02",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify reselecting the current Team Plan does not change the upstream draft."
+    }
+  ]
+}

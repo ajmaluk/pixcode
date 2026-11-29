@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-reply-language",
+  "spec": "./test/e2e/conversation-session/context/conversation-session-reply-language.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-reply-language.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "rl-title-default",
+      "description": "Title request after the first round of RL01: default rule.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title sidecar fires asynchronously after the first turn; isolate it with the task's first-turn marker and fix the title response; the language rule is asserted by the spec."
+    },
+    {
+      "id": "rl-title-new-task",
+      "description": "Title request after the first round of a new RL07 task: use the announced language.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title sidecar fires asynchronously after the first turn; isolate it with the task's first-turn marker and fix the title response; the language rule is asserted by the spec."
+    },
+    {
+      "id": "rl-default",
+      "description": "RL01 first round with the default empty value: no announcement.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "rl-set",
+      "description": "One round after entering Simplified Chinese in RL02: first announcement.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "rl-same",
+      "description": "One round in RL03 with an unchanged value: no further announcement.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "rl-changed",
+      "description": "One round after changing to Japanese in RL04: append one announcement.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "rl-compact-summary",
+      "description": "Summary request for manual /compact in RL05.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Manual compact needs a fixed summary; the summary text is not part of the assertion."
+    },
+    {
+      "id": "rl-compacted",
+      "description": "First round after compact in RL05: restate the Japanese announcement.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "rl-resumed",
+      "description": "One round after an App restart and cold recovery in RL06: no further announcement.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "rl-new-task",
+      "description": "First round of a new RL07 task: announce the current settings.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "rl-cleared",
+      "description": "One round after clearing settings in RL08: send one clear announcement.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "rl-after-clear",
+      "description": "Second round after clearing in RL08: no further announcement.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    },
+    {
+      "id": "rl-other-window",
+      "description": "One round in the first window after RL09 changes settings in a second window: append a Deutsch announcement.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Match the last user message with this turn's marker and fix the reply; the language announcement shape is asserted by the spec reading the request body, not gated in the matcher."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+phase unphased
+phase hole#062accf6 "Verdict"
+hole hole#062accf6 "Verdict" type="Verdict" phase=unphased tail
+node ask#1@1 issue site=ask#1 phase=unphased
+node hole#062accf6@1 issue site=hole#062accf6 phase=unphased
+node hole#062accf6@2 mark phase=hole#062accf6
+edge entry -> ask#1@1 next
+edge ask#1@1 -> hole#062accf6@1 next
+edge hole#062accf6@1 -> hole#062accf6@2 next
+edge hole#062accf6@2 -> sink jump via=return
+phase-edge entry -> unphased next
+phase-edge unphased -> hole#062accf6 next
+phase-edge hole#062accf6 -> sink jump via=return

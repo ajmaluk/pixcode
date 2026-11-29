@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-release-3163-upgrade",
+  "spec": "./test/e2e/conversation-session/runtime/conversation-session-release-3163-upgrade.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-release-3163-upgrade.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "release-3163-upgrade-title",
+      "description": "Title helper response for the real v3.16.3 upgrade case task.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the real v3.16.3 upgrade assertion."
+    },
+    {
+      "id": "release-3163-upgrade-main",
+      "description": "Generic response for the old-version first send and the follow-up after upgrade.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Both the old-version first send and post-upgrade follow-up only need to complete stably; routing is asserted from task history and the real archive generation change."
+    }
+  ]
+}

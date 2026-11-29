@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-task-created-project-row",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-task-created-project-row.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-task-created-project-row.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "task-created-project-row-title",
+      "description": "Case-local title-generation response for the TSL26 first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first send triggers the default title sidecar; the fixed marker response avoids falling back to a shared provider fixture."
+    },
+    {
+      "id": "task-created-project-row-main",
+      "description": "Establish the first-send task and wait for task_created to drive the Project task-row generation change.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This case verifies the task-creation and list-persistence loop; model text only serves as a deterministic turn-completion barrier."
+    }
+  ]
+}

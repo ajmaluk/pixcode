@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-preinstalled-tools-startup",
+  "spec": "./test/e2e/conversation-session/conversation-session-preinstalled-tools-startup.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-preinstalled-tools-startup.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode/preinstalled-tools/<release>/staging",
+      "source": "created-by-spec",
+      "description": "Before cold restart, create a real directory conflict with an ordinary file; after chat is established, remove the conflict, then retry manually via the help dialog."
+    },
+    {
+      "path": ".pixcode/preinstalled-tools/<release>/installation.json",
+      "source": "created-by-spec",
+      "description": "Keep the readable legacy root-level record and assert the new session does not consume it at the fixed address."
+    },
+    {
+      "path": ".pixcode/preinstalled-tools/<release>/records/old-resource/25.0.0-darwin-arm64/installation.json",
+      "source": "created-by-spec",
+      "description": "Keep a readable old target record; the real install owner publishes the current target record only after a successful retry."
+    }
+  ],
+  "requests": [
+    {
+      "id": "lop-startup-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Title is not part of environment-variable behavior; fix the response."
+    },
+    {
+      "id": "lop-startup-continue-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers a real Bash environment read; it does not depend on the model choosing a command."
+    },
+    {
+      "id": "lop-startup-continue-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers a real Bash environment read; it does not depend on the model choosing a command."
+    },
+    {
+      "id": "lop-startup-before-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers a real Bash environment read; it does not depend on the model choosing a command."
+    },
+    {
+      "id": "lop-startup-before-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers a real Bash environment read; it does not depend on the model choosing a command."
+    }
+  ]
+}

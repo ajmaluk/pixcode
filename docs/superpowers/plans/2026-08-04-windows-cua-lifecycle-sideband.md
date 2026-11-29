@@ -1,0 +1,407 @@
+# Windows CUA Lifecycle Sideband Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Make Windows CUA top prompts get state from the real tool lifecycle of the CLI runtime, no longer relying on the old `session/event` that the current v4 desktop dialog does not send.
+
+**Architecture:** The CLI additionally sends a strict, compact, non-replayable `computer-use/operation-event` notification when the original `SessionEvent` enters the protocol projection; the notification is parallel to the v4 conversation frame and precedes the `record.deliveryKind` evaluation. Services only use this notification to drive `CuaOperationTurnTracker`, and then display the floating layer along the existing Host→Main `cua-operation-state` link; the old `session/event`, Renderer, snapshot and relay do not have prompt states.
+
+**Tech Stack:** TypeScript 6, Zod, Vitest 4, PixCode Protocol NDJSON, Electron UtilityProcess/BrowserWindow, pnpm.
+
+## Global Constraints
+
+- Modify the test first and observe expected failures before writing the minimum implementation; do not change the production code first.
+- App ↔ Agent new protocol must be defined in `packages/shared/src/pixcode-protocol/index.ts`, using strict runtime schema.
+- The method is fixed to `computer-use/operation-event`; the official identity only accepts the underscore form of `computer-use` and does not add `computer_use`.
+- Notifications only carry lifecycle metadata, not tool input/result, model text, screenshots or user content.
+- Notifications are not affected by `deliveryKind` or v4 subscription status of old `session/event` and do not enter snapshot/replayable/v4 topic/relay.
+- The tracker only consumes the sideband's runtime `sequenceNumber` and does not mix it with the old protocol `seq`.
+- The behavior of Windows desktop-local reporter remains unchanged; remote workspace/server/Web does not add a floating layer, and mobile shared-host only reuses the local Host.
+- UI, Desktop Main overlay visual, capture exclusion, focus and multi-window aggregation behavior remain unchanged.
+- Use `debug` for high-frequency life cycle diagnosis; use `info` for state transition; bypass exceptions cannot block v4 frame or tool execution.
+- Finally, directed testing, `pnpm typecheck`, `pnpm lint`, `git diff --check` must be executed, and a Conventional Commit must be submitted; push is not allowed.
+
+---
+
+## File Structure
+
+- Modify `packages/shared/src/pixcode-protocol/index.ts`: defines sideband method, strict union schema and exported types.
+- Modify `packages/shared/test/pixcodeProtocol.test.ts`: verification method, six types of payload, strict fields and illegal input.
+- Create `apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol/computer-use-operation-event.ts`: Project runtime `SessionEvent` to a minimal sideband payload.
+- Modify `apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol/server-operations.ts`: best-effort sending sideband before v4/legacy offload.
+- Modify `apps/pixcode-cli/packages/bootstrap/tests/pixcode-protocol.test.ts`: Verify that no `deliveryKind` is still sent, there is no sensitive payload, and v4 is not blocked when sending fails.
+- Modify `packages/services/src/pixcode-agent/cuaOperationTurnTracker.ts`: Change to consume sideband type and remove duplicates by `eventId`/`sequenceNumber`.
+- Modify `packages/services/test/cuaOperationTurnTracker.test.ts`: Migrate fixtures and all state machine assertions to the sideband lifecycle.
+- Modify `packages/services/src/pixcode-agent/pixcodeAgentService.ts`: Add sideband notification branch and remove the old `session/event` driver for tracker.
+- Modify `packages/services/test/pixcodeAgentService.test.ts`: fake agent only sends sideband, verify reporter transition and normal session flow is not affected.
+- Modify `docs/product-capability-map-office-computer-use.md`: Update the real state chain.
+- Modify `apps/dev-docs/src/data/productCapabilityMap.ts`: Update capability map producer/consumer description.
+- Modify `apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts`: solidify sideband status chain.
+
+---
+
+### Task 1: Strict App ↔ Agent Lifecycle Contract
+
+**Files:**
+
+- Modify: `packages/shared/src/pixcode-protocol/index.ts`
+- Test: `packages/shared/test/pixcodeProtocol.test.ts`
+
+**Interfaces:**
+
+- Produces: `pixcodeProtocolMethods.computerUseOperationEvent === "computer-use/operation-event"`
+- Produces: `pixcodeComputerUseOperationEventSchema`
+- Produces: `PixCodeComputerUseOperationEvent`
+
+- [ ] **Step 1: Write failing protocol contract tests**
+
+Import the new schema and assert exact method naming plus one valid payload for every kind:
+
+```ts
+expect(pixcodeProtocolMethods.computerUseOperationEvent).toBe("computer-use/operation-event");
+
+const base = {
+  eventId: "evt-1",
+  sequenceNumber: 1,
+  sessionId: "sess-1",
+  timestamp: 1_700_000_000_000,
+};
+
+for (const event of [
+  { ...base, kind: "turn-started", turnId: "turn-1" },
+  { ...base, kind: "turn-completed", turnId: "turn-1" },
+  { ...base, kind: "turn-failed", turnId: "turn-1" },
+  {
+    ...base,
+    kind: "tool-scheduled",
+    turnId: "turn-1",
+    toolCallId: "call-1",
+    toolName: "mcp__computer-use__left_click",
+  },
+  {
+    ...base,
+    kind: "tool-started",
+    turnId: "turn-1",
+    toolCallId: "call-1",
+  },
+  { ...base, kind: "session-closed" },
+]) {
+  expect(pixcodeComputerUseOperationEventSchema.safeParse(event).success).toBe(true);
+}
+```
+
+Add table cases rejecting empty ids, negative `sequenceNumber`, missing turn/tool fields, `toolName` on an incompatible kind, unknown keys and unknown kinds.
+
+- [ ] **Step 2: Run RED**
+
+Run: `pnpm exec vitest run packages/shared/test/pixcodeProtocol.test.ts`
+
+Expected: FAIL because the method and schema exports do not exist.
+
+- [ ] **Step 3: Add the minimal strict schema**
+
+Define a shared strict base and discriminated union:
+
+```ts
+const pixcodeComputerUseOperationEventBaseSchema = z.object({
+  eventId: nonEmptyString,
+  sequenceNumber: z.number().int().nonnegative(),
+  sessionId: nonEmptyString,
+  timestamp: timestampMsSchema,
+});
+
+export const pixcodeComputerUseOperationEventSchema = z.discriminatedUnion("kind", [
+  ...["turn-started", "turn-completed", "turn-failed"].map((kind) =>
+    pixcodeComputerUseOperationEventBaseSchema
+      .extend({
+        kind: z.literal(kind),
+        turnId: nonEmptyString,
+      })
+      .strict(),
+  ),
+  pixcodeComputerUseOperationEventBaseSchema
+    .extend({
+      kind: z.literal("tool-scheduled"),
+      turnId: nonEmptyString,
+      toolCallId: nonEmptyString,
+      toolName: nonEmptyString,
+    })
+    .strict(),
+  pixcodeComputerUseOperationEventBaseSchema
+    .extend({
+      kind: z.literal("tool-started"),
+      turnId: nonEmptyString.optional(),
+      toolCallId: nonEmptyString,
+      toolName: nonEmptyString.optional(),
+    })
+    .strict(),
+  pixcodeComputerUseOperationEventBaseSchema
+    .extend({
+      kind: z.literal("session-closed"),
+    })
+    .strict(),
+]);
+```
+
+Use explicit schema declarations instead of `.map()` if TypeScript cannot preserve the Zod tuple type. Export the inferred type and add the method constant.
+
+- [ ] **Step 4: Run GREEN**
+
+Run: `pnpm exec vitest run packages/shared/test/pixcodeProtocol.test.ts`
+
+Expected: PASS with zero failures.
+
+---
+
+### Task 2: CLI Runtime Event Sideband
+
+**Files:**
+
+- Create: `apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol/computer-use-operation-event.ts`
+- Modify: `apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol/server-operations.ts`
+- Test: `apps/pixcode-cli/packages/bootstrap/tests/pixcode-protocol.test.ts`
+
+**Interfaces:**
+
+- Consumes: `SessionEvent`
+- Produces: `mapComputerUseOperationEvent(event): PixCodeComputerUseOperationEvent | undefined`
+- Emits: `{ method: pixcodeProtocolMethods.computerUseOperationEvent, params }`
+
+- [ ] **Step 1: Write failing CLI projection and delivery tests**
+
+Add a test that builds a record without `deliveryKind`, passes `TurnStarted`, `ToolCallScheduled`, `ToolCallStarted`, `ToolCallResult`, `TurnComplete` and `SessionEnded` through `onSessionEvent`, and asserts:
+
+```ts
+expect(notify.mock.calls.map(([message]) => message.method)).toEqual([
+  "computer-use/operation-event",
+  "computer-use/operation-event",
+  "computer-use/operation-event",
+  "computer-use/operation-event",
+  "computer-use/operation-event",
+]);
+expect(notify.mock.calls.map(([message]) => message.params.kind)).toEqual([
+  "turn-started",
+  "tool-scheduled",
+  "tool-started",
+  "turn-completed",
+  "session-closed",
+]);
+expect(notify.mock.calls[1]?.[0].params).not.toHaveProperty("input");
+expect(notify.mock.calls[2]?.[0].params).not.toHaveProperty("result");
+```
+
+Assert `v4Gateway.ingest` still receives every parent-session event. Add a separate test whose `notify` throws for a relevant event and assert `onSessionEvent` does not throw and `v4Gateway.ingest` still runs.
+
+- [ ] **Step 2: Run RED**
+
+Run: `pnpm --dir apps/pixcode-cli exec vitest run packages/bootstrap/tests/pixcode-protocol.test.ts`
+
+Expected: FAIL because no sideband is emitted.
+
+- [ ] **Step 3: Implement the pure mapper**
+
+Create a switch over `SessionEventType` that copies only `id`, `sequenceNumber`, `sessionId`, `turnId`, `timestamp`, `toolCallId` and `toolName`. Return `undefined` for all other events. Add a Chinese bug-cause comment explaining that the v4 desktop path has no legacy `deliveryKind`, so the overlay lifecycle must be emitted before that gate.
+
+- [ ] **Step 4: Wire best-effort notification before protocol projection gates**
+
+At the top of `onSessionEvent`, before the child-session return and before `record.deliveryKind`, call a helper:
+
+```ts
+const operationEvent = mapComputerUseOperationEvent(event);
+if (operationEvent) {
+  try {
+    context.notify({
+      method: pixcodeProtocolMethods.computerUseOperationEvent,
+      params: operationEvent,
+    });
+  } catch (error) {
+    context.logger?.warn("Computer Use operation lifecycle notification failed", {
+      event: "pixcode_protocol.computer_use_operation_event.failed",
+      eventId: operationEvent.eventId,
+      sessionId: operationEvent.sessionId,
+      turnId: "turnId" in operationEvent ? operationEvent.turnId : undefined,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+```
+
+The log event identifier may use underscores as a logger key, but method/tool identity must stay `computer-use`. Do not return from the catch.
+
+- [ ] **Step 5: Run GREEN**
+
+Run: `pnpm --dir apps/pixcode-cli exec vitest run packages/bootstrap/tests/pixcode-protocol.test.ts`
+
+Expected: PASS with zero failures.
+
+---
+
+### Task 3: Services Tracker and Notification Wiring
+
+**Files:**
+
+- Modify: `packages/services/src/pixcode-agent/cuaOperationTurnTracker.ts`
+- Modify: `packages/services/test/cuaOperationTurnTracker.test.ts`
+- Modify: `packages/services/src/pixcode-agent/pixcodeAgentService.ts`
+- Modify: `packages/services/test/pixcodeAgentService.test.ts`
+
+**Interfaces:**
+
+- `CuaOperationTurnTracker.accept(workspace, event: PixCodeComputerUseOperationEvent): void`
+- `PixCodeAgentService.wireClient` consumes `pixcodeProtocolMethods.computerUseOperationEvent`
+
+- [ ] **Step 1: Migrate tracker tests to the new event contract**
+
+Replace `PixCodeSessionEvent` fixtures with sideband fixtures using `kind`, `sequenceNumber` and `eventId`. Preserve every existing activation, exclusion, terminal, workspace isolation and reporter-failure assertion. Remove result/error fixture delivery because the sideband deliberately omits them; retain the assertion that state stays active until a turn terminal.
+
+Add an explicit duplicate-id test:
+
+```ts
+const started = operationEvent("tool-started", {
+  turnId: "turn-1",
+  toolCallId: "call-1",
+  toolName: "mcp__computer-use__left_click",
+});
+tracker.accept(workspace, started);
+tracker.accept(workspace, started);
+expect(states).toHaveLength(1);
+```
+
+- [ ] **Step 2: Run tracker RED**
+
+Run: `pnpm exec vitest run packages/services/test/cuaOperationTurnTracker.test.ts`
+
+Expected: FAIL because `accept` still expects legacy `PixCodeSessionEvent` kinds.
+
+- [ ] **Step 3: Implement the minimal sideband state machine adaptation**
+
+Import `PixCodeComputerUseOperationEvent`, replace `seq` with `sequenceNumber`, add a bounded `seenEventIds` set/order, and switch on the new kinds. Keep all existing canonical tool matching, non-operating actions, stop behavior, retired-turn protection, reporter isolation and workspace cleanup. Add a Chinese bug-cause comment explaining why legacy `session/event` and sideband sequence domains must not be mixed.
+
+- [ ] **Step 4: Run tracker GREEN**
+
+Run: `pnpm exec vitest run packages/services/test/cuaOperationTurnTracker.test.ts`
+
+Expected: PASS with zero failures.
+
+- [ ] **Step 5: Change the service integration fake to sideband-only and observe RED**
+
+Update `CUA_OPERATION_LIVE_EVENT_FAKE_AGENT` so it sends strict `computer-use/operation-event` notifications after the existing subscribe ACK, but sends no `session/event`. Assert reporter states are `[true, false]`, invalid payload is ignored, duplicate `eventId` is idempotent, and received legacy session events remain empty.
+
+Run: `pnpm exec vitest run packages/services/test/pixcodeAgentService.test.ts`
+
+Expected: FAIL because `wireClient` ignores the new notification.
+
+- [ ] **Step 6: Wire the strict notification and detach tracker from legacy events**
+
+In `wireClient`, before generic state/interaction branches:
+
+```ts
+if (message.method === pixcodeProtocolMethods.computerUseOperationEvent) {
+  const parsed = pixcodeComputerUseOperationEventSchema.safeParse(message.params);
+  if (parsed.success) {
+    cuaOperationTurnTracker?.accept(workspace, parsed.data);
+  } else {
+    logger.warn(undefined, "Discard invalid Computer Use operation event", {
+      issues: parsed.error.issues.map((issue) => ({
+        code: issue.code,
+        message: issue.message,
+        path: issue.path.join("."),
+      })),
+      workspaceKey: resolveWorkspaceKey(workspace),
+    });
+  }
+  return;
+}
+```
+
+Remove `cuaOperationTurnTracker?.accept(workspace, normalizedEvent)` from `handleSessionEvent`. Do not alter ordinary `session.event` emission or v4 frame forwarding.
+
+- [ ] **Step 7: Run services GREEN**
+
+Run:
+
+```powershell
+pnpm exec vitest run packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/pixcodeAgentService.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts
+```
+
+Expected: PASS with zero failures.
+
+---
+
+### Task 4: Capability Truth and Full Verification
+
+**Files:**
+
+- Modify: `docs/product-capability-map-office-computer-use.md`
+- Modify: `apps/dev-docs/src/data/productCapabilityMap.ts`
+- Modify: `apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts`
+- Review: all files above plus `docs/superpowers/specs/2026-08-04-windows-cua-operation-indicator-design.md`
+
+**Interfaces:**
+
+- Documents the chain `CLI runtime lifecycle -> computer-use/operation-event -> desktop-local Host tracker -> cua-operation-state -> Desktop Main overlay`.
+
+- [ ] **Step 1: Write the failing capability graph assertion**
+
+Require the current Computer Use experience node/edge text to include `computer-use/operation-event` and the CLI lifecycle source rather than `validated live session event`.
+
+- [ ] **Step 2: Run RED**
+
+Run: `pnpm exec vitest run apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts`
+
+Expected: FAIL because capability truth still names the old source.
+
+- [ ] **Step 3: Update capability truth**
+
+Change only the current source/edge wording; preserve that live video, pause and takeover remain planned. Update the document ASCII chain to:
+
+```text
+CLI runtime lifecycle
+        -> computer-use/operation-event
+        -> desktop-local Host turn tracker
+        -> strict Host→Main cua-operation-state
+        -> capture-excluded Windows BrowserWindow
+```
+
+- [ ] **Step 4: Run the focused suite**
+
+Run:
+
+```powershell
+pnpm exec vitest run packages/shared/test/pixcodeProtocol.test.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/pixcodeAgentService.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/desktop/test/desktopHostProcess.test.ts packages/desktop/test/windowsCuaOperationIndicator.test.ts apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts
+pnpm --dir apps/pixcode-cli exec vitest run packages/bootstrap/tests/pixcode-protocol.test.ts
+```
+
+Expected: both commands pass with zero failed tests.
+
+- [ ] **Step 5: Run repository gates**
+
+Run:
+
+```powershell
+git diff --check
+pnpm typecheck
+pnpm lint
+```
+
+Expected: every command exits 0. Any failure introduced by this change blocks commit; pre-existing unrelated failures must be reported with exact evidence.
+
+- [ ] **Step 6: Review invariants and commit**
+
+Verify:
+
+```powershell
+git status --short
+git diff --stat
+rg -n -- "computer_use" packages/shared/src/pixcode-protocol apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol packages/services/src/pixcode-agent
+```
+
+Confirm no new `computer_use` tool/method identity was introduced, `.tmp/` and unrelated user files are not staged, and the final diff matches the approved spec. Then commit only scoped files:
+
+```powershell
+git add -- packages/shared/src/pixcode-protocol/index.ts packages/shared/test/pixcodeProtocol.test.ts apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol/computer-use-operation-event.ts apps/pixcode-cli/packages/bootstrap/src/pixcode-protocol/server-operations.ts apps/pixcode-cli/packages/bootstrap/tests/pixcode-protocol.test.ts packages/services/src/pixcode-agent/cuaOperationTurnTracker.ts packages/services/src/pixcode-agent/pixcodeAgentService.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/pixcodeAgentService.test.ts apps/dev-docs/src/data/productCapabilityMap.ts apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts docs/product-capability-map-office-computer-use.md docs/superpowers/plans/2026-08-04-windows-cua-lifecycle-sideband.md
+git diff --cached --check
+git commit -m "fix(cua): drive Windows indicator from runtime lifecycle"
+```
+
+Expected: one Conventional Commit, no push.

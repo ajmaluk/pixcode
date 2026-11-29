@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-bash-command-prefix-permission",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-v4-bash-command-prefix-permission.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-bash-command-prefix-permission.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-v4-bash-command-prefix-permission/package.json",
+      "source": "created-by-spec",
+      "description": "The spec creates a minimal package scripts with only lint/test and does not access the npm registry."
+    },
+    {
+      "path": ".pixcode-e2e/conversation-session-v4-bash-command-prefix-permission/bin/pnpm",
+      "source": "created-by-spec",
+      "description": "beforeSession installs a case-owned pnpm shim and prepends it only to this spec's PATH, isolating the global pnpm store and startup state."
+    }
+  ],
+  "requests": [
+    {
+      "id": "bpr-prefix-title",
+      "description": "BPR first-send title response.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Use the first-send marker to isolate the title request."
+    },
+    {
+      "id": "bpr-prefix-first-call",
+      "description": "First pnpm lint Bash tool_use, triggering project permission.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the Bash command to verify the prefix suggestion."
+    },
+    {
+      "id": "bpr-prefix-first-final",
+      "description": "Final state after the first project approval.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the first tool execution closes."
+    },
+    {
+      "id": "bpr-prefix-same-call",
+      "description": "Different transient args for the same lint script.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the persisted prefix is auto-allowed."
+    },
+    {
+      "id": "bpr-prefix-same-final",
+      "description": "Final state after the same script is automatically allowed.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The turn must still complete stably without a permission dialog."
+    },
+    {
+      "id": "bpr-prefix-sibling-call",
+      "description": "sibling test script Bash tool_use。",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the lint prefix does not extend to sibling scripts."
+    },
+    {
+      "id": "bpr-prefix-sibling-final",
+      "description": "Final state after the sibling is approved once.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Clean up the pending broker and close stably."
+    }
+  ]
+}

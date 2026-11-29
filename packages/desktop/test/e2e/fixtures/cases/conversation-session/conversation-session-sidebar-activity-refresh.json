@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-sidebar-activity-refresh",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-sidebar-activity-refresh.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-sidebar-activity-refresh.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "sidebar-activity-title",
+      "description": "Fixed TSL40 title; no title change within the active sampling window",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first send triggers the default title sidecar; the fixed marker response avoids falling back to a shared provider fixture."
+    },
+    {
+      "id": "sidebar-activity-stream",
+      "description": "Keep the full desktop sidebar during continuous TSL40 output",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Continuous content updates verify the sidebar is not re-queried on activity; Stop is a real user action, so model speed is not used as a barrier."
+    }
+  ]
+}

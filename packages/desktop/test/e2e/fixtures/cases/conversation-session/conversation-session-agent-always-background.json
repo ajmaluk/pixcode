@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-agent-always-background",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-agent-always-background.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-agent-always-background.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "aab-title-a",
+      "description": "Deterministic title response for the first send of E2E_AAB_A1.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first send asynchronously triggers the title sidecar; isolate it with a first-round marker and fix the title response."
+    },
+    {
+      "id": "aab-a1",
+      "description": "A's first request: two Agent calls in one reply, one without run_in_background and one with run_in_background: false.",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Fix two Agent calls; the spec reads the request body and asserts the Agent schema has no run_in_background and both calls launch in the background."
+    },
+    {
+      "id": "aab-a2",
+      "description": "After tool batch A: two launch receipts, then the parent session's text closing.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the closing text after the launch ACK so the parent session returns to idle before the subagent completes."
+    },
+    {
+      "id": "aab-child-plain",
+      "description": "Subagent E2E_AAB_CHILD_PLAIN returns a fixed result.",
+      "kind": "subagent",
+      "timingPolicy": "delayed-text",
+      "source": "synthetic",
+      "syntheticReason": "Complete after a delay of 8+ seconds: the parent session's launch round ends first, the Composer shows the background count while the subagent runs, and a completion notification then opens a new round."
+    },
+    {
+      "id": "aab-child-legacy",
+      "description": "Subagent E2E_AAB_CHILD_LEGACY returns a fixed result.",
+      "kind": "subagent",
+      "timingPolicy": "delayed-text",
+      "source": "synthetic",
+      "syntheticReason": "Complete after a delay of 8+ seconds: the parent session's launch round ends first, the Composer shows the background count while the subagent runs, and a completion notification then opens a new round."
+    },
+    {
+      "id": "aab-a-notify",
+      "description": "A new parent-session turn opened by subagent completion notifications; the two notifications may arrive in two turns or merge into one.",
+      "kind": "main",
+      "timingPolicy": "task-notification",
+      "source": "synthetic",
+      "syntheticReason": "The notification round only needs fixed closing text; the spec checks from the request body that both calls received notifications."
+    },
+    {
+      "id": "aab-a3",
+      "description": "A's next turn after the toggle is off: text closing.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The spec reads the request body and asserts running A still has no run_in_background."
+    },
+    {
+      "id": "aab-title-b",
+      "description": "Deterministic title response for the first send of E2E_AAB_B1.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The first send asynchronously triggers the title sidecar; isolate it with a first-round marker and fix the title response."
+    },
+    {
+      "id": "aab-b1",
+      "description": "B's first request: one Agent call without run_in_background.",
+      "kind": "main",
+      "timingPolicy": "fast-tool-use",
+      "source": "synthetic",
+      "syntheticReason": "Tasks created after disabling the toggle run in the old form; the spec asserts the schema has run_in_background and the Agent runs in the foreground."
+    },
+    {
+      "id": "aab-child-b",
+      "description": "Subagent E2E_AAB_CHILD_B returns a fixed result.",
+      "kind": "subagent",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The foreground subagent only needs a fixed result; the assertion reads it from the request after the parent session's tool batch."
+    },
+    {
+      "id": "aab-b2",
+      "description": "After tool batch B: the foreground subagent result, then the parent session's text closing.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the closing text after the foreground subagent result; the spec reads the request body and asserts the tool_result is the subagent result and no launch ACK is present."
+    }
+  ]
+}

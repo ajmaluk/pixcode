@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-openai-compatible-thinking-toggle-request-shape",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-openai-compatible-thinking-toggle-request-shape.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-openai-compatible-thinking-toggle-request-shape.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "openai-compatible-thinking-toggle-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of this case's product semantics; it only needs to avoid matching the four toggle fixtures."
+    },
+    {
+      "id": "qwen-thinking-enabled-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the provider-visible request body captured by the replay server."
+    },
+    {
+      "id": "qwen-thinking-disabled-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the provider-visible request body captured by the replay server."
+    },
+    {
+      "id": "kimi-thinking-enabled-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the provider-visible request body captured by the replay server."
+    },
+    {
+      "id": "kimi-thinking-disabled-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the provider-visible request body captured by the replay server."
+    }
+  ]
+}

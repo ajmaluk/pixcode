@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-draft-create-singleflight",
+  "spec": "./test/e2e/conversation-session/composer/conversation-session-draft-create-singleflight.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-draft-create-singleflight.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-draft-create-singleflight-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "draft-singleflight",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Verify the first-send race while prewarm creation is in flight; the model only completes the real send and detail binding."
+    }
+  ]
+}

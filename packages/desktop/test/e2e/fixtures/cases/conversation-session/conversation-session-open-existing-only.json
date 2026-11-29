@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-open-existing-only",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-open-existing-only.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-open-existing-only.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-open-existing-only-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title sidecar is missing a response; explicitly register a fixed title for this case to avoid depending on a legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "upstream-session-open-existing-only-reply",
+      "description": "The draft first send returns fixed text, establishing a formal Session that can be left and reopened.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core contract is one paired event set: the first bind of a new session opens zero sessions, and reopening an existing Session opens one; the fixed reply only ends the first round reliably."
+    }
+  ]
+}

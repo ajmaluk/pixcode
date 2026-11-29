@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-restart-remote-service",
+  "spec": "./test/e2e/conversation-session/remote/installation/conversation-session-r3-restart-remote-service.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-restart-remote-service.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-restart-remote-service-title",
+      "description": "Title helper response for the restart-remote-service task.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The title is not part of the restart-remote-service assertion."
+    },
+    {
+      "id": "r3-restart-remote-service-main",
+      "description": "Generic response for the first send before restart and the follow-up after restart.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Both the first send and post-restart follow-up only need to complete stably; routing is asserted from task history and the remote session generation change."
+    }
+  ]
+}

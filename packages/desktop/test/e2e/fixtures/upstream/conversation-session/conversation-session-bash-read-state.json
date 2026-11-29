@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-bash-read-state",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-bash-read-state.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-conversation-bash-read-state-title",
+      "description": "Fixed title-generation response for the Bash read-state case so strict case-local replay does not depend on legacy provider-basic.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of Bash read-state product semantics; it only needs a stable reply so title requests do not accidentally match the main-flow fixture."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_BASH_READ_STATE"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-bash-read-state-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Bash Read State E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "upstream-conversation-bash-read-state-cat-call",
+      "description": "O08 first segment response: return a Bash cat tool_use to create the Bash read-state producer input.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The real provider does not reliably choose Bash cat; this response reliably triggers the Bash read-state producer, specifically to verify the later Edit read-before-write guard."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BASH_READ_STATE", "cat bash-read-state-e2e/target.txt"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "has been updated successfully",
+          "Call Read before editing"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_bash_read_state_cat",
+          "messageId": "msg_e2e_bash_read_state_cat",
+          "name": "Bash",
+          "input": {
+            "command": "cat bash-read-state-e2e/target.txt",
+            "description": "Read target through Bash cat"
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-bash-read-state-edit-call",
+      "description": "O08 second segment response: call Edit after the Bash cat tool_result enters history.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "This response verifies Bash cat has backfilled read-state so a later Edit no longer triggers the unread guard."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BASH_READ_STATE", "alpha", "beta"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "has been updated successfully",
+          "Call Read before editing"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_bash_read_state_edit",
+          "messageId": "msg_e2e_bash_read_state_edit",
+          "name": "Edit",
+          "input": {
+            "file_path": "bash-read-state-e2e/target.txt",
+            "old_string": "alpha",
+            "new_string": "gamma"
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-bash-read-state-format-call",
+      "description": "O08 third segment response: after a successful Edit, run the formatter Bash to create a stale hint.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "This response reliably triggers a Bash write command with the --fix marker to verify the stale hint after Bash rewrites an already-read file."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BASH_READ_STATE", "has been updated successfully"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Call Read before editing"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_bash_read_state_format",
+          "messageId": "msg_e2e_bash_read_state_format",
+          "name": "Bash",
+          "input": {
+            "command": "node bash-read-state-e2e/overwrite-target.mjs --fix",
+            "description": "Rewrite the previously read target file"
+          }
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-bash-read-state-final",
+      "description": "O08 final reply: after the formatter Bash tool_result, the provider-visible history must contain the stale hint.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "This response ends the case only after the stale hint has entered the provider-visible request; the real provider reply content does not affect product semantics."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_BASH_READ_STATE", "formatted target", "Call Read before editing"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "File has not been read yet. Read it first before writing to it."
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "text": {
+          "id": "upstream-e2e-bash-read-state-final",
+          "inputTokens": 240,
+          "outputTokens": 12,
+          "text": "upstream-e2e-ok"
+        }
+      }
+    }
+  ]
+}

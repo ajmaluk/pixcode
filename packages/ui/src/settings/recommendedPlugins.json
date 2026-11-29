@@ -1,0 +1,4 @@
+{
+  "$comment": "Default personal marketplace id (client featured recommendations have been retired, pluginNames curation list retired accordingly).",
+  "marketplace": "claude-plugins-official"
+}

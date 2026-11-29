@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-draft-model-migration",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-draft-model-migration.test.ts",
+  "fixtures": [
+    {
+      "id": "draft-model-migration-title",
+      "description": "Fixed title-generation response for the draft model migration case so strict case-local replay does not depend on other cases.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of the migration assertions; it only needs a stable reply."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["Generate a concise title", "E2E_DMM_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"chatcmpl-draft-model-migration-title\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"e2e-dmm-model-b\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"title\\\":\\\"Draft Model Migration\\\"}\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":64,\"completion_tokens\":8,\"total_tokens\":72}}"
+      }
+    },
+    {
+      "id": "draft-model-migration-first-send",
+      "description": "DMM-01 first send after migration; assert the request model is the target model.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "This case verifies draft model migration and Recent rewriting; the model reply content is not part of the assertions."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_DMM_FIRST_SEND"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-draft-model-migration\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dmm-model-b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DRAFT_MODEL_MIGRATION_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-draft-model-migration\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dmm-model-b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "draft-model-migration-source-send",
+      "description": "DMM-05 send after the user switches back to the source model; assert the request model is the source model.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "This case verifies draft model migration and Recent rewriting; the model reply content is not part of the assertions."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_DMM_SOURCE_SEND"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-draft-model-migration\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dmm-model-b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DRAFT_MODEL_MIGRATION_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-draft-model-migration\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dmm-model-b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "draft-model-migration-rule-removed-send",
+      "description": "DMM-08 send after switching back to the source model before deleting the rule; assert the request model is the source model.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "This case verifies draft model migration and Recent rewriting; the model reply content is not part of the assertions."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_DMM_RULE_REMOVED"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-draft-model-migration\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dmm-model-b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DRAFT_MODEL_MIGRATION_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-draft-model-migration\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dmm-model-b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "draft-model-migration-inflight-send",
+      "description": "DMM-11: the rule arrives mid-first-send; assert the request model is the source model.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "This case verifies draft model migration and Recent rewriting; the model reply content is not part of the assertions."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/chat/completions",
+        "bodyIncludes": ["E2E_DMM_INFLIGHT_SEND"],
+        "bodyExcludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "body": "data: {\"id\":\"chatcmpl-draft-model-migration\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dmm-model-b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"DRAFT_MODEL_MIGRATION_REPLY\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-draft-model-migration\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\"e2e-dmm-model-b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

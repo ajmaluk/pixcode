@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-tool-actions",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-tool-actions.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-tool-actions.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-tool-actions/tool-action-guard.txt",
+      "source": "created-by-helper",
+      "description": "File created by the case and read by the real Read tool."
+    }
+  ],
+  "requests": [
+    {
+      "id": "title-e2e_tool_action_guard",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the upstream reply and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    },
+    {
+      "id": "upstream-tool-action-read-call",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the upstream reply and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    },
+    {
+      "id": "upstream-tool-action-final-text",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the upstream reply and streaming timing to reproduce the case action window; the real Agent, tool execution, queue, and UI are not replaced."
+    }
+  ]
+}

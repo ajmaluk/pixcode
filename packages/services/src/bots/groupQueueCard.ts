@@ -1,0 +1,50 @@
+import type { BotGroupInputProgress, BotGroupInputStatus } from "@pixcode/shared";
+
+const rank = (state: BotGroupInputStatus) =>
+  state === "waiting" ? 0 : state === "working" ? 1 : 2;
+
+export function createGroupQueueCardSync(deps: {
+  read(key: string): Promise<BotGroupInputProgress | undefined>;
+  mutate(
+    key: string,
+    update: (current: BotGroupInputProgress) => BotGroupInputProgress,
+  ): Promise<BotGroupInputProgress | undefined>;
+  render(key: string, messageId: string, status: BotGroupInputStatus): Promise<void>;
+}) {
+  const operations = new Map<string, Promise<void>>();
+  const change = (
+    key: string,
+    mutate: (current: BotGroupInputProgress) => BotGroupInputProgress,
+  ) => {
+    const operation = (operations.get(key) ?? Promise.resolve())
+      .catch(() => {})
+      .then(async () => {
+        await deps.mutate(key, mutate);
+        const current = await deps.read(key);
+        if (!current?.cardMessageId || current.cardStatus === current.status) return;
+        await deps.render(key, current.cardMessageId, current.status);
+        await deps.mutate(key, (latest) => ({ ...latest, cardStatus: current.status }));
+      });
+    operations.set(key, operation);
+    void operation
+      .finally(() => {
+        if (operations.get(key) === operation) operations.delete(key);
+      })
+      .catch(() => {});
+    return operation;
+  };
+  return {
+    update: (key: string, status: BotGroupInputStatus) =>
+      change(key, (current) => ({
+        ...current,
+        // The original implementation only changes the expression; the card must also record the one-way life cycle, and late admission cannot overwrite the final state.
+        status: rank(status) > rank(current.status) ? status : current.status,
+      })),
+    attach: (key: string, cardMessageId: string) =>
+      change(key, (current) => ({
+        ...current,
+        cardMessageId,
+        cardStatus: "waiting",
+      })),
+  };
+}

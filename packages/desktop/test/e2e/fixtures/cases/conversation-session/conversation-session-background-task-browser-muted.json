@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-background-task-browser-muted",
+  "spec": "./test/e2e/conversation-session/background/conversation-session-background-task-browser-muted.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-background-task-browser-muted.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "background-task-browser-muted-title",
+      "description": "Case-local title-generation response for the task to be deleted.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the title to locate the target row in the real archive-management UI; the title itself is not a product assertion."
+    },
+    {
+      "id": "background-task-browser-muted-turn",
+      "description": "Create two interactive tasks with Browser tabs for switching conversations.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that the background conversation's Browser guest is muted; the provider only needs to submit a plain task reliably."
+    }
+  ]
+}

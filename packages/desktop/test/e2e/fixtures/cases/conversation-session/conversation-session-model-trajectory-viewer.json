@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-trajectory-viewer",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-trajectory-viewer.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-trajectory-viewer.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode/cli/debug/model-io-<runtime-task-id>.jsonl",
+      "source": "created-by-spec",
+      "description": "The spec writes 80 deterministic model-io records keyed by the real task id, covering projection, errors, virtual list, search, and narrow layout."
+    }
+  ],
+  "requests": [
+    {
+      "id": "model-trajectory-viewer-title",
+      "description": "Fixed title reply for the trajectory case.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of the trajectory interaction's product semantics; it only needs to complete stably."
+    },
+    {
+      "id": "model-trajectory-viewer-task-seed",
+      "description": "Create a real task/session and use a real provider stream with thinking to verify CLI model-io persistence.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the thinking/text stream so CLI model-io's reasoningText and body persistence can be asserted reliably; other UI state is driven by case-local recording."
+    }
+  ]
+}

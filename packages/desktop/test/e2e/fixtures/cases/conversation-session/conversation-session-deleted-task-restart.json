@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-deleted-task-restart",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-deleted-task-restart.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-deleted-task-restart.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "deleted-task-restart-title",
+      "description": "Case-local title-generation response for the TSL20 task to be deleted.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the title to locate the target row in the real archive-management UI; the title itself is not a product assertion."
+    },
+    {
+      "id": "deleted-task-restart-turn",
+      "description": "TSL20 creates an archivable interactive task that can be permanently deleted.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is that CLI data and the Host index are physically deleted and do not come back after cold start; the provider only needs to submit a plain task reliably."
+    }
+  ]
+}

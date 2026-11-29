@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-automation-cron-create",
+  "spec": "./test/e2e/conversation-session/automations/conversation-session-automation-cron-create.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-automation-cron-create.json"
+  ],
+  "requests": [
+    {
+      "id": "upstream-conversation-automation-cron-create-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of scheduled-task product semantics; it only needs a stable reply so title requests do not accidentally match the main-flow fixture."
+    },
+    {
+      "id": "upstream-conversation-automation-cron-create-tool",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The real provider does not reliably choose CronCreate; this response reliably triggers the tool, specifically to verify in-session creation -> chat card -> direct task detail via automationId."
+    },
+    {
+      "id": "upstream-conversation-automation-cron-create-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "End the case after the CronCreate tool_result enters history; the real provider reply content does not affect product semantics."
+    }
+  ]
+}

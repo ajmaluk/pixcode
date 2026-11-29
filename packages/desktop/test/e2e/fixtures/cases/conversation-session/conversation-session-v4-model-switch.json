@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-model-switch",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-v4-model-switch.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-model-switch.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-model-switch-title",
+      "description": "Case-local title-generation response for the E2E_V4_MODEL_SWITCH_SEED first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_MODEL_SWITCH_SEED's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-model-switch-seed",
+      "description": "M4 switchModelConfig gate: the first round uses a fixed reply to establish a session that can switch models.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Model switching only needs an existing session; the first-turn text is fixed."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "out/scheduler",
+    "rootDir": "src/scheduler",
+    "lib": ["es2024"],
+    // The scheduler only uses Electron.MessageEvent as a type and does not import "electron" values.
+    // Therefore, the node + electron global type (process/setInterval/Electron namespace) is explicitly introduced.
+    "types": ["node", "electron"]
+  },
+  "include": ["src/scheduler"],
+  // The scheduler directly depends on services (node ​​entry)/shared; supplementary references reuse the upstream declaration products.
+  "references": [{ "path": "../shared" }, { "path": "../services" }]
+}

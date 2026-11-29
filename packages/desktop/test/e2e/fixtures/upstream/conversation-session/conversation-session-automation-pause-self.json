@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-automation-pause-self",
+  "spec": "./test/e2e/conversation-session/automations/conversation-session-automation-pause-self.test.ts",
+  "fixtures": [
+    {
+      "id": "upstream-conversation-automation-pause-self-tool",
+      "description": "The automation run round's first response always calls CronPauseSelf without arguments; the pause target can only come from the automationId injected by Host admission for this round.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "The real provider's stop-condition judgment is unstable; fix the first response to CronPauseSelf and delay it so the UI can select the just-dispatched run session first."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AUTOMATION_PAUSE_SELF"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "Paused automation"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "delayMs": 3000,
+        "toolUse": {
+          "id": "toolu_e2e_automation_pause_self",
+          "messageId": "msg_e2e_automation_pause_self",
+          "name": "CronPauseSelf",
+          "input": {}
+        }
+      }
+    },
+    {
+      "id": "upstream-conversation-automation-pause-self-final",
+      "description": "After the successful CronPauseSelf result enters history, return short plain text to settle the round.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The final reply only ends the case and verifies no card is generated outside the tool row."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_AUTOMATION_PAUSE_SELF", "Paused automation"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-automation-pause-self-final",
+          "inputTokens": 180,
+          "outputTokens": 8,
+          "text": "E2E_AUTOMATION_PAUSE_SELF_DONE"
+        }
+      }
+    }
+  ]
+}

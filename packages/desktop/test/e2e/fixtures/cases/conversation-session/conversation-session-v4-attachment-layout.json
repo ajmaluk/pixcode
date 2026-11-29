@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-attachment-layout",
+  "spec": "./test/e2e/conversation-session/attachments/conversation-session-v4-attachment-layout.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-attachment-layout.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-attachment-layout-send",
+      "description": "AL01-AL14: first send with attachments, context, and visible text.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the attachment and four context combinations to reliably verify layout and edit parsing. Image requests use the cache path and do not match the original filename; the original filename is covered by UI assertions."
+    },
+    {
+      "id": "v4-attachment-layout-edit",
+      "description": "AL15: reserialize after deleting the web context.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "bodyExcludes the web URL, proving the edit branch does not retain removed context."
+    },
+    {
+      "id": "v4-attachment-context-only",
+      "description": "AL02/AL14: conversation selection alone does not produce an empty bubble.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Context prompt alone is a deterministic renderer/provider contract."
+    },
+    {
+      "id": "v4-attachment-failed-image",
+      "description": "AL18/AL19: failed images degrade statically, and the gallery keeps messages isolated.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the second image message to reliably verify renderer thumbnail failure and cross-message gallery boundaries."
+    }
+  ]
+}

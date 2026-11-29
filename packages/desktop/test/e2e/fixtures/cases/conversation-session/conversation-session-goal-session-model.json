@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-goal-session-model",
+  "spec": "./test/e2e/conversation-session/goals/conversation-session-goal-session-model.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-goal-session-model.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "Real tool history preceding the Goal session."
+    }
+  ],
+  "requests": [
+    {
+      "id": "goal-session-model-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Explicitly release the upstream stream after real UI enqueue and config switching; the Goal running window lasts until the test ends it with real Stop, without using fixed delays to race timing."
+    },
+    {
+      "id": "upstream-conversation-readonly-goal-session-seed-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Explicitly release the upstream stream after real UI enqueue and config switching; the Goal running window lasts until the test ends it with real Stop, without using fixed delays to race timing."
+    },
+    {
+      "id": "goal-session-running",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Explicitly release the upstream stream after real UI enqueue and config switching; the Goal running window lasts until the test ends it with real Stop, without using fixed delays to race timing."
+    },
+    {
+      "id": "goal-session-queued",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Explicitly release the upstream stream after real UI enqueue and config switching; the Goal running window lasts until the test ends it with real Stop, without using fixed delays to race timing."
+    },
+    {
+      "id": "goal-session-active",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Explicitly release the upstream stream after real UI enqueue and config switching; the Goal running window lasts until the test ends it with real Stop, without using fixed delays to race timing."
+    },
+    {
+      "id": "upstream-conversation-readonly-tool-call",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The read-only tool first stage builds stable tool_use/tool_result history; tool behavior is determined by the local file fixture and does not depend on real model selection."
+    }
+  ]
+}

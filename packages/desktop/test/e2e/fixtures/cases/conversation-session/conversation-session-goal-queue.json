@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-goal-queue",
+  "spec": "./test/e2e/conversation-session/goals/conversation-session-goal-queue.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-goal-queue.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "upstream-goal-queue-base-slow-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Keep the stream after the real first-round output; only after all queue interactions end does the user Stop settle it, without relying on delays or natural completion to skip assertions."
+    },
+    {
+      "id": "upstream-goal-queue-order-base-slow-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Keep the stream after the real first-round output; only after all queue interactions end does the user Stop settle it, without relying on delays or natural completion to skip assertions."
+    },
+    {
+      "id": "upstream-goal-queue-order-first-continuation-slow",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The test needs the first queued goal to have become the active target while still streaming in order to verify it can be stopped."
+    },
+    {
+      "id": "upstream-goal-queue-order-second-continuation-slow",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "The test needs the second queued goal to override the first target while still streaming in order to verify the final queue is cleared."
+    },
+    {
+      "id": "upstream-goal-queue-first-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "/goal while running only enters the local queue; the fixture only covers the marker contract."
+    },
+    {
+      "id": "upstream-goal-queue-text-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Plain text while running only enters the local queue; the fixture only covers the marker contract."
+    },
+    {
+      "id": "upstream-goal-queue-second-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The second /goal while running only enters the local queue; the fixture only covers the marker contract."
+    },
+    {
+      "id": "upstream-goal-queue-second-edited-contract",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Queue edit only changes a local queue item and must not trigger the provider; the fixture only covers the marker contract."
+    }
+  ]
+}

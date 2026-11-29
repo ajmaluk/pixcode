@@ -1,0 +1,3810 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="PixCode Off-Peak Task complete architecture, object model, dual-axis state machine, data table, business branches and smooth evolution description."
+    />
+    <title>Off-Peak Task · Complete architecture and business logic</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --paper: #f0eadb;
+        --paper-dim: #c6bead;
+        --ink: #101820;
+        --night: #101820;
+        --night-2: #17242d;
+        --night-3: #21323c;
+        --line: rgba(240, 234, 219, 0.18);
+        --line-strong: rgba(240, 234, 219, 0.34);
+        --acid: #d6ff47;
+        --blue: #60a5fa;
+        --orange: #ff9b54;
+        --red: #ff6b6b;
+        --green: #71e6a5;
+        --violet: #c4a7ff;
+        --muted: #93a4ae;
+        --shadow: 0 28px 80px rgba(2, 8, 12, 0.32);
+        --radius: 16px;
+        --mono: "SFMono-Regular", "Cascadia Code", "Liberation Mono", Menlo, monospace;
+        --sans: "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --serif: "Iowan Old Style", "Songti SC", "STSong", Georgia, serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 28px;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background:
+          linear-gradient(rgba(240, 234, 219, 0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(240, 234, 219, 0.025) 1px, transparent 1px), var(--night);
+        background-size: 28px 28px;
+        color: var(--paper);
+        font-family: var(--sans);
+        font-size: 15px;
+        line-height: 1.65;
+      }
+
+      body::before {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 20;
+        width: 4px;
+        background: var(--acid);
+        transform: scaleY(var(--scroll-progress, 0));
+        transform-origin: top;
+        content: "";
+      }
+
+      ::selection {
+        background: var(--acid);
+        color: var(--ink);
+      }
+
+      a {
+        color: inherit;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        color: inherit;
+      }
+
+      code {
+        border: 1px solid rgba(214, 255, 71, 0.2);
+        border-radius: 5px;
+        background: rgba(214, 255, 71, 0.08);
+        color: var(--acid);
+        font-family: var(--mono);
+        font-size: 0.88em;
+        padding: 0.08em 0.32em;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns: 250px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      .rail {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        height: 100vh;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+        background: rgba(16, 24, 32, 0.94);
+        padding: 26px 22px 20px;
+        backdrop-filter: blur(18px);
+      }
+
+      .rail-brand {
+        display: grid;
+        grid-template-columns: 38px 1fr;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 30px;
+      }
+
+      .rail-mark {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border: 1px solid var(--acid);
+        border-radius: 50%;
+        color: var(--acid);
+        font: 700 11px/1 var(--mono);
+        letter-spacing: -0.04em;
+      }
+
+      .rail-brand strong {
+        display: block;
+        font: 650 13px/1.2 var(--sans);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .rail-brand span {
+        color: var(--muted);
+        font: 11px/1.4 var(--mono);
+      }
+
+      .rail-label {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font: 700 10px/1.2 var(--mono);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+
+      .rail nav {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .rail nav a {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border-radius: 8px;
+        color: var(--paper-dim);
+        font-size: 13px;
+        padding: 8px 9px;
+        text-decoration: none;
+        transition:
+          background 160ms ease,
+          color 160ms ease,
+          transform 160ms ease;
+      }
+
+      .rail nav a::before {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+        opacity: 0.45;
+      }
+
+      .rail nav a:hover,
+      .rail nav a.active {
+        background: var(--paper);
+        color: var(--ink);
+        transform: translateX(2px);
+      }
+
+      .rail nav a.active::before {
+        background: var(--ink);
+        opacity: 1;
+      }
+
+      .rail-meta {
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font: 11px/1.6 var(--mono);
+        padding-top: 14px;
+      }
+
+      main {
+        min-width: 0;
+      }
+
+      .hero {
+        position: relative;
+        display: grid;
+        min-height: 760px;
+        align-content: end;
+        overflow: hidden;
+        border-bottom: 1px solid var(--line);
+        padding: 68px clamp(28px, 6vw, 88px) 62px;
+      }
+
+      .hero::before {
+        position: absolute;
+        top: -240px;
+        right: -210px;
+        width: 620px;
+        height: 620px;
+        border: 1px solid rgba(214, 255, 71, 0.34);
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 52px rgba(214, 255, 71, 0.03),
+          0 0 0 104px rgba(214, 255, 71, 0.02);
+        content: "";
+      }
+
+      .hero::after {
+        position: absolute;
+        top: 46px;
+        right: 62px;
+        color: rgba(240, 234, 219, 0.07);
+        content: "01";
+        font: 800 clamp(180px, 26vw, 390px) / 0.8 var(--mono);
+        letter-spacing: -0.12em;
+        pointer-events: none;
+      }
+
+      .eyebrow {
+        position: absolute;
+        top: 48px;
+        left: clamp(28px, 6vw, 88px);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--acid);
+        font: 700 11px/1 var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        width: 34px;
+        height: 1px;
+        background: var(--acid);
+        content: "";
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 1080px;
+        animation: hero-arrive 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+
+      @keyframes hero-arrive {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      h1 {
+        max-width: 920px;
+        margin: 0;
+        font: 500 clamp(56px, 9.3vw, 134px) / 0.83 var(--serif);
+        letter-spacing: -0.055em;
+      }
+
+      h1 em {
+        color: var(--acid);
+        font-style: italic;
+      }
+
+      .hero-deck {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.8fr);
+        gap: 42px;
+        align-items: end;
+        max-width: 930px;
+        margin-top: 46px;
+      }
+
+      .hero-deck > p {
+        margin: 0;
+        color: var(--paper-dim);
+        font-size: clamp(17px, 2vw, 22px);
+        line-height: 1.55;
+      }
+
+      .formula {
+        border-left: 3px solid var(--acid);
+        background: rgba(214, 255, 71, 0.055);
+        font: 12px/1.7 var(--mono);
+        padding: 16px 18px;
+      }
+
+      .formula strong {
+        color: var(--acid);
+      }
+
+      .content {
+        width: min(1220px, calc(100% - 56px));
+        margin: 0 auto;
+        padding: 84px 0 120px;
+      }
+
+      section {
+        position: relative;
+        margin-bottom: 112px;
+      }
+
+      .section-head {
+        display: grid;
+        grid-template-columns: 90px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+        margin-bottom: 34px;
+      }
+
+      .section-no {
+        color: var(--acid);
+        font: 700 13px/1 var(--mono);
+        letter-spacing: 0.1em;
+        padding-top: 10px;
+      }
+
+      .section-head h2 {
+        margin: 0;
+        font: 500 clamp(35px, 5vw, 64px) / 1 var(--serif);
+        letter-spacing: -0.035em;
+      }
+
+      .section-head p {
+        max-width: 780px;
+        margin: 14px 0 0;
+        color: var(--paper-dim);
+        font-size: 16px;
+      }
+
+      .callout {
+        display: grid;
+        grid-template-columns: minmax(160px, 0.35fr) 1fr;
+        gap: 30px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        background: var(--paper);
+        box-shadow: var(--shadow);
+        color: var(--ink);
+        padding: clamp(24px, 4vw, 46px);
+      }
+
+      .callout-label {
+        color: #53626b;
+        font: 700 11px/1.3 var(--mono);
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .callout-main {
+        margin: 0;
+        font: 500 clamp(25px, 3.5vw, 44px) / 1.18 var(--serif);
+        letter-spacing: -0.025em;
+      }
+
+      .callout-main strong {
+        background: var(--acid);
+        font-weight: 600;
+        padding: 0 0.12em;
+      }
+
+      .architecture {
+        display: grid;
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        gap: 10px;
+        align-items: stretch;
+      }
+
+      .arch-node {
+        position: relative;
+        display: flex;
+        min-height: 148px;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--night-2);
+        padding: 16px;
+      }
+
+      .arch-node::after {
+        position: absolute;
+        top: 50%;
+        right: -10px;
+        z-index: 2;
+        width: 10px;
+        border-top: 1px solid var(--acid);
+        content: "";
+      }
+
+      .arch-node:last-child::after {
+        display: none;
+      }
+
+      .arch-node.wide {
+        grid-column: span 2;
+      }
+
+      .arch-node.db {
+        border-color: var(--acid);
+        background: var(--acid);
+        color: var(--ink);
+      }
+
+      .arch-node.server {
+        border-color: rgba(96, 165, 250, 0.7);
+      }
+
+      .arch-node small {
+        color: var(--muted);
+        font: 10px/1.35 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .arch-node.db small {
+        color: rgba(16, 24, 32, 0.64);
+      }
+
+      .arch-node strong {
+        font: 600 17px/1.2 var(--serif);
+      }
+
+      .arch-node span {
+        color: var(--paper-dim);
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .arch-node.db span {
+        color: rgba(16, 24, 32, 0.72);
+      }
+
+      .guide-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        background: var(--night-2);
+        box-shadow: var(--shadow);
+      }
+
+      .guide-card {
+        position: relative;
+        min-height: 310px;
+        overflow: hidden;
+        border-right: 1px solid var(--line);
+        padding: 24px;
+      }
+
+      .guide-card:last-child {
+        border-right: 0;
+      }
+
+      .guide-card::after {
+        position: absolute;
+        right: -10px;
+        bottom: -46px;
+        color: rgba(240, 234, 219, 0.05);
+        content: attr(data-step);
+        font: 800 154px/1 var(--mono);
+        letter-spacing: -0.12em;
+      }
+
+      .guide-kicker {
+        position: relative;
+        z-index: 1;
+        color: var(--acid);
+        font: 700 10px/1 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .guide-card h3 {
+        position: relative;
+        z-index: 1;
+        margin: 52px 0 12px;
+        font: 600 24px/1.08 var(--serif);
+      }
+
+      .guide-card p {
+        position: relative;
+        z-index: 1;
+        margin: 0;
+        color: var(--paper-dim);
+        font-size: 13px;
+      }
+
+      .guide-glyph {
+        position: absolute;
+        top: -8px;
+        right: 0;
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border: 1px solid var(--line-strong);
+        border-radius: 50%;
+        color: var(--paper);
+        font: 12px/1 var(--mono);
+      }
+
+      .reading-rule {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 14px;
+        align-items: center;
+        margin-top: 18px;
+        border: 1px solid rgba(214, 255, 71, 0.32);
+        border-radius: 12px;
+        background: rgba(214, 255, 71, 0.05);
+        padding: 14px 16px;
+      }
+
+      .reading-rule strong,
+      .reading-rule span {
+        font: 11px/1.5 var(--mono);
+      }
+
+      .reading-rule strong {
+        color: var(--acid);
+      }
+
+      .reading-rule span {
+        color: var(--paper-dim);
+      }
+
+      .reading-rule b {
+        color: var(--acid);
+        font: 18px/1 var(--mono);
+      }
+
+      .entity-board {
+        display: grid;
+        grid-template-columns: minmax(0, 0.95fr) 68px minmax(0, 1.25fr);
+        gap: 12px;
+        align-items: stretch;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        background:
+          radial-gradient(circle at 70% 50%, rgba(96, 165, 250, 0.09), transparent 34%),
+          var(--night-2);
+        padding: clamp(20px, 4vw, 42px);
+      }
+
+      .entity-primary {
+        display: grid;
+        min-height: 420px;
+        align-content: space-between;
+        border: 1px solid var(--acid);
+        border-radius: 18px;
+        background: var(--acid);
+        color: var(--ink);
+        padding: 28px;
+      }
+
+      .entity-primary small,
+      .entity-secondary small {
+        font: 700 10px/1.3 var(--mono);
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+      }
+
+      .entity-primary h3,
+      .entity-secondary h3 {
+        margin: 10px 0;
+        font: 600 clamp(25px, 3vw, 38px) / 1 var(--serif);
+      }
+
+      .entity-primary p,
+      .entity-secondary p {
+        margin: 0;
+        font-size: 13px;
+      }
+
+      .entity-primary ul {
+        margin: 28px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .entity-primary li {
+        border-top: 1px solid rgba(16, 24, 32, 0.18);
+        font: 11px/1.5 var(--mono);
+        padding: 9px 0;
+      }
+
+      .entity-key {
+        width: fit-content;
+        border: 1px solid rgba(16, 24, 32, 0.42);
+        border-radius: 999px;
+        font: 700 10px/1 var(--mono);
+        padding: 8px 10px;
+        text-transform: uppercase;
+      }
+
+      .entity-relations {
+        display: grid;
+        align-content: space-around;
+        justify-items: center;
+        color: var(--acid);
+        font: 10px/1.4 var(--mono);
+        text-align: center;
+      }
+
+      .entity-relations i {
+        display: block;
+        width: 100%;
+        border-top: 1px solid var(--acid);
+      }
+
+      .entity-stack {
+        display: grid;
+        gap: 14px;
+      }
+
+      .entity-secondary {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(16, 24, 32, 0.5);
+        padding: 22px;
+      }
+
+      .entity-secondary.session {
+        border-color: rgba(196, 167, 255, 0.45);
+      }
+
+      .entity-secondary.ticket {
+        border-color: rgba(96, 165, 250, 0.55);
+      }
+
+      .entity-secondary.history {
+        border-color: rgba(113, 230, 165, 0.45);
+      }
+
+      .entity-secondary .tag {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        color: var(--muted);
+        font: 9px/1 var(--mono);
+        padding: 5px 7px;
+      }
+
+      .truth-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        margin-top: 18px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--line);
+      }
+
+      .truth-item {
+        background: var(--night);
+        padding: 16px;
+      }
+
+      .truth-item strong {
+        display: block;
+        color: var(--paper);
+        font: 12px/1.4 var(--mono);
+      }
+
+      .truth-item span {
+        display: block;
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .api-ladder {
+        display: grid;
+        gap: 12px;
+      }
+
+      .api-step {
+        display: grid;
+        grid-template-columns: 52px minmax(260px, 1fr) minmax(260px, 0.85fr);
+        gap: 18px;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--night-2);
+        padding: 16px 18px;
+      }
+
+      .api-number {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        border: 1px solid var(--acid);
+        border-radius: 50%;
+        color: var(--acid);
+        font: 11px/1 var(--mono);
+      }
+
+      .api-path {
+        font: 12px/1.55 var(--mono);
+      }
+
+      .api-path strong {
+        display: block;
+        color: var(--blue);
+        font-weight: 600;
+      }
+
+      .api-owner {
+        color: var(--paper-dim);
+        font-size: 12px;
+      }
+
+      .api-result {
+        border-left: 1px solid var(--line);
+        color: var(--muted);
+        font: 10px/1.75 var(--mono);
+        padding-left: 18px;
+      }
+
+      .api-result span {
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        color: var(--muted);
+        font: 9px/1.2 var(--mono);
+        padding: 5px 7px;
+      }
+
+      .api-result .hot {
+        border-color: var(--acid);
+        color: var(--acid);
+      }
+
+      .axis-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+      }
+
+      .axis-card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--night-2);
+        padding: 26px;
+      }
+
+      .axis-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .axis-title h3 {
+        margin: 0;
+        font: 600 25px/1.1 var(--serif);
+      }
+
+      .axis-title span {
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        color: var(--acid);
+        font: 10px/1 var(--mono);
+        padding: 6px 8px;
+      }
+
+      .state-line {
+        display: grid;
+        grid-template-columns: minmax(118px, 0.38fr) 24px minmax(0, 1fr);
+        gap: 10px;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        padding: 12px 0;
+      }
+
+      .state-line:first-of-type {
+        border-top: 0;
+      }
+
+      .state-pill {
+        width: fit-content;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        background: rgba(240, 234, 219, 0.04);
+        font: 11px/1 var(--mono);
+        padding: 7px 9px;
+      }
+
+      .state-arrow {
+        color: var(--acid);
+        font-family: var(--mono);
+        text-align: center;
+      }
+
+      .state-desc {
+        color: var(--paper-dim);
+        font-size: 13px;
+      }
+
+      .axis-note {
+        margin: 24px 0 0;
+        border-left: 2px solid var(--orange);
+        color: var(--paper-dim);
+        font-size: 13px;
+        padding-left: 13px;
+      }
+
+      .mapping-table {
+        width: 100%;
+        margin-top: 22px;
+        border-collapse: collapse;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+
+      .mapping-table th,
+      .mapping-table td {
+        border-bottom: 1px solid var(--line);
+        padding: 14px 16px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .mapping-table th {
+        background: var(--night-3);
+        color: var(--muted);
+        font: 700 10px/1.3 var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .mapping-table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .mapping-table td:first-child {
+        width: 190px;
+        color: var(--acid);
+        font: 12px/1.6 var(--mono);
+      }
+
+      .schema-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+
+      .search {
+        display: flex;
+        min-width: min(100%, 330px);
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        background: var(--night-2);
+        padding: 9px 15px;
+      }
+
+      .search span {
+        color: var(--acid);
+        font: 12px/1 var(--mono);
+      }
+
+      .search input {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--paper);
+      }
+
+      .search input::placeholder {
+        color: #6f808a;
+      }
+
+      .toolbar-note {
+        color: var(--muted);
+        font: 11px/1.4 var(--mono);
+      }
+
+      .schema-groups {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .schema-group {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--night-2);
+        transition:
+          border-color 180ms ease,
+          opacity 180ms ease;
+      }
+
+      .schema-group.hidden {
+        display: none;
+      }
+
+      .schema-group:hover {
+        border-color: var(--line-strong);
+      }
+
+      .schema-group-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 14px;
+        border-bottom: 1px solid var(--line);
+        padding: 18px 20px;
+      }
+
+      .schema-group-head h3 {
+        margin: 0;
+        font: 600 21px/1.1 var(--serif);
+      }
+
+      .schema-group-head span {
+        color: var(--muted);
+        font: 10px/1 var(--mono);
+      }
+
+      .field {
+        display: grid;
+        grid-template-columns: minmax(140px, 0.42fr) minmax(0, 1fr);
+        gap: 16px;
+        border-bottom: 1px solid var(--line);
+        padding: 14px 20px;
+      }
+
+      .field:last-child {
+        border-bottom: 0;
+      }
+
+      .field-name {
+        color: var(--blue);
+        font: 11px/1.55 var(--mono);
+        overflow-wrap: anywhere;
+      }
+
+      .field-name b {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 9px;
+        font-weight: 400;
+      }
+
+      .field-desc {
+        color: var(--paper-dim);
+        font-size: 13px;
+      }
+
+      .field-desc strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+
+      .flow-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .control-button {
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        background: transparent;
+        cursor: pointer;
+        font: 11px/1 var(--mono);
+        padding: 9px 13px;
+        transition:
+          border-color 150ms ease,
+          background 150ms ease,
+          color 150ms ease;
+      }
+
+      .control-button:hover {
+        border-color: var(--acid);
+        background: var(--acid);
+        color: var(--ink);
+      }
+
+      .flow-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .flow-card {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--night-2);
+      }
+
+      .flow-card[open] {
+        border-color: var(--line-strong);
+      }
+
+      .flow-card summary {
+        display: grid;
+        grid-template-columns: 44px minmax(170px, 0.45fr) minmax(0, 1fr) 24px;
+        gap: 14px;
+        align-items: center;
+        min-height: 78px;
+        cursor: pointer;
+        list-style: none;
+        padding: 12px 18px;
+      }
+
+      .flow-card summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .flow-index {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border: 1px solid var(--line-strong);
+        border-radius: 50%;
+        color: var(--acid);
+        font: 10px/1 var(--mono);
+      }
+
+      .flow-card summary h3 {
+        margin: 0;
+        font: 600 18px/1.25 var(--serif);
+      }
+
+      .flow-card summary p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .flow-toggle {
+        color: var(--acid);
+        font: 18px/1 var(--mono);
+        transition: transform 180ms ease;
+      }
+
+      .flow-card[open] .flow-toggle {
+        transform: rotate(45deg);
+      }
+
+      .flow-body {
+        display: grid;
+        grid-template-columns: minmax(0, 0.95fr) minmax(260px, 0.55fr);
+        gap: 24px;
+        border-top: 1px solid var(--line);
+        padding: 22px 24px 26px 76px;
+      }
+
+      .branch-list {
+        display: grid;
+        gap: 9px;
+      }
+
+      .branch {
+        display: grid;
+        grid-template-columns: 14px 1fr;
+        gap: 9px;
+        color: var(--paper-dim);
+        font-size: 13px;
+      }
+
+      .branch::before {
+        width: 7px;
+        height: 7px;
+        margin-top: 8px;
+        border: 1px solid var(--acid);
+        border-radius: 50%;
+        content: "";
+      }
+
+      .branch strong {
+        color: var(--paper);
+      }
+
+      .flow-code {
+        align-self: start;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(2, 8, 12, 0.35);
+        color: var(--green);
+        font: 11px/1.65 var(--mono);
+        margin: 0;
+        padding: 15px;
+        white-space: pre-wrap;
+      }
+
+      .architecture-ascii {
+        margin-top: 18px;
+        color: var(--blue);
+      }
+
+      .history-logic {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      .history-card {
+        position: relative;
+        min-height: 220px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--night-2);
+        padding: 22px;
+      }
+
+      .history-card::after {
+        position: absolute;
+        right: -12px;
+        bottom: -42px;
+        color: rgba(240, 234, 219, 0.055);
+        content: attr(data-count);
+        font: 800 150px/1 var(--mono);
+        letter-spacing: -0.1em;
+      }
+
+      .history-card h3 {
+        position: relative;
+        z-index: 1;
+        margin: 0 0 12px;
+        font: 600 21px/1.2 var(--serif);
+      }
+
+      .history-card p {
+        position: relative;
+        z-index: 1;
+        margin: 0;
+        color: var(--paper-dim);
+        font-size: 13px;
+      }
+
+      .history-card code {
+        display: inline-block;
+        margin-top: 13px;
+      }
+
+      .risk-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        counter-reset: risk;
+      }
+
+      .risk {
+        position: relative;
+        min-height: 182px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 107, 107, 0.35);
+        border-radius: 14px;
+        background: rgba(255, 107, 107, 0.045);
+        counter-increment: risk;
+        padding: 22px 22px 22px 70px;
+      }
+
+      .risk::before {
+        position: absolute;
+        top: 22px;
+        left: 20px;
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border: 1px solid var(--red);
+        border-radius: 50%;
+        color: var(--red);
+        content: counter(risk, decimal-leading-zero);
+        font: 10px/1 var(--mono);
+      }
+
+      .risk h3 {
+        margin: 0 0 9px;
+        color: var(--paper);
+        font: 600 18px/1.2 var(--serif);
+      }
+
+      .risk p {
+        margin: 0;
+        color: var(--paper-dim);
+        font-size: 13px;
+      }
+
+      .risk.good {
+        border-color: rgba(113, 230, 165, 0.36);
+        background: rgba(113, 230, 165, 0.045);
+      }
+
+      .risk.good::before {
+        border-color: var(--green);
+        color: var(--green);
+      }
+
+      .final-definition {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+
+      .definition-side {
+        min-height: 420px;
+        padding: clamp(28px, 5vw, 60px);
+      }
+
+      .definition-side:first-child {
+        background: var(--acid);
+        color: var(--ink);
+      }
+
+      .definition-side:last-child {
+        background: var(--paper);
+        color: var(--ink);
+      }
+
+      .definition-side span {
+        font: 700 10px/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .definition-side h3 {
+        margin: 28px 0 20px;
+        font: 500 clamp(30px, 4vw, 50px) / 1 var(--serif);
+        letter-spacing: -0.035em;
+      }
+
+      .definition-side ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .definition-side li {
+        border-top: 1px solid rgba(16, 24, 32, 0.18);
+        font-size: 14px;
+        padding: 11px 0;
+      }
+
+      .decision-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .decision-card {
+        display: flex;
+        min-height: 330px;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--night-2);
+        padding: 24px;
+      }
+
+      .decision-card.recommended {
+        border-color: var(--acid);
+        background:
+          linear-gradient(160deg, rgba(214, 255, 71, 0.1), transparent 48%), var(--night-2);
+      }
+
+      .decision-card .decision-label {
+        width: fit-content;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        color: var(--muted);
+        font: 9px/1 var(--mono);
+        letter-spacing: 0.08em;
+        padding: 6px 8px;
+        text-transform: uppercase;
+      }
+
+      .decision-card.recommended .decision-label {
+        color: var(--acid);
+      }
+
+      .decision-card h3 {
+        margin: 30px 0 12px;
+        font: 600 25px/1.08 var(--serif);
+      }
+
+      .decision-card p {
+        margin: 0;
+        color: var(--paper-dim);
+        font-size: 13px;
+      }
+
+      .decision-card ul {
+        margin: auto 0 0;
+        padding: 20px 0 0;
+        list-style: none;
+      }
+
+      .decision-card li {
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+        padding: 8px 0;
+      }
+
+      .target-schema {
+        display: grid;
+        grid-template-columns: minmax(0, 0.75fr) 60px minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        margin-top: 22px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        background: var(--night-2);
+        padding: clamp(22px, 4vw, 42px);
+      }
+
+      .table-box {
+        min-height: 360px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--night);
+        padding: 20px;
+      }
+
+      .table-box.current {
+        border-color: var(--acid);
+      }
+
+      .table-box h3 {
+        margin: 0 0 16px;
+        font: 600 23px/1 var(--serif);
+      }
+
+      .table-box small {
+        display: block;
+        margin-bottom: 18px;
+        color: var(--muted);
+        font: 9px/1 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .table-box code {
+        display: block;
+        margin-top: 7px;
+        border-color: var(--line);
+        background: transparent;
+        color: var(--paper-dim);
+        line-height: 1.45;
+      }
+
+      .table-box p {
+        margin: 22px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .schema-relation {
+        display: grid;
+        justify-items: center;
+        color: var(--acid);
+        font: 10px/1.5 var(--mono);
+        text-align: center;
+      }
+
+      .schema-relation::before,
+      .schema-relation::after {
+        width: 100%;
+        border-top: 1px solid var(--acid);
+        content: "";
+      }
+
+      .migration-track {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 22px;
+      }
+
+      .migration-step {
+        position: relative;
+        min-height: 250px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--night-2);
+        padding: 22px;
+      }
+
+      .migration-step::after {
+        position: absolute;
+        top: 32px;
+        right: -13px;
+        z-index: 2;
+        width: 14px;
+        border-top: 1px solid var(--acid);
+        content: "";
+      }
+
+      .migration-step:last-child::after {
+        display: none;
+      }
+
+      .migration-step b {
+        color: var(--acid);
+        font: 10px/1 var(--mono);
+      }
+
+      .migration-step h3 {
+        margin: 42px 0 11px;
+        font: 600 21px/1.1 var(--serif);
+      }
+
+      .migration-step p {
+        margin: 0;
+        color: var(--paper-dim);
+        font-size: 12px;
+      }
+
+      .compat-note {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        margin-top: 16px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--line);
+      }
+
+      .compat-note article {
+        background: var(--night);
+        padding: 18px;
+      }
+
+      .compat-note strong {
+        color: var(--paper);
+      }
+
+      .compat-note p {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font: 11px/1.5 var(--mono);
+        padding: 24px clamp(28px, 6vw, 88px) 36px;
+      }
+
+      @media (max-width: 1060px) {
+        .shell {
+          display: block;
+        }
+
+        .rail {
+          position: sticky;
+          display: grid;
+          height: auto;
+          grid-template-columns: auto minmax(0, 1fr);
+          gap: 16px;
+          align-items: center;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          padding: 12px 18px;
+        }
+
+        .rail-brand {
+          margin: 0;
+        }
+
+        .rail-brand strong,
+        .rail-brand span,
+        .rail-label,
+        .rail-meta {
+          display: none;
+        }
+
+        .rail nav {
+          flex-direction: row;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+
+        .rail nav::-webkit-scrollbar {
+          display: none;
+        }
+
+        .rail nav a {
+          flex: 0 0 auto;
+          white-space: nowrap;
+        }
+
+        .hero {
+          min-height: 670px;
+        }
+
+        .architecture {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .guide-grid,
+        .migration-track {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .guide-card:nth-child(2) {
+          border-right: 0;
+        }
+
+        .guide-card:nth-child(-n + 2) {
+          border-bottom: 1px solid var(--line);
+        }
+
+        .migration-step:nth-child(2)::after {
+          display: none;
+        }
+
+        .arch-node.wide {
+          grid-column: span 2;
+        }
+
+        .arch-node:nth-child(4)::after {
+          display: none;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .hero {
+          min-height: 610px;
+          padding-top: 100px;
+        }
+
+        .hero::after {
+          top: 100px;
+          right: 26px;
+          font-size: 160px;
+        }
+
+        .hero-deck,
+        .callout,
+        .axis-grid,
+        .schema-groups,
+        .history-logic,
+        .risk-grid,
+        .final-definition,
+        .decision-grid,
+        .compat-note {
+          grid-template-columns: 1fr;
+        }
+
+        .content {
+          width: min(100% - 30px, 1220px);
+          padding-top: 58px;
+        }
+
+        section {
+          margin-bottom: 76px;
+        }
+
+        .section-head {
+          grid-template-columns: 52px 1fr;
+          gap: 10px;
+        }
+
+        .architecture {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .guide-grid,
+        .migration-track {
+          grid-template-columns: 1fr;
+        }
+
+        .guide-card {
+          min-height: 250px;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .guide-card:nth-child(3) {
+          border-bottom: 1px solid var(--line);
+        }
+
+        .guide-card:last-child {
+          border-bottom: 0;
+        }
+
+        .entity-board,
+        .target-schema {
+          grid-template-columns: 1fr;
+        }
+
+        .entity-primary {
+          min-height: 330px;
+        }
+
+        .entity-relations {
+          grid-template-columns: 1fr auto 1fr;
+          min-height: 40px;
+        }
+
+        .entity-relations i {
+          width: 100%;
+        }
+
+        .truth-strip {
+          grid-template-columns: 1fr;
+        }
+
+        .api-step {
+          grid-template-columns: 44px minmax(0, 1fr);
+        }
+
+        .api-owner,
+        .api-result {
+          grid-column: 2;
+        }
+
+        .schema-relation {
+          grid-template-columns: 1fr auto 1fr;
+        }
+
+        .migration-step {
+          min-height: 210px;
+        }
+
+        .migration-step::after {
+          display: none;
+        }
+
+        .arch-node,
+        .arch-node.wide {
+          grid-column: span 1;
+        }
+
+        .arch-node:nth-child(even)::after {
+          display: none;
+        }
+
+        .mapping-table {
+          display: block;
+          overflow-x: auto;
+        }
+
+        .flow-card summary {
+          grid-template-columns: 42px minmax(0, 1fr) 22px;
+        }
+
+        .flow-card summary p {
+          display: none;
+        }
+
+        .flow-body {
+          grid-template-columns: 1fr;
+          padding: 20px;
+        }
+
+        .reading-rule {
+          grid-template-columns: 1fr;
+        }
+
+        .reading-rule b {
+          display: none;
+        }
+
+        .definition-side {
+          min-height: auto;
+        }
+      }
+
+      @media print {
+        :root {
+          color-scheme: light;
+        }
+
+        body {
+          background: white;
+          color: #111;
+        }
+
+        body::before,
+        .rail,
+        .schema-toolbar,
+        .flow-controls {
+          display: none;
+        }
+
+        .shell {
+          display: block;
+        }
+
+        .hero {
+          min-height: 0;
+          border: 0;
+          color: #111;
+          padding: 30px 0;
+        }
+
+        .hero::before,
+        .hero::after {
+          display: none;
+        }
+
+        .hero-deck > p,
+        .section-head p,
+        .branch,
+        .risk p {
+          color: #333;
+        }
+
+        .content {
+          width: 100%;
+          padding: 20px 0;
+        }
+
+        section {
+          break-inside: avoid;
+          margin-bottom: 40px;
+        }
+
+        .axis-card,
+        .schema-group,
+        .flow-card,
+        .history-card,
+        .risk,
+        .arch-node,
+        .guide-card,
+        .entity-secondary,
+        .table-box,
+        .migration-step,
+        .decision-card {
+          border-color: #bbb;
+          background: white;
+          color: #111;
+        }
+
+        .flow-card:not([open]) .flow-body {
+          display: grid;
+        }
+
+        .flow-card summary {
+          color: #111;
+        }
+
+        .flow-toggle {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="rail">
+        <div class="rail-brand">
+          <div class="rail-mark">OP</div>
+          <div>
+            <strong>Field Manual</strong>
+            <span>architecture + lifecycle / v1</span>
+          </div>
+        </div>
+        <div class="rail-label">Contents</div>
+        <nav aria-label="Page sections">
+          <a href="#guide">Reading guide</a>
+          <a href="#definition">core definition</a>
+          <a href="#entities">object model</a>
+          <a href="#architecture">overall architecture</a>
+          <a href="#api-contract">Five groups of interfaces</a>
+          <a href="#axes">Dual axis status</a>
+          <a href="#schema">Field design</a>
+          <a href="#flows">complete branch flow</a>
+          <a href="#history">History 0/1</a>
+          <a href="#run-decision">Run / Ticket trade-off</a>
+          <a href="#migration">Smooth evolution</a>
+          <a href="#audit">Realize verification</a>
+          <a href="#boundary">Capability boundary</a>
+        </nav>
+        <div class="rail-meta">
+          SOURCE OF TRUTH<br />
+          client code + server contract<br />
+          2026-07-20
+        </div>
+      </aside>
+
+      <main>
+        <header class="hero">
+          <div class="eyebrow">PixCode / Off-Peak Task</div>
+          <div class="hero-content">
+            <h1>a task,<br /><em>Multiple continuous runs</em></h1>
+            <div class="hero-deck">
+              <p>
+                From user submission to server number retrieval, from local claim to Agent segment
+                execution, to History and write-off: Completely explain how the three identities of
+                Task, Session, and Ticket collaborate.
+              </p>
+              <div class="formula">
+                <strong>1 USER TASK</strong><br />
+                = 1 logical run<br />
+                + 1 reusable session<br />
+                + N server tickets<br />
+                + 0 / 1 history row
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="content">
+          <section id="guide" class="reveal">
+            <div class="section-head">
+              <div class="section-no">00 /</div>
+              <div>
+                <h2>Choose the right viewing angle first</h2>
+                <p>
+                  Off-Peak is not a simple scheduled task. It splits a user task into product
+                  identity, local control, There are four levels of Agent execution and server
+                  access; each level answers different questions.
+                </p>
+              </div>
+            </div>
+            <div class="guide-grid">
+              <article class="guide-card">
+                <div class="guide-kicker"><span class="guide-glyph">01</span>PRODUCT</div>
+                <h3>What users see</h3>
+                <p>
+                  Submit a one-time task and wait for low-peak execution; no matter how many
+                  segments are continued in the middle, the task card and History maintain the same
+                  identity.
+                </p>
+              </article>
+              <article class="guide-card">
+                <div class="guide-kicker"><span class="guide-glyph">02</span>LOCAL CONTROL</div>
+                <h3>What does the client control?</h3>
+                <p>
+                  SQLite saves the current state of the aggregate; Service synchronizes tickets;
+                  Scheduler is responsible for claiming, dispatching, timeout recycling and retreat.
+                </p>
+              </article>
+              <article class="guide-card">
+                <div class="guide-kicker"><span class="guide-glyph">03</span>AGENT RUNTIME</div>
+                <h3>How the task is actually performed</h3>
+                <p>
+                  A Session is created in the first segment, and the same Session is restored in
+                  subsequent segments; each model request must carry a valid ticket for the current
+                  segment.
+                </p>
+              </article>
+              <article class="guide-card">
+                <div class="guide-kicker"><span class="guide-glyph">04</span>SERVER GATE</div>
+                <h3>Who decides when to run?</h3>
+                <p>
+                  The server maintains FIFO, concurrency and ticket lifecycle. The client only
+                  observes the results and does not copy the server's queuing truth.
+                </p>
+              </article>
+            </div>
+            <div class="reading-rule">
+              <strong>Recommended reading order</strong>
+              Product → Local Service / Scheduler → Host / Agent → Server Gateway. However, the
+              runtime state will flow back in the opposite direction: the server ticket determines
+              access, the Agent result determines the local final state, and local aggregation
+              determines the UI.
+            </div>
+          </section>
+
+          <section id="definition" class="reveal">
+            <div class="section-head">
+              <div class="section-no">01 /</div>
+              <div>
+                <h2>First define the role of the table</h2>
+                <p>
+                  Each row represents a logical task that maintains a stable identity across
+                  multiple segments of execution. The server ticket can be changed repeatedly.
+                  Session is always reused, and History only performs an executive summary once.
+                </p>
+              </div>
+            </div>
+            <div class="callout">
+              <div class="callout-label">Canonical definition</div>
+              <p class="callout-main">
+                <strong>off_peak_tasks</strong> It is the current aggregate root and serves as the
+                scheduling lock, server snapshot, Underwrite outbox and History tombstone.
+              </p>
+            </div>
+          </section>
+
+          <section id="entities" class="reveal">
+            <div class="section-head">
+              <div class="section-no">02 /</div>
+              <div>
+                <h2>Four objects, three bases</h2>
+                <p>
+                  Task is the stable aggregate root, Session is the continuous context, and Ticket
+                  is the access credential for each execution segment. History is just a user-facing
+                  derived projection.
+                </p>
+              </div>
+            </div>
+            <div class="entity-board">
+              <article class="entity-primary">
+                <small>STABLE AGGREGATE ROOT</small>
+                <h3>OffPeakTask</h3>
+                <p>
+                  Users are only created once.<code>task_id</code>, Prompt, workspace, product
+                  status and final results are all hung here; Pausing, canceling, and deleting
+                  History also use it as the entrance.
+                </p>
+                <div class="entity-key">1 task = 1 logical run</div>
+              </article>
+              <div class="entity-relations" aria-hidden="true">
+                <span>1 : 1</span>
+                <span>1 : N</span>
+                <span>1 : 0..1</span>
+              </div>
+              <div class="entity-stack">
+                <article class="entity-secondary session">
+                  <small>EXECUTION CONTEXT</small>
+                  <h3>Session · 1 : 1</h3>
+                  <p>
+                    The first paragraph is create, and resume is continued. It preserves context,
+                    but is not the true source of Off-Peak scheduling state.
+                  </p>
+                </article>
+                <article class="entity-secondary ticket">
+                  <small>ADMISSION SEGMENT</small>
+                  <h3>Ticket · 1 : N</h3>
+                  <p>
+                    One ticket per admission segment of up to approximately 3 hours. Currently, only
+                    the "current ticket" is left in the local aggregation row, and old tickets will
+                    be overwritten.
+                  </p>
+                </article>
+                <article class="entity-secondary history">
+                  <small>PRODUCT PROJECTION</small>
+                  <h3>History · 1 : 0..1</h3>
+                  <p>
+                    It only appears after it has been actually started; deletion only writes the
+                    tombstone and does not delete the task, session or execution fields.
+                  </p>
+                </article>
+              </div>
+            </div>
+            <div class="truth-strip">
+              <div class="truth-item">
+                <strong>product truth</strong><span>off_peak_tasks</span>
+              </div>
+              <div class="truth-item">
+                <strong>contextual truth</strong><span>Session runtime</span>
+              </div>
+              <div class="truth-item">
+                <strong>access to truth</strong><span>Server ticket DB</span>
+              </div>
+              <div class="truth-item">
+                <strong>show the truth</strong><span>Derived History</span>
+              </div>
+            </div>
+          </section>
+
+          <section id="architecture" class="reveal">
+            <div class="section-head">
+              <div class="section-no">03 /</div>
+              <div>
+                <h2>end-to-end architecture</h2>
+                <p>
+                  Renderer does not schedule directly; Host is responsible for number retrieval and
+                  synchronization; Scheduler only reads and writes SQLite; Main only routes; Each
+                  model request from the Agent goes through fine-grained admission on the server
+                  side.
+                </p>
+              </div>
+            </div>
+            <div class="architecture" aria-label="Off-Peak overall architecture flow">
+              <article class="arch-node">
+                <small>Renderer</small>
+                <strong>Automations UI</strong>
+                <span>Grayscale / Form / Card / History</span>
+              </article>
+              <article class="arch-node">
+                <small>Host RPC</small>
+                <strong>Task Service</strong>
+                <span>CRUD / sync / settle / retake</span>
+              </article>
+              <article class="arch-node db wide">
+                <small>WAL · multi-process</small>
+                <strong>off_peak_tasks</strong>
+                <span>~/.pixcode/v2/tasks-index.sqlite</span>
+              </article>
+              <article class="arch-node">
+                <small>Utility Process</small>
+                <strong>Scheduler</strong>
+                <span>claim / backoff / recovery</span>
+              </article>
+              <article class="arch-node">
+                <small>Desktop Main</small>
+                <strong>Router</strong>
+                <span>resolve local host / forward result</span>
+              </article>
+              <article class="arch-node">
+                <small>Workspace Host</small>
+                <strong>Run Dispatch</strong>
+                <span>create or resume + sendPrompt</span>
+              </article>
+              <article class="arch-node">
+                <small>PixCode CLI</small>
+                <strong>Agent Loop</strong>
+                <span>per-turn idle plan overlay</span>
+              </article>
+              <article class="arch-node server wide">
+                <small>Server Authority</small>
+                <strong>Off-Peak Gateway</strong>
+                <span>FIFO / ready / active / 429 / 3102</span>
+              </article>
+            </div>
+            <div class="reading-rule">
+              <strong>Boundary of authority and responsibility</strong>
+              The client timer is responsible for "when to ask again", and the server side Promote
+              timer is responsible for "when to advance from queued to ready". Status queries only
+              read server status and should not be responsible for advancing the FIFO.
+            </div>
+            <pre
+              class="flow-code architecture-ascii"
+              aria-label="Off-Peak state and event order ASCII diagram"
+            >
+User
+  │ create task
+  ▼
+Renderer ─RPC─▶ Host Service ─take/status/settle─▶ Server Ticket DB
+                    │                                  │
+                    │ persist current snapshot         │ Promote timer
+                    ▼                                  ▼
+            off_peak_tasks ◀──── queued / ready / active / expired
+                    │
+                    │ claim ready task
+                    ▼
+               Scheduler ─dispatch─▶ Workspace Host ─create/resume─▶ Session
+                                             │
+                                             │ sendPrompt + ticket overlay
+                                             ▼
+                                          Agent Loop ─each model call─▶ Gateway
+                                             │                            │
+                                             └──── result / 3102 / 429 ──┘
+                    ▲
+                    └──── task terminal or continuation ────</pre
+            >
+          </section>
+
+          <section id="api-contract" class="reveal">
+            <div class="section-head">
+              <div class="section-no">04 /</div>
+              <div>
+                <h2>Five sets of interfaces form a complete closed loop</h2>
+                <p>
+                  Ticketing and write-off are handled by the Host Service; the real model admission
+                  occurs when the CLI requests the model. Mixing these two layers together may lead
+                  to the mistaken belief that "ready" means "executed".
+                </p>
+              </div>
+            </div>
+            <div class="api-ladder">
+              <article class="api-step">
+                <div class="api-number">01</div>
+                <div>
+                  <div class="api-owner">HOST SERVICE · QUOTA SNAPSHOT</div>
+                  <h3 class="api-path">GET /ticket/availability</h3>
+                  <p>
+                    Read whether the current user can create a new ticket; if it cannot be created,
+                    return the exact <code>next_take_at</code>, for the UI to be grayed out in
+                    advance and rechecked at the right time.
+                  </p>
+                </div>
+                <div class="api-result">
+                  true → enable create<br />false → disable until next_take_at<br />error → disable
+                  until refresh
+                </div>
+              </article>
+              <article class="api-step">
+                <div class="api-number">02</div>
+                <div>
+                  <div class="api-owner">HOST SERVICE · TAKE</div>
+                  <h3 class="api-path">POST /ticket</h3>
+                  <p>
+                    <code>task_id</code> exchange for current <code>ticket_id</code>. The server may
+                    queue immediately, or may return a quota, qualification, or network error.
+                  </p>
+                </div>
+                <div class="api-result">
+                  OK → persist ticket<br />3101 / 3103 → reject + refresh snapshot<br />5xx /
+                  network → backoff
+                </div>
+              </article>
+              <article class="api-step">
+                <div class="api-number">03</div>
+                <div>
+                  <div class="api-owner">HOST SERVICE · OBSERVE</div>
+                  <h3 class="api-path">POST /ticket/status</h3>
+                  <p>
+                    To read up to 100 tickets in batches, press <code>ticket_id</code> Write back
+                    queued / ready / active / expired / settled / not_found projections.
+                  </p>
+                </div>
+                <div class="api-result">
+                  ready → next_run_at<br />expired → continuation<br />not_found → needs repair
+                </div>
+              </article>
+              <article class="api-step">
+                <div class="api-number">04</div>
+                <div>
+                  <div class="api-owner">ZCODE CLI · ADMIT EACH MODEL CALL</div>
+                  <h3 class="api-path">POST /anthropic/v1/messages</h3>
+                  <p>
+                    Each model request carries <code>X-Off-Peak-Ticket-ID</code>. Just because the
+                    Agent has been activated does not mean that every subsequent turn will be
+                    naturally allowed.
+                  </p>
+                </div>
+                <div class="api-result">
+                  2xx → model response<br />429 / 3105 → retry later<br />400 / 3102 → segment
+                  expired
+                </div>
+              </article>
+              <article class="api-step">
+                <div class="api-number">05</div>
+                <div>
+                  <div class="api-owner">HOST SERVICE · SETTLE OUTBOX</div>
+                  <h3 class="api-path">POST /ticket/:ticket_id/settle</h3>
+                  <p>
+                    It will be written off after the final state of the task or the end of the
+                    segment. The client first places the pending status locally and then sends it
+                    asynchronously to avoid losing the final intention due to a network failure.
+                  </p>
+                </div>
+                <div class="api-result">
+                  2xx / 4xx → acknowledged<br />5xx / network → retry<br />delete row → current risk
+                </div>
+              </article>
+            </div>
+            <div class="reading-rule">
+              <strong>Key conclusions</strong>
+              Queue position, Promote, concurrency, and ticket validity are all determined by the
+              server-side MySQL source of truth. Native SQLite only saves the current snapshot
+              required for scheduling.
+            </div>
+          </section>
+
+          <section id="axes" class="reveal">
+            <div class="section-head">
+              <div class="section-no">05 /</div>
+              <div>
+                <h2>Two axes cannot be hard merged</h2>
+                <p>
+                  The local axis describes "which step the task is executed to"; the server axis
+                  describes "what access qualifications the current ticket has obtained". The local
+                  table does not save the complete state of the server, only the scheduling-oriented
+                  projection.
+                </p>
+              </div>
+            </div>
+
+            <div class="axis-grid">
+              <article class="axis-card">
+                <div class="axis-title">
+                  <h3>Local task execution axis</h3>
+                  <span>7 STATES</span>
+                </div>
+                <div class="state-line">
+                  <div class="state-pill">queued</div>
+                  <div class="state-arrow">→</div>
+                  <div class="state-desc">
+                    Waiting for the server to be ready; you can Pause, edit, and delete
+                  </div>
+                </div>
+                <div class="state-line">
+                  <div class="state-pill">paused</div>
+                  <div class="state-arrow">⇄</div>
+                  <div class="state-desc">
+                    Only local distribution is stopped; server-side tickets continue to exist
+                  </div>
+                </div>
+                <div class="state-line">
+                  <div class="state-pill">running</div>
+                  <div class="state-arrow">→</div>
+                  <div class="state-desc">
+                    Prompt has been accepted by Host/Agent, Agent turn is running
+                  </div>
+                </div>
+                <div class="state-line">
+                  <div class="state-pill">terminal</div>
+                  <div class="state-arrow">■</div>
+                  <div class="state-desc">completed / failed / canceled, irreversible exit</div>
+                </div>
+              </article>
+
+              <article class="axis-card">
+                <div class="axis-title">
+                  <h3>Server ticket admission axis</h3>
+                  <span>6 STATES</span>
+                </div>
+                <div class="state-line">
+                  <div class="state-pill">queued</div>
+                  <div class="state-arrow">→</div>
+                  <div class="state-desc">Enter the server FIFO and have position</div>
+                </div>
+                <div class="state-line">
+                  <div class="state-pill">ready</div>
+                  <div class="state-arrow">→</div>
+                  <div class="state-desc">Coarse valve open; local projection is schedulable=1</div>
+                </div>
+                <div class="state-line">
+                  <div class="state-pill">active</div>
+                  <div class="state-arrow">→</div>
+                  <div class="state-desc">
+                    The first message is admitted and the 3h window of this section is obtained.
+                  </div>
+                </div>
+                <div class="state-line">
+                  <div class="state-pill">expired</div>
+                  <div class="state-arrow">↺</div>
+                  <div class="state-desc">
+                    ready TTL or active 3h expires; ticket exchange is required
+                  </div>
+                </div>
+                <div class="state-line">
+                  <div class="state-pill">settled / not_found</div>
+                  <div class="state-arrow">■</div>
+                  <div class="state-desc">
+                    Already canceled, or the ticket does not exist/does not belong to the current
+                    user
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <table class="mapping-table">
+              <thead>
+                <tr>
+                  <th>local status</th>
+                  <th>Possible corresponding server status</th>
+                  <th>Why not correspond one to one?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>queued</td>
+                  <td>queued / ready / expired / not_found</td>
+                  <td>
+                    There is a window between ready snapshot and scheduler dispatch; there is also a
+                    short window for retrieval of invalid tickets.
+                  </td>
+                </tr>
+                <tr>
+                  <td>paused</td>
+                  <td>queued / ready / expired</td>
+                  <td>Pause only stops local distribution and does not exit the server FIFO.</td>
+                </tr>
+                <tr>
+                  <td>running</td>
+                  <td>ready / active / expired</td>
+                  <td>
+                    The current implementation writes running first, and the first model request may
+                    still be waiting on the 429 fine valve.
+                  </td>
+                </tr>
+                <tr>
+                  <td>terminal</td>
+                  <td>active / settled</td>
+                  <td>
+                    The local state is settled first, and the server resources are released
+                    asynchronously through settle outbox.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="schema" class="reveal">
+            <div class="section-head">
+              <div class="section-no">06 /</div>
+              <div>
+                <h2>Field grouping map</h2>
+                <p>
+                  Use the search box to filter by field name or semantics. Internal scheduling
+                  fields will not enter the UI domain object, but they will be on the same line as
+                  the business fields. This is a direct reflection of the table being both an
+                  aggregate root and an infrastructure status table.
+                </p>
+              </div>
+            </div>
+
+            <div class="schema-toolbar">
+              <label class="search">
+                <span>/</span>
+                <input
+                  id="schema-search"
+                  type="search"
+                  placeholder="Search fields: ticket, session, history…"
+                />
+              </label>
+              <div class="toolbar-note"><span id="schema-count">8</span> GROUPS · 30 COLUMNS</div>
+            </div>
+
+            <div class="schema-groups" id="schema-groups">
+              <article
+                class="schema-group"
+                data-search="Identity form task title prompt permission model thought"
+              >
+                <div class="schema-group-head">
+                  <h3>Identity and Form</h3>
+                  <span>6 fields</span>
+                </div>
+                <div class="field">
+                  <div class="field-name">off_peak_task_id<b>TEXT · PK</b></div>
+                  <div class="field-desc">
+                    <strong>stable logical identity</strong>;At the same time, it serves as the
+                    server task_id and remains unchanged across multiple tickets.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">title<b>TEXT · NOT NULL</b></div>
+                  <div class="field-desc">
+                    Task card title; when the empty title is compatible, the UI will fall back to
+                    display prompt.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">prompt<b>TEXT · NOT NULL</b></div>
+                  <div class="field-desc">
+                    Instructions submitted by the user; the latest value is read when the first run
+                    is dispatched.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">permission_mode<b>TEXT · NOT NULL</b></div>
+                  <div class="field-desc">
+                    Reuse PixCodeTaskMode; dispatched with each first run or resume.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">model<b>TEXT · NULLABLE</b></div>
+                  <div class="field-desc">
+                    Specify the idle model; when it is empty, the dispatch phase falls back to the
+                    first item of allowed_models.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">thought_level<b>TEXT · NULLABLE</b></div>
+                  <div class="field-desc">
+                    Inference strength; when empty, go to the workspace default.
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="schema-group"
+                data-search="workspace path identity key local remote project"
+              >
+                <div class="schema-group-head">
+                  <h3>Workspace Boundary</h3>
+                  <span>3 fields</span>
+                </div>
+                <div class="field">
+                  <div class="field-name">workspace_key<b>TEXT · NOT NULL</b></div>
+                  <div class="field-desc">
+                    Identity isolation key:<strong
+                      >workspaceIdentity?.trim() || workspacePath</strong
+                    >.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">workspace_path<b>TEXT · NOT NULL</b></div>
+                  <div class="field-desc">
+                    File reading and writing, command cwd and Host execution path.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">workspace_identity<b>TEXT · NULLABLE</b></div>
+                  <div class="field-desc">
+                    Remote identity reservation; the current new entrance only allows local
+                    projects, and the inventory can still be ported.
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="schema-group"
+                data-search="session conversation conversation conversation resume continue running"
+              >
+                <div class="schema-group-head">
+                  <h3>Session binding</h3>
+                  <span>2 fields</span>
+                </div>
+                <div class="field">
+                  <div class="field-name">conversation_id<b>TEXT · NULLABLE</b></div>
+                  <div class="field-desc">
+                    Backfill the PixCode taskId after the first dispatch; use it to locate the same
+                    task in subsequent runs.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">session_id<b>TEXT · NULLABLE</b></div>
+                  <div class="field-desc">
+                    History/card jump and cold recovery resume; no database foreign key.
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="schema-group"
+                data-search="status time failure files queued started ended final state"
+              >
+                <div class="schema-group-head">
+                  <h3>Perform aggregation locally</h3>
+                  <span>6 fields</span>
+                </div>
+                <div class="field">
+                  <div class="field-name">status<b>TEXT · NOT NULL</b></div>
+                  <div class="field-desc">
+                    Seven-state local state; Repo uses conditional UPDATE to implement migration
+                    guard.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">queued_at<b>INTEGER · NOT NULL</b></div>
+                  <div class="field-desc">
+                    Local first creation and claim sorting basis; not overwritten when exchanging
+                    tickets.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">started_at<b>INTEGER · NULLABLE</b></div>
+                  <div class="field-desc">
+                    The time for the first Host to accept Prompt; use COALESCE to reserve it for
+                    continued runs.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">ended_at<b>INTEGER · NULLABLE</b></div>
+                  <div class="field-desc">The final completed / failed / canceled time.</div>
+                </div>
+                <div class="field">
+                  <div class="field-name">failure_reason<b>TEXT · NULLABLE</b></div>
+                  <div class="field-desc">
+                    Final failure error; 3102 Expired tickets are not retained as ordinary failures.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">files_changed<b>INTEGER · NULLABLE</b></div>
+                  <div class="field-desc">
+                    Summarized from existing task diffs; some Bash changes may not be included in
+                    the count.
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="schema-group"
+                data-search="Server ticket registration scheduling position poll ready schedulable"
+              >
+                <div class="schema-group-head">
+                  <h3>Server-side scheduling snapshot</h3>
+                  <span>5 fields</span>
+                </div>
+                <div class="field">
+                  <div class="field-name">server_ticket_id<b>TEXT · NULLABLE</b></div>
+                  <div class="field-desc">
+                    Only the current segmented ticket will be saved; re-numbering will overwrite it,
+                    and old ticket history will not be retained.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">registered_at<b>INTEGER · NULLABLE</b></div>
+                  <div class="field-desc">
+                    The time of the last successful number retrieval; it will be updated if the
+                    number is retrieval.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">schedulable<b>INTEGER · DEFAULT 0</b></div>
+                  <div class="field-desc">
+                    Boolean projection of server ready; coarse valve of scheduler.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">queue_position<b>INTEGER · NULLABLE</b></div>
+                  <div class="field-desc">Server FIFO position; queued/paused card display.</div>
+                </div>
+                <div class="field">
+                  <div class="field-name">next_poll_at<b>INTEGER · NULLABLE</b></div>
+                  <div class="field-desc">
+                    Persisted, but the current sync loop is not actually filtered for use by task.
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="schema-group"
+                data-search="claim lease scheduler lock attempt error claim retreat"
+              >
+                <div class="schema-group-head">
+                  <h3>Scheduling Lease and Diagnostics</h3>
+                  <span>4 fields</span>
+                </div>
+                <div class="field">
+                  <div class="field-name">claim_running<b>INTEGER · DEFAULT 0</b></div>
+                  <div class="field-desc">
+                    single-flight claims the lock; it only prevents duplication of a single task and
+                    does not limit concurrency between tasks.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">claimed_at<b>INTEGER · NULLABLE</b></div>
+                  <div class="field-desc">
+                    Claim start time; if it exceeds 10 minutes, it can be claimed as a zombie and
+                    recycled.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">attempt_count<b>INTEGER · DEFAULT 0</b></div>
+                  <div class="field-desc">
+                    The number of failed Host distributions; after successful markRunning, it does
+                    not return to zero but does not expose the UI.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">last_error<b>TEXT · NULLABLE</b></div>
+                  <div class="field-desc">
+                    The latest dispatch error; cleared when entering running.
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="schema-group"
+                data-search="settle outbox history delete hidden write-off"
+              >
+                <div class="schema-group-head">
+                  <h3>Write-off and History</h3>
+                  <span>2 fields</span>
+                </div>
+                <div class="field">
+                  <div class="field-name">settled_at<b>INTEGER · NULLABLE</b></div>
+                  <div class="field-desc">
+                    The server writes off ack; the NULL final state line constitutes a supplementary
+                    outbox.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">history_deleted_at<b>INTEGER · NULLABLE</b></div>
+                  <div class="field-desc">
+                    History tombstone; only hides the summary and does not delete tasks, sessions or
+                    execution fields.
+                  </div>
+                </div>
+              </article>
+
+              <article class="schema-group" data-search="audit created updated timestamp time">
+                <div class="schema-group-head">
+                  <h3>Audit time</h3>
+                  <span>2 fields</span>
+                </div>
+                <div class="field">
+                  <div class="field-name">created_at<b>INTEGER · NOT NULL</b></div>
+                  <div class="field-desc">
+                    The local task creation time; the current UI quota prediction is calculated
+                    based on this.
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-name">updated_at<b>INTEGER · NOT NULL</b></div>
+                  <div class="field-desc">
+                    The latest update time of status, scheduling snapshots, History operations, etc.
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section id="flows" class="reveal">
+            <div class="section-head">
+              <div class="section-no">07 /</div>
+              <div>
+                <h2>complete branch flow</h2>
+                <p>
+                  Each folded block is a business link with independent failure semantics. The
+                  critical path is expanded by default, and all branches can be viewed with one
+                  click.
+                </p>
+              </div>
+            </div>
+
+            <div class="flow-controls">
+              <button class="control-button" id="expand-all" type="button">Expand all</button>
+              <button class="control-button" id="collapse-all" type="button">Collapse all</button>
+            </div>
+
+            <div class="flow-list">
+              <details class="flow-card" open>
+                <summary>
+                  <span class="flow-index">01</span>
+                  <h3>Grayscale, subscription and quota</h3>
+                  <p>
+                    First determine whether the entrance exists, and then the server determines
+                    whether the request can actually get the number.
+                  </p>
+                  <span class="flow-toggle">+</span>
+                </summary>
+                <div class="flow-body">
+                  <div class="branch-list">
+                    <div class="branch">
+                      <span
+                        ><strong>Grayscale is closed and has no stock:</strong>The entire idle area
+                        is hidden.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Grayscale is closed but still available:</strong>Just create the
+                        entrance and continue running the task.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Non-Coding Plan:</strong>The button is locked and the upgrade
+                        prompt is displayed.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>client/configs：</strong>It is only responsible for function
+                        exposure and allowed models, and will no longer issue static limits.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>availability=false：</strong>Press the server next_take_at to gray
+                        out and display the Tooltip in advance; it will be automatically rechecked
+                        when the point is reached.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Server 3103:</strong>Handle concurrency race conditions after
+                        queries, display errors and refresh availability, without saving permanent
+                        booleans.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Desktop remote/mobile phone remote:</strong>No new entrance will be
+                        provided.</span
+                      >
+                    </div>
+                  </div>
+                  <pre class="flow-code">
+client/configs: exposure + models
+  -&gt; GET /ticket/availability
+     -&gt; false: disable until next_take_at, then refresh
+     -&gt; true/error: allow create
+        -&gt; POST /ticket
+           -&gt; success: create local task
+           -&gt; 3103: show error + refresh availability
+
+POST /ticket remains the final quota authority</pre
+                  >
+                </div>
+              </details>
+
+              <details class="flow-card" open>
+                <summary>
+                  <span class="flow-index">02</span>
+                  <h3>Creation and first number retrieval</h3>
+                  <p>
+                    Get the number first, and then INSERT after success; the session will not be
+                    pre-built during the creation phase.
+                  </p>
+                  <span class="flow-toggle">+</span>
+                </summary>
+                <div class="flow-body">
+                  <div class="branch-list">
+                    <div class="branch">
+                      <span
+                        ><strong>3101 / 3103 / Missing credentials / Network failure:</strong>Do not
+                        drop the local task line.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>ticket=queued：</strong>Save position and wait for status
+                        synchronization.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>ticket=ready：</strong>scheduleable=1, and wake up the scheduler
+                        immediately.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Exception returns active/expired/settled/not_found:</strong>Local
+                        queued rows will still be created with schedulable=0; only subsequent
+                        expired branches will be automatically refetched, settled/not_found may be
+                        stalled.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Number retrieval was successful but SQLite INSERT failed:</strong
+                        >There is a risk of orphan tickets on the server side, and there is
+                        currently no active settlement.</span
+                      >
+                    </div>
+                  </div>
+                  <pre class="flow-code">
+random offPeakTaskId
+  → POST /ticket
+    → failure: no row
+    → success: INSERT queued</pre
+                  >
+                </div>
+              </details>
+
+              <details class="flow-card">
+                <summary>
+                  <span class="flow-index">03</span>
+                  <h3>State synchronization and server branches</h3>
+                  <p>
+                    First flush settle outbox, and then read up to 100 non-final tickets in batches.
+                  </p>
+                  <span class="flow-toggle">+</span>
+                </summary>
+                <div class="flow-body">
+                  <div class="branch-list">
+                    <div class="branch">
+                      <span
+                        ><strong>ready:</strong>Write schedulable=1; wake scheduler when queued for
+                        new promotion.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span><strong>queued:</strong>Write scheduleable=0 and position.</span>
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>active：</strong>Only clear position, do not directly change the
+                        local state.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>expired + local queued:</strong>Clear the snapshot and retrieve the
+                        ticket again with the same taskId.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>expired + local paused：</strong>Wait for the user to
+                        continue.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>settled / not_found / not matched:</strong>Ignored by the current
+                        implementation.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>The entire round failed:</strong>10s exponential backoff to 5min;
+                        running is not affected.</span
+                      >
+                    </div>
+                  </div>
+                  <pre class="flow-code">
+outbox → nonTerminal
+  → missing ticket: retake
+  → batchStatus ≤ 100
+  → apply by ticketId
+  → schedule next cycle</pre
+                  >
+                </div>
+              </details>
+
+              <details class="flow-card">
+                <summary>
+                  <span class="flow-index">04</span>
+                  <h3>Pause / Continue / Edit</h3>
+                  <p>
+                    Pause only stops locally, and Continue determines whether to reuse the old
+                    ticket or explicitly consume the quota to retrieve it.
+                  </p>
+                  <span class="flow-toggle">+</span>
+                </summary>
+                <div class="flow-body">
+                  <div class="branch-list">
+                    <div class="branch">
+                      <span
+                        ><strong>Pause：</strong>Only queued and unclaimed tickets can enter paused;
+                        tickets continue to be queued.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Continue + live tickets:</strong>paused→queued, zero-cost
+                        recovery.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Continue + expired/not_found/no ticket:</strong>Same as taskId
+                        retrieval number.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Continue + settled：</strong>It will currently be considered as
+                        "the ticket is still alive", but subsequent synchronization will not process
+                        settled, and there will be a stagnation boundary.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Continue status query failed:</strong>Process according to the
+                        ticket activity to avoid wasting the quota.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>edit:</strong>Only queued/paused is allowed; workspace cannot be
+                        changed.</span
+                      >
+                    </div>
+                  </div>
+                  <pre class="flow-code">
+queued --pause--> paused
+paused --continue--> queued
+  ├─ alive ticket: reuse
+  └─ dead ticket: retake</pre
+                  >
+                </div>
+              </details>
+
+              <details class="flow-card" open>
+                <summary>
+                  <span class="flow-index">05</span>
+                  <h3>Scheduler claiming and dispatching</h3>
+                  <p>
+                    BEGIN IMMEDIATE guarantees single-flight for a single task; there is no local
+                    concurrency limit between tasks.
+                  </p>
+                  <span class="flow-toggle">+</span>
+                </summary>
+                <div class="flow-body">
+                  <div class="branch-list">
+                    <div class="branch">
+                      <span
+                        ><strong>Claim conditions:</strong>queued + scheduleable=1 +
+                        claim_running=0.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Zombie claim:</strong>Claimed_at is released after more than 10
+                        minutes.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Memory backoff has not arrived:</strong>Release the claim
+                        immediately and wait for subsequent ticks.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>No Host / forward fails:</strong>Remain queued and back off
+                        exponentially from 30s to 15min.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Host OK:</strong>markRunning and backfill
+                        conversation/session.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>The result is late and the task is Pause/Cancel:</strong
+                        >markRunning guard refused.</span
+                      >
+                    </div>
+                  </div>
+                  <pre class="flow-code">
+BEGIN IMMEDIATE
+  SELECT due
+  UPDATE claim_running = 1
+COMMIT
+
+dispatch → main → host</pre
+                  >
+                </div>
+              </details>
+
+              <details class="flow-card" open>
+                <summary>
+                  <span class="flow-index">06</span>
+                  <h3>Host first run/continuation run/Provider</h3>
+                  <p>
+                    The Session resident model is not polluted, and the idle plan only lives in the
+                    current turn that is automatically dispatched.
+                  </p>
+                  <span class="flow-toggle">+</span>
+                </summary>
+                <div class="flow-body">
+                  <div class="branch-list">
+                    <div class="branch">
+                      <span
+                        ><strong>First run:</strong>createTask + original prompt; Session is
+                        generated after dispatch.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Continue running:</strong>resume the same Session + fixed
+                        continuation prompt.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>No ticket/no model/no voucher:</strong>Host returns transient and
+                        scheduler tries again.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Session is busy:</strong>Reject turnRuntimeModel to delay enqueuing
+                        to avoid boundary distortion.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Turn ends:</strong>Clear the temporary overlay and restore the
+                        user's original provider.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>User interrupts/chat after final state:</strong>Naturally go to
+                        user provider.</span
+                      >
+                    </div>
+                  </div>
+                  <pre class="flow-code">
+first:
+  createTask → send original prompt
+
+resume:
+  resumeTask → send continuation
+
+both:
+  turnRuntimeModel = idle plan</pre
+                  >
+                </div>
+              </details>
+
+              <details class="flow-card" open>
+                <summary>
+                  <span class="flow-index">07</span>
+                  <h3>Model Request: 429/3102/True Error</h3>
+                  <p>
+                    Thin valves can occur on every model request; queuing does not consume the
+                    normal API retry budget.
+                  </p>
+                  <span class="flow-toggle">+</span>
+                </summary>
+                <div class="flow-body">
+                  <div class="branch-list">
+                    <div class="branch">
+                      <span
+                        ><strong>429/3105：</strong>min(Retry-After, 5min), headless default 60s,
+                        unlimited detection.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>User Cancel:</strong>AbortSignal aborts sleep and in-flight
+                        requests.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>400/3102 or old 3001:</strong>Write a stable error mark and change
+                        the ticket from Host to continue running.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Other errors:</strong>Use normal Agent retry; enter failed after
+                        exhaustion.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Common Provider 429:</strong>Do not enjoy unlimited detection and
+                        keep the original retry budget.</span
+                      >
+                    </div>
+                  </div>
+                  <pre class="flow-code">
+429/3105 → queued hold → retry ∞
+3102      → marker → requeue + retake
+other     → normal retry → failed?</pre
+                  >
+                </div>
+              </details>
+
+              <details class="flow-card">
+                <summary>
+                  <span class="flow-index">08</span>
+                  <h3>Sensitive operations and confirmations</h3>
+                  <p>
+                    The current code only reuses the permission / elicitation interaction of
+                    ordinary Session, and the aggregate state remains running.
+                  </p>
+                  <span class="flow-toggle">+</span>
+                </summary>
+                <div class="flow-body">
+                  <div class="branch-list">
+                    <div class="branch">
+                      <span
+                        ><strong>Sensitive tool requests:</strong>The normal Session shows
+                        confirmation, and the Off-Peak card remains Running.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Approval/Deny:</strong>The same automatic turn continues, still
+                        using the idle plan.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>notify:</strong>The Session universal link is responsible for not
+                        sending confirmation notifications such as Off-Peak repeatedly.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Cancel:</strong>Enter canceled and terminate the Agent loop.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Historical compatibility:</strong>When the old library reservation
+                        value is initialized, it is migrated to running.</span
+                      >
+                    </div>
+                  </div>
+                  <pre class="flow-code">
+permission requested
+  → session waits for response
+  → off_peak_tasks stays running
+  → same turn keeps idle plan</pre
+                  >
+                </div>
+              </details>
+
+              <details class="flow-card">
+                <summary>
+                  <span class="flow-index">09</span>
+                  <h3>3h exchange ticket to continue running</h3>
+                  <p>
+                    The logical tasks and Session remain unchanged, only the current ticket is
+                    replaced; the History is still a complete execution.
+                  </p>
+                  <span class="flow-toggle">+</span>
+                </summary>
+                <div class="flow-body">
+                  <div class="branch-list">
+                    <div class="branch">
+                      <span
+                        ><strong>trigger:</strong>Model requests receive a 3102 without relying on
+                        client local timing.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Return to the team:</strong>running/awaiting→queued, retained
+                        startedAt/session.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Successful retrieval:</strong>Overwrite server_ticket_id and wait
+                        for new tickets to be ready.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Retrieval failed:</strong>Keep queued, and subsequent
+                        synchronization will continue to make up for it.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Runtime is not available:</strong>Unable to continue running, press
+                        normal failed to close.</span
+                      >
+                    </div>
+                  </div>
+                  <pre class="flow-code">
+task-A + ticket-1 + session-X
+           ↓ 3102
+task-A + ticket-2 + session-X</pre
+                  >
+                </div>
+              </details>
+
+              <details class="flow-card">
+                <summary>
+                  <span class="flow-index">10</span>
+                  <h3>Final status, notification and write-off</h3>
+                  <p>
+                    The local final state is dropped into the library first, and the server-side
+                    resource release is completed through asynchronous settle outbox.
+                  </p>
+                  <span class="flow-toggle">+</span>
+                </summary>
+                <div class="flow-body">
+                  <div class="branch-list">
+                    <div class="branch">
+                      <span
+                        ><strong>succeeded:</strong>completed; stopped: canceled; others:
+                        failed.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Final state write back:</strong>endedAt, failureReason,
+                        filesChanged, clear claim/schedulable.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Late final state:</strong>The final state irreversible guard
+                        refuses to override.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span><strong>settle 2xx:</strong>Write settledAt.</span>
+                    </div>
+                    <div class="branch">
+                      <span><strong>settle 4xx:</strong>Write settledAt as idempotent ack.</span>
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>network/5xx:</strong>Keep NULL and report it in the next sync
+                        cycle.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>notify:</strong>completed / failed / awaiting status edge
+                        trigger.</span
+                      >
+                    </div>
+                  </div>
+                  <pre class="flow-code">
+local terminal
+  → unread + history status
+  → settle current ticket
+    ├─ ack: settled_at
+    └─ retryable: outbox</pre
+                  >
+                </div>
+              </details>
+
+              <details class="flow-card">
+                <summary>
+                  <span class="flow-index">11</span>
+                  <h3>Cancel / Delete / Delete history</h3>
+                  <p>
+                    The three entrances are termination, physical deletion and visual hiding, and
+                    the data consequences are completely different.
+                  </p>
+                  <span class="flow-toggle">+</span>
+                </summary>
+                <div class="flow-body">
+                  <div class="branch-list">
+                    <div class="branch">
+                      <span
+                        ><strong>Cancel:</strong>Write canceled first, then best-effort
+                        stopGeneration, and settle asynchronously.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Delete non-final state:</strong>Cancel first, then DELETE the local
+                        task line.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Delete final state:</strong>DELETE directly without deleting the
+                        Session.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Delete history:</strong>Just write historyDeletedAt, no
+                        confirmation, no Undo.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Delete History when task is not started:</strong>Don't write
+                        tombstone.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Delete duplicates History:</strong>Idempotent, retaining first
+                        time.</span
+                      >
+                    </div>
+                  </div>
+                  <pre class="flow-code">
+cancel  = terminal state
+delete  = physical row delete
+history = visibility tombstone</pre
+                  >
+                </div>
+              </details>
+
+              <details class="flow-card">
+                <summary>
+                  <span class="flow-index">12</span>
+                  <h3>Restarts, Crashes, and Keep Awake</h3>
+                  <p>
+                    Off-Peak has no misfire skip; interrupts the unified queue and reuses the
+                    Session connection.
+                  </p>
+                  <span class="flow-toggle">+</span>
+                </summary>
+                <div class="flow-body">
+                  <div class="branch-list">
+                    <div class="branch">
+                      <span
+                        ><strong>App restart:</strong>running/awaiting→queued, retain session,
+                        startedAt, queuedAt.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Scheduler exits normally:</strong>Actively release in-flight
+                        claim.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Scheduler crashes:</strong>Recycle after claiming for more than 10
+                        minutes.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Machine sleeps:</strong>queued is retained in place and
+                        synchronization continues after waking up without skip.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span
+                        ><strong>Keep Awake:</strong>Prevent idle hibernation when setting is on and
+                        running/awaiting count > 0.</span
+                      >
+                    </div>
+                    <div class="branch">
+                      <span><strong>Closing cover:</strong>powerSaveBlocker cannot block.</span>
+                    </div>
+                  </div>
+                  <pre class="flow-code">
+recoverInterrupted:
+  running / awaiting
+    → queued
+    → resume same session later</pre
+                  >
+                </div>
+              </details>
+            </div>
+          </section>
+
+          <section id="history" class="reveal">
+            <div class="section-head">
+              <div class="section-no">08 /</div>
+              <div>
+                <h2>Why History is 0 / 1</h2>
+                <p>
+                  There is no independent runs table. The UI calculates a summary directly from the
+                  task aggregation row, so multiple tickets and multiple executions remain
+                  transparent to the user.
+                </p>
+              </div>
+            </div>
+            <div class="history-logic">
+              <article class="history-card" data-count="0">
+                <h3>never started</h3>
+                <p>Pure queued/paused, no startedAt, History shows empty state.</p>
+                <code>started_at IS NULL</code>
+              </article>
+              <article class="history-card" data-count="1">
+                <h3>Already started</h3>
+                <p>
+                  startedAt exists and is not hidden, showing Prompt, Triggered, Status, Duration
+                  and Session entries.
+                </p>
+                <code>started_at IS NOT NULL</code>
+              </article>
+              <article class="history-card" data-count="0">
+                <h3>User hidden</h3>
+                <p>
+                  Just write tombstone; subsequent completion, failure, or write-off of the task
+                  will not cause the row to reappear.
+                </p>
+                <code>history_deleted_at IS NOT NULL</code>
+              </article>
+            </div>
+
+            <table class="mapping-table">
+              <thead>
+                <tr>
+                  <th>local task status</th>
+                  <th>History copywriting</th>
+                  <th>End point</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>running</td>
+                  <td>In progress</td>
+                  <td>Date.now()</td>
+                </tr>
+                <tr>
+                  <td>completed</td>
+                  <td>Succeeded</td>
+                  <td>endedAt</td>
+                </tr>
+                <tr>
+                  <td>failed</td>
+                  <td>Failure</td>
+                  <td>endedAt</td>
+                </tr>
+                <tr>
+                  <td>cancelled after start</td>
+                  <td>Skipped</td>
+                  <td>endedAt</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="run-decision" class="reveal">
+            <div class="section-head">
+              <div class="section-no">09 /</div>
+              <div>
+                <h2>Do you want to add Run History like a normal scheduled task?</h2>
+                <p>
+                  The same definition of ordinary Automation will generate many independent triggers
+                  in a period. The runs table is both an idempotent ledger and a history. Off-Peak
+                  currently has only one logical run, and the recurring ones are ticket segments.
+                </p>
+              </div>
+            </div>
+            <div class="decision-grid">
+              <article class="decision-card">
+                <span class="decision-label">CURRENT · V1</span>
+                <h3>Continue to use only aggregate rows</h3>
+                <p>
+                  The minimum table and write path are enough to complete one-time tasks, segmented
+                  continuation and 0/1 History.
+                </p>
+                <ul>
+                  <li>Advantages: simple model, lowest upgrade cost</li>
+                  <li>Cost: Old tickets are overwritten</li>
+                  <li>Cost: deleting the task may result in loss of settlement and retry</li>
+                </ul>
+              </article>
+              <article class="decision-card">
+                <span class="decision-label">NOT RECOMMENDED</span>
+                <h3>Copy off_peak_runs</h3>
+                <p>
+                  If a task still allows only one logical execution, then the ratio between task and
+                  run will always be close to 1:1, and the same state will only be split and written
+                  twice.
+                </p>
+                <ul>
+                  <li>
+                    Suitable for: Supporting repeated triggering of the same task definition in the
+                    future
+                  </li>
+                  <li>Not suitable for: only for saving ticket segments</li>
+                  <li>Risk: History semantics are mistakenly changed to 1:N</li>
+                </ul>
+              </article>
+              <article class="decision-card recommended">
+                <span class="decision-label">RECOMMENDED EVOLUTION</span>
+                <h3>Increase off_peak_tickets as needed</h3>
+                <p>
+                  Let the aggregate table continue to answer "How is the task now?" and the
+                  sub-table specifically records "How each ticket is transferred and written off".
+                  Product History remains at 0/1.
+                </p>
+                <ul>
+                  <li>Solution: Local quota and bill chain audit</li>
+                  <li>Solution: settle outbox after task deletion</li>
+                  <li>Solution: Retry and end reasons for each segment</li>
+                </ul>
+              </article>
+            </div>
+
+            <div class="target-schema" aria-label="Recommended task and ticket table relationships">
+              <article class="table-box current">
+                <small>AGGREGATE · KEEP</small>
+                <h3>off_peak_tasks</h3>
+                <code>id · title · prompt · workspace</code>
+                <code>status · started_at · ended_at</code>
+                <code>session_id · history_deleted_at</code>
+                <code>current_ticket_id · current snapshot</code>
+                <code>scheduler claim · task-level failure</code>
+                <p>
+                  Answer product and scheduling questions: who is doing this task, where it is now,
+                  whether it is final, and whether the user has hidden history.
+                </p>
+              </article>
+              <div class="schema-relation">
+                <span>1</span>
+                <strong>→ N</strong>
+                <span>segments</span>
+              </div>
+              <article class="table-box">
+                <small>LOCAL LEDGER · ADD ONLY WHEN NEEDED</small>
+                <h3>off_peak_tickets</h3>
+                <code>ticket_id PK · task_id FK</code>
+                <code>ordinal · server_state · taken_at</code>
+                <code>ready_at · active_at · expires_at</code>
+                <code>segment_started_at · segment_ended_at</code>
+                <code>end_reason · last_error</code>
+                <code>settle_state · settle_attempts · settled_at</code>
+                <p>
+                  Answer reliability questions: which admission segments have been experienced,
+                  which tickets are to be canceled, and why a continued run ended.
+                </p>
+              </article>
+            </div>
+            <div class="reading-rule">
+              <strong>Don't overstep your authority</strong>
+              The server already has authoritative MySQL ticket life cycle and auditing; the local
+              ticket table is only a reliable execution ledger and diagnostic cache. Cannot be a
+              second source of truth for FIFO, concurrency quota, or admission validity.
+            </div>
+          </section>
+
+          <section id="migration" class="reveal">
+            <div class="section-head">
+              <div class="section-no">10 /</div>
+              <div>
+                <h2>Introducing the Ticket table allows for smooth upgrades</h2>
+                <p>
+                  Pure incremental migration is adopted, the primary key of the existing task is not
+                  changed, and the old fields are not deleted immediately. Both old and new code can
+                  be read for a period of time
+                  <code>off_peak_tasks</code> Complete the core process.
+                </p>
+              </div>
+            </div>
+            <div class="migration-track">
+              <article class="migration-step">
+                <b>PHASE 01</b>
+                <h3>Only add the table, do not change the reading path</h3>
+                <p>
+                  use <code>CREATE TABLE IF NOT EXISTS</code> The ticket ledger and index are
+                  created; the original task table, original RPC, and original UI remain unchanged.
+                </p>
+              </article>
+              <article class="migration-step">
+                <b>PHASE 02</b>
+                <h3>Backfill current ticket snapshot</h3>
+                <p>
+                  Each task can backfill the current <code>server_ticket_id</code>, marked as legacy
+                  backfill. Historical tickets that have been overwritten cannot be restored out of
+                  thin air.
+                </p>
+              </article>
+              <article class="migration-step">
+                <b>PHASE 03</b>
+                <h3>Double write first, then observe</h3>
+                <p>
+                  Take, status, segment end, and settle write the old aggregation field and the new
+                  subtable at the same time; after reconciliation, the diagnosis and outbox query
+                  are cut to the subtable.
+                </p>
+              </article>
+              <article class="migration-step">
+                <b>PHASE 04</b>
+                <h3>Switch consumers item by item</h3>
+                <p>
+                  Cut settle first and try again, then cut local quota and diagnosis; task cards and
+                  0/1 History continue to be read from the aggregation table to avoid product
+                  semantic drift.
+                </p>
+              </article>
+            </div>
+            <div class="compat-note">
+              <article>
+                <strong>Upgrading forward: No need to worry</strong>
+                <p>
+                  The new version starts automatically building tables for the first time and
+                  backfilling the current tickets. Old tasks run as usual; when there are no
+                  historical tickets, it only affects the integrity of the audit and does not affect
+                  execution.
+                </p>
+              </article>
+              <article>
+                <strong
+                  >Rolling back to an older version: functionality available, but with
+                  boundaries</strong
+                >
+                <p>
+                  Keeping the aggregation field allows the old version to continue running; new
+                  tickets generated during the old version will not be written to the ledger, and
+                  the complete link cannot be restored after re-upgrading.
+                </p>
+              </article>
+            </div>
+            <div class="reading-rule">
+              <strong>Delete policy</strong>
+              If the ticket subtable is responsible for settling outbox, it should not be simply
+              used <code>ON DELETE CASCADE</code>. After the task is deleted, at least the
+              unapproved ticket and the minimum task ID will be retained until acknowledged or
+              explicitly abandoned.
+            </div>
+          </section>
+
+          <section id="audit" class="reveal">
+            <div class="section-head">
+              <div class="section-no">11 /</div>
+              <div>
+                <h2>Current implementation verification</h2>
+                <p>
+                  The following items are facts derived from the full link of the code, including
+                  invariants that have been closed, as well as differences between the documentation
+                  goals and the current implementation.
+                </p>
+              </div>
+            </div>
+
+            <div class="risk-grid">
+              <article class="risk good">
+                <h3>The final state is irreversible</h3>
+                <p>
+                  All final state writes have non-final state WHERE guards, and Cancel can stably
+                  suppress late stopped writebacks.
+                </p>
+              </article>
+              <article class="risk good">
+                <h3>single-flight</h3>
+                <p>
+                  BEGIN IMMEDIATE + claim_running atomic claim, error-free local serialization
+                  between multiple tasks.
+                </p>
+              </article>
+              <article class="risk good">
+                <h3>Confirm that the link has converged</h3>
+                <p>
+                  Permission / elicitation only uses ordinary sessions; Off-Peak aggregation remains
+                  running and does not expose the unreachable state.
+                </p>
+              </article>
+              <article class="risk">
+                <h3>running write earlier than gateway admitted</h3>
+                <p>
+                  markRunning occurs after sendPrompt is accepted, so In progress is already
+                  displayed locally during fine valve 429.
+                </p>
+              </article>
+              <article class="risk">
+                <h3>not_found no automatic repair</h3>
+                <p>
+                  Ordinary synchronization does not re-fetch not_found; queued tasks may continue to
+                  carry old tickets, and only Continue will process them.
+                </p>
+              </article>
+              <article class="risk">
+                <h3>next_poll_at is not actually driven yet</h3>
+                <p>
+                  The field will be written to the library, but the synchronization is still a
+                  service-level public timer, which is not filtered by next_poll_at of each task;
+                  even if there is no task, finally the timer will be scheduled again in about 5
+                  minutes.
+                </p>
+              </article>
+              <article class="risk good">
+                <h3>The misjudgment of the quota is changed to a server snapshot.</h3>
+                <p>
+                  D39 deletes local task.createdAt and static limit predictions, and uses
+                  availability to return real-time can_take_number and next_take_at.
+                </p>
+              </article>
+              <article class="risk good">
+                <h3>client/configs no longer carries limit</h3>
+                <p>
+                  The shared configuration only controls exposure and model lists; server-side
+                  internal limit/window is no longer leaked to infer rules for the client.
+                </p>
+              </article>
+              <article class="risk good">
+                <h3>3103 Permanent lock no longer formed</h3>
+                <p>
+                  The client saves a short-term server snapshot with next_take_at, and does not save
+                  the quotaExhausted boolean; recheck at the point, and if the query fails, it will
+                  remain banned until successfully refreshed.
+                </p>
+              </article>
+              <article class="risk">
+                <h3>Delete can throw settle outbox</h3>
+                <p>
+                  After the row is physically deleted, if the asynchronous settle encounters
+                  network/5xx, there will be no local records to continue to report.
+                </p>
+              </article>
+              <article class="risk">
+                <h3>Repeated synchronization of multiple hosts</h3>
+                <p>
+                  Each window Host starts sync; writes and interfaces are idempotent, but batch
+                  status requests and settle scans are amplified.
+                </p>
+              </article>
+              <article class="risk">
+                <h3>Client has no ticket audit history</h3>
+                <p>
+                  The server has ticket authenticity and auditing, but local old tickets will be
+                  overwritten; offline diagnosis cannot restore the time taken for each period, the
+                  reason for the end, and the settlement retry.
+                </p>
+              </article>
+              <article class="risk">
+                <h3>Client annotation and server Promote have drifted</h3>
+                <p>
+                  The current server advances queued → ready by an independent timer; if the client
+                  still assumes that status query will trigger Promote, polling semantics and fault
+                  judgment will be distorted.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <section id="boundary" class="reveal">
+            <div class="section-head">
+              <div class="section-no">12 /</div>
+              <div>
+                <h2>final capability boundary</h2>
+                <p>
+                  Judge at a glance whether a requirement can continue to be added to the current
+                  table, or whether it should be removed from runs/tickets/events.
+                </p>
+              </div>
+            </div>
+            <div class="final-definition">
+              <article class="definition-side">
+                <span>It is</span>
+                <h3>Current state aggregation and reliable execution control plane</h3>
+                <ul>
+                  <li>A snapshot of the current state of a logical task</li>
+                  <li>Current server ticket snapshot</li>
+                  <li>Cross-process scheduler lease</li>
+                  <li>final state settle outbox</li>
+                  <li>History visibility tombstone</li>
+                  <li>A session's segmented continuation anchor point</li>
+                </ul>
+              </article>
+              <article class="definition-side">
+                <span>It is not</span>
+                <h3>Event sourcing or multi-run auditing system</h3>
+                <ul>
+                  <li>Do not execute the History table multiple times</li>
+                  <li>Not a multi-ticket audit table</li>
+                  <li>Not the true source of Session life cycle</li>
+                  <li>Not a server-side FIFO queue copy</li>
+                  <li>It is not a model request event pipeline</li>
+                  <li>Unable to answer historical details of each execution segment</li>
+                </ul>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <footer>
+          <span>ZCODE · OFF-PEAK TASK FIELD MANUAL</span>
+          <span
+            >Source: current client code + server contract · docs/off-peak-task · 2026-07-20</span
+          >
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      const updateProgress = () => {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+        document.body.style.setProperty("--scroll-progress", String(progress));
+      };
+
+      const navLinks = [...document.querySelectorAll(".rail nav a")];
+      const sections = [...document.querySelectorAll("main section[id]")];
+      const activateSection = () => {
+        const active =
+          sections.filter((section) => section.getBoundingClientRect().top <= 160).at(-1)?.id ??
+          sections[0]?.id;
+        navLinks.forEach((link) => {
+          link.classList.toggle("active", link.getAttribute("href") === `#${active}`);
+        });
+      };
+
+      document.getElementById("schema-search")?.addEventListener("input", (event) => {
+        const query = event.target.value.trim().toLowerCase();
+        const groups = [...document.querySelectorAll(".schema-group")];
+        let visible = 0;
+        groups.forEach((group) => {
+          const text = `${group.dataset.search ?? ""} ${group.textContent}`.toLowerCase();
+          const hidden = query.length > 0 && !text.includes(query);
+          group.classList.toggle("hidden", hidden);
+          if (!hidden) visible += 1;
+        });
+        document.getElementById("schema-count").textContent = String(visible);
+      });
+
+      const flowCards = [...document.querySelectorAll(".flow-card")];
+      document.getElementById("expand-all")?.addEventListener("click", () => {
+        flowCards.forEach((card) => {
+          card.open = true;
+        });
+      });
+      document.getElementById("collapse-all")?.addEventListener("click", () => {
+        flowCards.forEach((card) => {
+          card.open = false;
+        });
+      });
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          updateProgress();
+          activateSection();
+        },
+        { passive: true },
+      );
+      updateProgress();
+      activateSection();
+    </script>
+  </body>
+</html>

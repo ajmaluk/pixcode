@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-r3-uninstall",
+  "spec": "./test/e2e/conversation-session/remote/installation/conversation-session-r3-uninstall.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-r3-uninstall.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "r3-uninstall-title",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title is not part of the cold-recovery assertion."
+      },
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of the cold-resume assertion."
+    },
+    {
+      "id": "r3-uninstall-main",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Create a real task and verify the original device history is visible and can be continued after uninstall/reinstall with data preserved; when replacing an independent environment, the old task remains in the sealed environment."
+      },
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Create a real task and verify the original device history is visible and chattable after a data-preserving uninstall/reinstall; when replacing an isolated environment, the old task stays in the sealed environment."
+    }
+  ]
+}

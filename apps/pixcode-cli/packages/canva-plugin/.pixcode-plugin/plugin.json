@@ -1,0 +1,19 @@
+{
+  "name": "canva",
+  "version": "0.2.0",
+  "description": "Create and manage Canva designs through a configured Canva MCP connection.",
+  "author": { "name": "PixCode" },
+  "license": "MIT",
+  "skills": "skills",
+  "mcpServers": {
+    "canva": {
+      "type": "http",
+      "url": "https://mcp.canva.com/mcp",
+      "oauth": {
+        "type": "authorization_code",
+        "clientName": "PixCode"
+      },
+      "timeoutMs": 60000
+    }
+  }
+}

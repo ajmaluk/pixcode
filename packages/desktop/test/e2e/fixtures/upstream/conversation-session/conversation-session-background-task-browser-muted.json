@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-background-task-browser-muted",
+  "spec": "./test/e2e/conversation-session/background/conversation-session-background-task-browser-muted.test.ts",
+  "fixtures": [
+    {
+      "id": "background-task-browser-muted-title",
+      "description": "Case-local title-generation response for the task pending deletion.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fix the title to locate the target row in the real archive-management UI; the title itself is not a product assertion."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_BACKGROUND_TASK_BROWSER_MUTED"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"background-task-browser-muted-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Background Task Browser Muted E2E\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "background-task-browser-muted-turn",
+      "description": "Create two interactive tasks with Browser tabs for switching conversations.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The core assertion is that the background conversation's Browser guest is muted; the provider only needs to submit a plain task reliably."
+      },
+      "maxMatches": 2,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_BACKGROUND_TASK_BROWSER_MUTED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "background-task-browser-muted-turn",
+          "inputTokens": 96,
+          "outputTokens": 12,
+          "text": "BACKGROUND_TASK_BROWSER_MUTED_OK"
+        }
+      }
+    }
+  ]
+}

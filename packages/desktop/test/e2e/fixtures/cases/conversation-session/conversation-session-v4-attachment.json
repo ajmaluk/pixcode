@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-attachment",
+  "spec": "./test/e2e/conversation-session/attachments/conversation-session-v4-attachment.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-attachment.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-attachment-only-send",
+      "description": "T06: first-send request with empty body and two attachments.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Both filename placeholders appear together, proving the attachment-only first send is not blocked by empty-body validation."
+    },
+    {
+      "id": "v4-attachment-edit-one",
+      "description": "D12: branch-cut request with only the second attachment after the first is deleted.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "bodyIncludes the kept placeholder and bodyExcludes the removed placeholder, directly constraining provider-visible attachments after the branch cut."
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+[
+  {
+    "kind": "create_workflow",
+    "ok": true,
+    "errorCount": 0,
+    "diagnostics": [
+      {
+        "line": 0,
+        "column": 0,
+        "code": 1,
+        "message": "Diagnostics"
+      }
+    ],
+    "truncated": false,
+    "causalityGraph": {
+      "steps": [
+        {
+          "id": "s",
+          "kind": "ask",
+          "label": "Research",
+          "labelPattern": {
+            "head": "Research",
+            "tail": "er"
+          },
+          "line": 1,
+          "column": 1,
+          "lane": "l",
+          "lanes": ["l"],
+          "source": "s",
+          "phase": "p",
+          "repeat": "serial"
+        }
+      ],
+      "lanes": [
+        {
+          "id": "l",
+          "name": "Researcher",
+          "namePattern": {
+            "head": "Research"
+          },
+          "line": 1,
+          "column": 1
+        }
+      ],
+      "participants": [
+        {
+          "id": "a",
+          "phase": "p",
+          "lane": "l",
+          "steps": ["s"],
+          "member": {
+            "index": 0,
+            "of": 1
+          },
+          "many": true
+        }
+      ],
+      "handoffs": [
+        {
+          "from": "a",
+          "to": "a",
+          "back": true,
+          "types": ["report"]
+        }
+      ],
+      "phases": [
+        {
+          "id": "p",
+          "name": "Research",
+          "line": 1,
+          "column": 1,
+          "alongside": ["p"]
+        }
+      ],
+      "phaseEdges": [
+        {
+          "from": "p",
+          "to": "p",
+          "back": true
+        }
+      ],
+      "exits": ["p"],
+      "sink": ["s"],
+      "truncated": false
+    }
+  },
+  {
+    "kind": "get_workflow_run",
+    "runId": "run-1",
+    "label": "Research",
+    "status": "running",
+    "stopReason": "interrupted",
+    "possiblyInterrupted": true,
+    "summary": "In progress",
+    "generatedAt": 123,
+    "usage": {
+      "spentTokens": 1,
+      "nodesObserved": 1,
+      "nodesRunning": 1,
+      "nodesCompleted": 0,
+      "nodesFailed": 0
+    },
+    "phases": [
+      {
+        "name": "Research",
+        "state": "current",
+        "rounds": 1,
+        "nodesSettled": 0,
+        "nodesRunning": 1,
+        "enteredAt": 1,
+        "exitedAt": 2
+      }
+    ],
+    "subagents": [
+      {
+        "siteId": "s",
+        "ordinal": 0,
+        "name": "Researcher",
+        "state": "waiting",
+        "phaseName": "Research",
+        "instructionsHead": "Research requirements",
+        "startedAt": 1,
+        "turn": 1,
+        "toolCalls": 2,
+        "lastTool": {
+          "name": "read",
+          "target": "README",
+          "at": 2
+        },
+        "waitCause": "slot",
+        "retryAfterMs": 1,
+        "waitSince": 1,
+        "parkedOn": "s",
+        "stepsSettled": 0,
+        "stepsFailed": 0,
+        "tokens": 1,
+        "lastProgressAt": 2
+      }
+    ],
+    "health": {
+      "lastProgressAt": 2,
+      "stalledSince": 1,
+      "concurrency": {
+        "effective": 1,
+        "cap": 2,
+        "reason": "quota",
+        "since": 1
+      },
+      "consecutiveFailures": 0,
+      "cachedSteps": 0,
+      "leftoverRunning": 1,
+      "pendingQuestionsKnown": false
+    },
+    "actors": [
+      {
+        "siteId": "s",
+        "ordinal": 0,
+        "name": "Researcher"
+      }
+    ],
+    "logTail": [
+      {
+        "sequence": 1,
+        "message": "started",
+        "at": 1
+      }
+    ],
+    "result": "Result",
+    "error": {
+      "code": "example",
+      "message": "Example"
+    },
+    "truncated": false
+  },
+  {
+    "kind": "list_workflow_runs",
+    "runs": [
+      {
+        "runId": "run-1",
+        "label": "Research",
+        "labelSource": "name",
+        "status": "stopped",
+        "stopReason": "user",
+        "ownedByThisSession": true,
+        "possiblyInterrupted": false,
+        "createdAt": 1,
+        "updatedAt": 2,
+        "spentTokens": 1
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "kind": "eval_workflow_snippet",
+    "ok": true,
+    "diagnostics": [
+      {
+        "line": 0,
+        "column": 0,
+        "code": 1,
+        "message": "Diagnostics"
+      }
+    ],
+    "logs": ["hello"],
+    "response": "Result",
+    "durationMs": 1,
+    "truncated": false
+  },
+  {
+    "kind": "saved_workflow_list",
+    "workflows": [
+      {
+        "name": "Research",
+        "description": "Research task",
+        "whenToUse": "When researching",
+        "scope": "project",
+        "path": ".pixcode/workflows/research.ts",
+        "argNames": ["topic"]
+      }
+    ],
+    "invalid": [
+      {
+        "path": "broken.ts",
+        "reason": "syntax"
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "kind": "list_models",
+    "current": "model-1",
+    "models": [
+      {
+        "id": "model-1",
+        "providerId": "provider",
+        "modelId": "model",
+        "providerLabel": "Provider",
+        "reasoningLevels": ["high"],
+        "defaultReasoningLevel": "high",
+        "contextWindow": 1000,
+        "disabledReason": "Example"
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "kind": "resume_workflow_run",
+    "runId": "run-1"
+  }
+]

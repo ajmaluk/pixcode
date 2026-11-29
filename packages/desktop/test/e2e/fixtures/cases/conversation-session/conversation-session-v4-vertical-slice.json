@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-vertical-slice",
+  "spec": "./test/e2e/conversation-session/smoke/conversation-session-v4-vertical-slice.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-vertical-slice.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-vertical-slice-title",
+      "description": "Case-local title-generation response for the E2E_V4_SLICE_TURN1 first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_SLICE_TURN1's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "v4-slice-turn1-controlled-stream",
+      "description": "M3 vertical-slice gate turn 1: controlled slow stream creating a \"refresh while the agent is outputting\" window (first delta 0.5s, completion 12s).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The refresh-recovery assertion needs a stable streaming window; real provider completion time is unpredictable."
+    },
+    {
+      "id": "v4-slice-turn2-controlled-stream",
+      "description": "M3 vertical-slice gate turn 2: long-tail slow stream (completes only after 45s), leaving a window to click stop; the client aborts after stop.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The stop assertion needs a running window much larger than the click time to avoid timing-jitter false failures."
+    }
+  ]
+}

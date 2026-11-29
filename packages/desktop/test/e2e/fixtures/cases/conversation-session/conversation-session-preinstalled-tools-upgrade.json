@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-preinstalled-tools-upgrade",
+  "spec": "./test/e2e/conversation-session/conversation-session-preinstalled-tools-upgrade.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-preinstalled-tools-upgrade.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": "conversation-session-preinstalled-tools-upgrade/probe.mjs",
+      "source": "created-by-spec",
+      "description": "At the same Agent session execution entry, prove the old version is retained and switching happens after release."
+    }
+  ],
+  "requests": [
+    {
+      "id": "pt-upgrade-title",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Title is not part of upgrade behavior; fix the response."
+    },
+    {
+      "id": "pt-upgrade-after-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers real Agent Bash against the public entry point and observe actual execution paths during upgrade and after release."
+    },
+    {
+      "id": "pt-upgrade-after-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers real Agent Bash against the public entry point and observe actual execution paths during upgrade and after release."
+    },
+    {
+      "id": "pt-upgrade-during-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers real Agent Bash against the public entry point and observe actual execution paths during upgrade and after release."
+    },
+    {
+      "id": "pt-upgrade-during-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers real Agent Bash against the public entry point and observe actual execution paths during upgrade and after release."
+    },
+    {
+      "id": "pt-upgrade-before-call",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers real Agent Bash against the public entry point and observe actual execution paths during upgrade and after release."
+    },
+    {
+      "id": "pt-upgrade-before-done",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fix the call that triggers real Agent Bash against the public entry point and observe actual execution paths during upgrade and after release."
+    }
+  ]
+}

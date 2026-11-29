@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "caseName": "plugin-subagent-override-cold",
+  "spec": "./test/e2e/plugins/runtime/plugin-subagent-override-cold.test.ts",
+  "fixtures": [
+    {
+      "id": "plugin-subagent-override-cold-title-sidecar",
+      "description": "Title side-path response for this case.",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "Runtime evidence shows the title side path has no response; register a fixed title explicitly in this case to avoid depending on the legacy fixture or triggering background network retries."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-title-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Upstream E2E Fixture\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "plugin-override-cold-parent",
+      "description": "The parent request only triggers the fixture plugin subagent with the configured override.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Deterministically triggers the plugin child; the model and effort level are evidenced by the actual request."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PLUGIN_OVERRIDE_COLD_PARENT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_plugin_override_cold",
+          "name": "Agent",
+          "input": {
+            "description": "Check plugin model override",
+            "subagent_type": "e2e-subagent-refresh:reviewer",
+            "prompt": "E2E_PLUGIN_OVERRIDE_COLD_CHILD: Reply with exactly E2E_PLUGIN_OVERRIDE_COLD_RESULT and no other text."
+          }
+        }
+      }
+    },
+    {
+      "id": "plugin-override-cold-child",
+      "description": "The plugin child returns deterministically.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Checks the child's real model and high parameter without depending on model output randomness."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_PLUGIN_OVERRIDE_COLD_CHILD"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "plugin-override-cold-child",
+          "inputTokens": 128,
+          "outputTokens": 16,
+          "text": "E2E_PLUGIN_OVERRIDE_COLD_RESULT"
+        }
+      }
+    },
+    {
+      "id": "plugin-override-cold-final",
+      "description": "The parent request completes after consuming the child result.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Verifies that the child result returns to the parent run and that the parent continuation does not inherit the child model or effort level."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["E2E_PLUGIN_OVERRIDE_COLD_PARENT", "E2E_PLUGIN_OVERRIDE_COLD_RESULT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "plugin-override-cold-final",
+          "inputTokens": 160,
+          "outputTokens": 12,
+          "text": "plugin-override-cold-done"
+        }
+      }
+    }
+  ]
+}

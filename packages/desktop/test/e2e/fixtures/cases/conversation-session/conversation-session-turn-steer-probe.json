@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-turn-steer-probe",
+  "spec": "./test/e2e/conversation-session/execution/conversation-session-turn-steer-probe.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-turn-steer-probe.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "The real Read tool executes the file, then verifies the FIFO queue in a controlled reply window."
+    }
+  ],
+  "requests": [
+    {
+      "id": "title-e2e_turn_steer_",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Preserve the tool, queue, or compaction windows from the old replay; actual commands, session state, and requests are still produced by the real Agent and UI."
+    },
+    {
+      "id": "upstream-conversation-readonly-turn-steer-tool-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Preserve the tool, queue, or compaction windows from the old replay; actual commands, session state, and requests are still produced by the real Agent and UI."
+    },
+    {
+      "id": "turn-steer-slow",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Preserve the tool, queue, or compaction windows from the old replay; actual commands, session state, and requests are still produced by the real Agent and UI."
+    },
+    {
+      "id": "upstream-conversation-readonly-tool-call",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "The read-only tool first stage builds stable tool_use/tool_result history; tool behavior is determined by the local file fixture and does not depend on real model selection."
+    }
+  ]
+}

@@ -1,0 +1,672 @@
+{
+  "title": "PixCode Local Send TTFT",
+  "uid": "pixcode-local-ttft-v1",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "__inputs": [
+    {
+      "name": "DS_PROMETHEUS",
+      "label": "ARMS Prometheus",
+      "type": "datasource",
+      "pluginId": "prometheus",
+      "pluginName": "Prometheus"
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "total_metric",
+        "type": "textbox",
+        "query": "pixcode_local_ttft_duration",
+        "current": {
+          "text": "pixcode_local_ttft_duration",
+          "value": "pixcode_local_ttft_duration"
+        }
+      },
+      {
+        "name": "stage_metric",
+        "type": "textbox",
+        "query": "pixcode_local_ttft_stage_duration",
+        "current": {
+          "text": "pixcode_local_ttft_stage_duration",
+          "value": "pixcode_local_ttft_stage_duration"
+        }
+      },
+      {
+        "name": "provider",
+        "type": "textbox",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        }
+      },
+      {
+        "name": "model",
+        "type": "textbox",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        }
+      },
+      {
+        "name": "app_version",
+        "type": "textbox",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        }
+      },
+      {
+        "name": "os",
+        "type": "textbox",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        }
+      },
+      {
+        "name": "visibility",
+        "type": "custom",
+        "query": "foreground,background_returned,background",
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "foreground",
+          "value": "foreground"
+        }
+      },
+      {
+        "name": "send_mode",
+        "type": "custom",
+        "query": "idle,queued",
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Click to First Valid Output P50/P95 (ms)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le) (sum_over_time(${total_metric}_bucket{provider=~\"$provider\",model=~\"$model\",app_version=~\"$app_version\",os=~\"$os\",quality=\"complete\",visibility=~\"$visibility\",send_mode=~\"$send_mode\"}[5m])))",
+          "legendFormat": "P50 {{stage}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (sum_over_time(${total_metric}_bucket{provider=~\"$provider\",model=~\"$model\",app_version=~\"$app_version\",os=~\"$os\",quality=\"complete\",visibility=~\"$visibility\",send_mode=~\"$send_mode\"}[5m])))",
+          "legendFormat": "P95 {{stage}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Six Main Stages P50/P95 (ms)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le,stage) (sum_over_time(${stage_metric}_bucket{provider=~\"$provider\",model=~\"$model\",app_version=~\"$app_version\",os=~\"$os\",quality=\"complete\",visibility=~\"$visibility\",send_mode=~\"$send_mode\"}[5m])))",
+          "legendFormat": "P50 {{stage}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le,stage) (sum_over_time(${stage_metric}_bucket{provider=~\"$provider\",model=~\"$model\",app_version=~\"$app_version\",os=~\"$os\",quality=\"complete\",visibility=~\"$visibility\",send_mode=~\"$send_mode\"}[5m])))",
+          "legendFormat": "P95 {{stage}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Main TTFT Sample Count",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum (sum_over_time(${total_metric}_count{provider=~\"$provider\",model=~\"$model\",app_version=~\"$app_version\",os=~\"$os\",quality=\"complete\",visibility=~\"$visibility\",send_mode=~\"$send_mode\"}[$__range]))"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Per-Stage Sample Count",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (stage) (sum_over_time(${stage_metric}_count{provider=~\"$provider\",model=~\"$model\",app_version=~\"$app_version\",os=~\"$os\",quality=\"complete\",visibility=~\"$visibility\",send_mode=~\"$send_mode\"}[$__range]))"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Bucket Precision and Single-Message Correlation",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Unit: ms. Bucket boundaries: 1,5,10,20,50,100,200,500,1000,2000,5000,10000,30000,60000,300000. P50/P95 are interpolated within buckets; always read the sample count and never sum quantiles.\n\nIn ARMS Trace Explorer, select service.name=pixcode-local-ttft, filter precisely by observation_id, and expand local_ttft and the six stages. The trace ID is the observation UUID without hyphens. The Trace datasource jump URL must be configured after validation in the target tenant; platform acceptance has not passed yet."
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Preparation Sub-Stages P50 / P95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 16,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      },
+      "targets": [
+        {
+          "refId": "P50",
+          "expr": "histogram_quantile(0.5, sum by (le,stage) (sum_over_time(pixcode_local_ttft_preparation_duration_bucket{quality=\"complete\",visibility=\"foreground\"}[5m])))",
+          "legendFormat": "P50 {{stage}}"
+        },
+        {
+          "refId": "P95",
+          "expr": "histogram_quantile(0.95, sum by (le,stage) (sum_over_time(pixcode_local_ttft_preparation_duration_bucket{quality=\"complete\",visibility=\"foreground\"}[5m])))",
+          "legendFormat": "P95 {{stage}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Preparation Sub-Stage Sample Count",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 29,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (stage) (sum_over_time(pixcode_local_ttft_preparation_duration_count{quality=\"complete\",visibility=\"foreground\"}[$__range]))"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "TTFT After Execution Starts P50 / P95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 16,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      },
+      "targets": [
+        {
+          "refId": "P50",
+          "expr": "histogram_quantile(0.5, sum by (le,send_mode) (sum_over_time(pixcode_local_ttft_execution_duration_bucket{quality=\"complete\",visibility=\"foreground\"}[5m])))",
+          "legendFormat": "P50 {{send_mode}}"
+        },
+        {
+          "refId": "P95",
+          "expr": "histogram_quantile(0.95, sum by (le,send_mode) (sum_over_time(pixcode_local_ttft_execution_duration_bucket{quality=\"complete\",visibility=\"foreground\"}[5m])))",
+          "legendFormat": "P95 {{send_mode}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "TTFT After Execution Starts Sample Count",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 36,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (send_mode) (sum_over_time(pixcode_local_ttft_execution_duration_count{quality=\"complete\",visibility=\"foreground\"}[$__range]))"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "TTFT Excluding Confirmation Wait P50 / P95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 16,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      },
+      "targets": [
+        {
+          "refId": "P50",
+          "expr": "histogram_quantile(0.5, sum by (le,send_mode) (sum_over_time(pixcode_local_ttft_system_duration_bucket{quality=\"complete\",visibility=\"foreground\"}[5m])))",
+          "legendFormat": "P50 {{send_mode}}"
+        },
+        {
+          "refId": "P95",
+          "expr": "histogram_quantile(0.95, sum by (le,send_mode) (sum_over_time(pixcode_local_ttft_system_duration_bucket{quality=\"complete\",visibility=\"foreground\"}[5m])))",
+          "legendFormat": "P95 {{send_mode}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "TTFT Excluding Confirmation Wait Sample Count",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 43,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (send_mode) (sum_over_time(pixcode_local_ttft_system_duration_count{quality=\"complete\",visibility=\"foreground\"}[$__range]))"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "No First Output Wait (Explicit Result) P50 / P95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 16,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      },
+      "targets": [
+        {
+          "refId": "P50",
+          "expr": "histogram_quantile(0.5, sum by (le,outcome) (sum_over_time(pixcode_local_ttft_no_output_wait_bucket[5m])))",
+          "legendFormat": "P50 {{outcome}}"
+        },
+        {
+          "refId": "P95",
+          "expr": "histogram_quantile(0.95, sum by (le,outcome) (sum_over_time(pixcode_local_ttft_no_output_wait_bucket[5m])))",
+          "legendFormat": "P95 {{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "No First Output Wait (Explicit Result) Sample Count",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 50,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (sum_over_time(pixcode_local_ttft_no_output_wait_count[$__range]))"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Physical Attempts (Including Preparation) P50 / P95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 16,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      },
+      "targets": [
+        {
+          "refId": "P50",
+          "expr": "histogram_quantile(0.5, sum by (le,role,outcome) (sum_over_time(pixcode_local_ttft_attempt_duration_bucket[5m])))",
+          "legendFormat": "P50 {{role}}"
+        },
+        {
+          "refId": "P95",
+          "expr": "histogram_quantile(0.95, sum by (le,role,outcome) (sum_over_time(pixcode_local_ttft_attempt_duration_bucket[5m])))",
+          "legendFormat": "P95 {{role}}"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Physical Attempts (Including Preparation) Sample Count",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 57,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (role,outcome) (sum_over_time(pixcode_local_ttft_attempt_duration_count[$__range]))"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Cumulative Preparation Observation (Not Continuous Foreground) P50 / P95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 16,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      },
+      "targets": [
+        {
+          "refId": "P50",
+          "expr": "histogram_quantile(0.5, sum by (le,stage) (sum_over_time(pixcode_local_ttft_preparation_observation_duration_bucket[5m])))",
+          "legendFormat": "P50 {{stage}}"
+        },
+        {
+          "refId": "P95",
+          "expr": "histogram_quantile(0.95, sum by (le,stage) (sum_over_time(pixcode_local_ttft_preparation_observation_duration_bucket[5m])))",
+          "legendFormat": "P95 {{stage}}"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Cumulative Preparation Observation (Not Continuous Foreground) Sample Count",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 64,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (stage) (sum_over_time(pixcode_local_ttft_preparation_observation_duration_count[$__range]))"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Diagnostics: Foreground/Background and Quality P50 / P95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 71,
+        "w": 16,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      },
+      "targets": [
+        {
+          "refId": "P50",
+          "expr": "histogram_quantile(0.5, sum by (le,visibility,quality) (sum_over_time(pixcode_local_ttft_duration_bucket[5m])))",
+          "legendFormat": "P50 {{visibility}}"
+        },
+        {
+          "refId": "P95",
+          "expr": "histogram_quantile(0.95, sum by (le,visibility,quality) (sum_over_time(pixcode_local_ttft_duration_bucket[5m])))",
+          "legendFormat": "P95 {{visibility}}"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "stat",
+      "title": "Diagnostics: Foreground/Background and Quality Sample Count",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 71,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (visibility,quality) (sum_over_time(pixcode_local_ttft_duration_count[$__range]))"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "table",
+      "title": "Input Result Counts",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 78,
+        "w": 24,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (kind,outcome) (sum_over_time(pixcode_local_ttft_records{kind=~\"start|first_output|excluded\"}[$__range]))"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "table",
+      "title": "Result Ratio Before First Output",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 83,
+        "w": 24,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (sum_over_time(pixcode_local_ttft_records{kind=\"excluded\",outcome=~\"failed|cancelled|rejected|interrupted\"}[$__range])) / scalar(sum(sum_over_time(pixcode_local_ttft_records{kind=\"start\"}[$__range])))"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "table",
+      "title": "Telemetry Resource Drops",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 88,
+        "w": 24,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (reason) (sum_over_time(pixcode_local_ttft_dropped[$__range]))"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "text",
+      "title": "Unclosed Traces and Waterfall Diagnostics",
+      "gridPos": {
+        "x": 0,
+        "y": 93,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "In Trace Explorer, correlate start, checkpoint, and first_output/explicit excluded by observation_id. Mark a trace as unclosed when only the start or some stages exist; do not infer a timeout from the query window. Cross-window start/result ratios must join observations from the same batch. Stage `.started` is a start point, not a zero-duration success. Reconcile parallel stages by interval union and check missing_stages, unattributed_ms, truncated, and clock_source.\n\nMain TTFT = input; stage/preparation = intervals; attempt = physical requests. The observation series records foreground/background state at stage observation time and is not used for the default continuous foreground experience. Metric mapping, waterfall links, platform capacity/cost, and 7-day and 30-day retention still need ARMS verification."
+      }
+    }
+  ]
+}

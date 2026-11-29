@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-model-provider-restart-recovery",
+  "spec": "./test/e2e/conversation-session/models/conversation-session-model-provider-restart-recovery.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-model-provider-restart-recovery.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "model-provider-restart-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of model recovery semantics."
+    },
+    {
+      "id": "model-provider-restart-title-anthropic",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The restart window may restore the startup provider transport before the seed provider hydrates."
+    },
+    {
+      "id": "model-provider-restart-r01",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the request model; the response only settles the turn reliably."
+    },
+    {
+      "id": "model-provider-restart-r01-anthropic",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The case verifies provider/model and allows the startup transport during restart recovery."
+    },
+    {
+      "id": "model-provider-restart-r02",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the request model; the response only settles the turn reliably."
+    },
+    {
+      "id": "model-provider-restart-r03",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the real request model after falling back from an invalid Recent; the response only settles the turn reliably."
+    },
+    {
+      "id": "model-provider-restart-r04",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the real request model after falling back from an invalid Recent; the response only settles the turn reliably."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-pasted-image-path-projection",
+  "spec": "./test/e2e/conversation-session/attachments/conversation-session-pasted-image-path-projection.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-pasted-image-path-projection.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "pasted-image-path-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title content is not part of this case's semantics; it only needs isolation from provider-visible feature requests."
+    },
+    {
+      "id": "pasted-image-path-live",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response only settles reliably; E2E makes structured assertions on the captured requestJson for content count, order, path, and MCS boundaries."
+    },
+    {
+      "id": "pasted-image-path-parking",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Parking only establishes a deterministic cold-resume precondition; it does not carry image projection assertions."
+    },
+    {
+      "id": "pasted-image-path-cold-rebuild",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response only settles reliably; E2E deletes the real derived file before the request and verifies the same path and file were rebuilt after capture."
+    },
+    {
+      "id": "pasted-image-path-text-only",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The response only settles reliably; the fixture and structured capture together require the request to have no data URL/image block and to keep omitted + path."
+    }
+  ]
+}

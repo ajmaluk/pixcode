@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "caseName": "workspace-removal-runtime-release",
+  "spec": "./test/e2e/workspace/runtime/workspace-removal-runtime-release.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/workspace/workspace-removal-runtime-release.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "workspace-removal-runtime-release-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Runtime evidence shows the title side path has no response; register a fixed title explicitly in this case to avoid depending on the legacy fixture or triggering background network retries."
+    },
+    {
+      "id": "workspace-removal-history",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Fixed session content verifies that project deletion preserves history and app exit releases resources."
+    }
+  ]
+}

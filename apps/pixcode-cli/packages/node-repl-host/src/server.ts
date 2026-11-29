@@ -1,0 +1,541 @@
+/* eslint-disable max-lines -- The shared node_repl host's workers, CUA bridge, and lifecycle must maintain the same boundaries. */
+import { access } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
+import { INVALID_PARAMS, Server, type Tool } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { JsInputJsonSchema } from "@pixcode/contracts/tools/node-repl";
+// Value import must go through the deep path @pixcode/core/repl: barrel will drag the entire image of core into the bundle
+// (tool handlers → @pixcode/dynamic-workflow → typescript, measured 21.7MB and the evaluation crashes
+// ERR_AMBIGUOUS_MODULE_SYNTAX). The host only needs the REPL session itself.
+// Types are also taken from /repl: the top-level side effects of the main entry will be the Agent, Bash registry and workflow compiler.
+// Enter each REPL Worker, and the Worker will bear this overhead repeatedly.
+import {
+  NodeReplSession,
+  type NodeReplRequestMeta,
+  type NodeReplRunResult,
+} from "@pixcode/core/repl";
+import { createComputerUseRuntime, type ComputerUseRuntime } from "@pixcode/pixcode-cua";
+import {
+  startInProcessComputerUseBroker,
+  type InProcessComputerUseBroker,
+} from "@pixcode/pixcode-cua/broker/in-process";
+import {
+  BROKER_SOCKET_ENV,
+  IN_PROCESS_BROKER_SOCKET,
+  mintBrokerSocketPath,
+} from "@pixcode/pixcode-cua/broker/socketPath";
+// Only broker protocol constants are loaded; the shared general entry will initialize schema in unrelated fields.
+import {
+  NODE_REPL_BROWSER_BROKER_SOCKET_ENV,
+  NODE_REPL_BROWSER_BROKER_TOKEN_ENV,
+} from "@pixcode/shared/node-repl-browser-broker";
+import { z } from "zod";
+import {
+  createBrowserBridgeGlobals,
+  type ActiveNodeReplCall,
+  type NodeReplBrowserBrokerConnection,
+} from "./browser-bridge.js";
+import {
+  createNodeReplBrowserBrokerProxy,
+  createNodeReplCallLedger,
+  type NodeReplBrowserBrokerUpstream,
+} from "./call-ledger/contract.js";
+import {
+  createComputerUseBridgeGlobals,
+  type ActiveCuaNodeReplCall,
+  type NodeReplCuaBrokerConnection,
+} from "./cua-bridge.js";
+import { createNodeReplCuaBroker, type NodeReplCuaBroker } from "./cua-broker.js";
+import {
+  isDirectMcpEntrypoint,
+  installNodeReplProcessGuards,
+  installNodeReplShutdownTriggers,
+} from "./process-lifecycle.js";
+import { toMcpRunResult } from "./result.js";
+import {
+  JS_TOOL_DESCRIPTION,
+  NODE_REPL_DEFAULT_TIMEOUT_MS,
+  NODE_REPL_SERVER_INSTRUCTIONS,
+  NODE_REPL_SERVER_VERSION,
+} from "./tool-contract.js";
+
+const MAX_SYNC_TIMEOUT_MS = 120_000;
+const UNTRUSTED_SESSION_KEY = "__unscoped__";
+const WORKER_KIND = "pixcode-node-repl-call";
+export const NODE_REPL_MCP_PROCESS_TITLE = "pixcode-node-repl-mcp";
+const pluginRoot = process.env.PIXCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT ?? process.cwd();
+// CUA shares the node_repl host with Browser Use, but document and native dependencies must be isolated by domain;
+// Otherwise the CUA skill will have an implicit dependency again because the host root happens to come from Browser Use.
+const browserDocumentationRoot = resolve(pluginRoot, "docs");
+const cuaDocumentationRoot = resolve(
+  process.env.PIXCODE_CUA_PLUGIN_ROOT ?? pluginRoot,
+  "docs",
+);
+const jsInputSchema = z
+  .object({
+    code: z.string(),
+    timeout_ms: z.number().int().min(1).max(MAX_SYNC_TIMEOUT_MS).optional(),
+    // tools/list enforces the title on new calls, but the execution layer must continue to accept code-only input from the old provider and history replay.
+    title: z.string().min(1).max(120).optional(),
+  })
+  .strict();
+const requestContextSchema = z
+  .object({
+    parent_span_id: z.string().optional(),
+    runtime_scope: z.enum(["main", "subagent"]).default("main"),
+    session_id: z.string().trim().min(1).optional(),
+    span_id: z.string().optional(),
+    trace_id: z.string().optional(),
+    turn_id: z.string().optional(),
+    workspace_identity: z.string().optional(),
+    workspace_key: z.string().optional(),
+    workspace_path: z.string().optional(),
+    remote_session_id: z.string().optional(),
+    client_mode: z.string().optional(),
+    delivery_kind: z.string().optional(),
+  })
+  .passthrough();
+
+const tools: Tool[] = [
+  {
+    name: "js",
+    description: JS_TOOL_DESCRIPTION,
+    // Host MCP once hand-wrote the model contract with optional title. After the contract was forked from the built-in contract, the UI could only display the fixed completed copy.
+    inputSchema: JsInputJsonSchema as Tool["inputSchema"],
+  },
+];
+
+export interface NodeReplExecuteInput {
+  code: string;
+  requestMeta: NodeReplRequestMeta;
+  signal: AbortSignal;
+  syncTimeoutMs: number;
+  cuaBroker?: NodeReplCuaBrokerConnection;
+  browserBroker?: NodeReplBrowserBrokerConnection;
+}
+
+export type NodeReplExecutor = (input: NodeReplExecuteInput) => Promise<NodeReplRunResult>;
+
+export interface NodeReplMcpRuntime {
+  dispose(): void;
+  server: Server;
+}
+
+interface WorkerCallData {
+  code: string;
+  kind: typeof WORKER_KIND;
+  requestMeta: NodeReplRequestMeta;
+  syncTimeoutMs: number;
+  cuaBroker?: NodeReplCuaBrokerConnection;
+  browserBroker?: NodeReplBrowserBrokerConnection;
+}
+
+export function setNodeReplMcpProcessTitle(target: { title: string } = process): void {
+  target.title = NODE_REPL_MCP_PROCESS_TITLE;
+}
+
+/**
+ * The test and the same process embedding entry use the same execution logic; the production stdio calls it in a one-time Worker by default.
+ * As a result, even Node's module cache is destroyed along with the call.
+ */
+export function createInProcessNodeReplExecutor(): NodeReplExecutor {
+  return async (input) => {
+    let activeCall: ActiveNodeReplCall | undefined;
+    let activeCuaCall: ActiveCuaNodeReplCall | undefined;
+    let session: NodeReplSession;
+    const generation = 1;
+    session = new NodeReplSession({
+      injectedGlobals: () =>
+        ({
+          ...createBrowserBridgeGlobals({
+            broker: input.browserBroker,
+            documentationRoot: browserDocumentationRoot,
+            generation,
+            getActiveCall: () => activeCall,
+            session: () => session,
+          }),
+          ...createComputerUseBridgeGlobals({
+            broker: input.cuaBroker,
+            generation,
+            getActiveCall: () => activeCuaCall,
+            session: () => session,
+            documentationRoot: cuaDocumentationRoot,
+          }),
+        }),
+      protectProtocolStdio: true,
+    });
+    activeCall = {
+      generation,
+      requestMeta: input.requestMeta,
+      signal: input.signal,
+    };
+    activeCuaCall = {
+      generation,
+      requestMeta: input.requestMeta,
+      signal: input.signal,
+    };
+    try {
+      return await session.run(input.code, {
+        requestMeta: input.requestMeta,
+        signal: input.signal,
+        syncTimeoutMs: input.syncTimeoutMs,
+      });
+    } finally {
+      activeCall = undefined;
+      activeCuaCall = undefined;
+      session.dispose();
+    }
+  };
+}
+
+export function createNodeReplMcpRuntime(
+  input: {
+    executeJs?: NodeReplExecutor;
+    cuaRuntime?: ComputerUseRuntime;
+    /** The address and token of the PixCode main process browser broker; read from environment variables by default (fake broker injected for testing). */
+    browserBrokerUpstream?: NodeReplBrowserBrokerUpstream;
+  } = {},
+): NodeReplMcpRuntime {
+  const executeJs = input.executeJs ?? executeJsInWorker;
+  const cuaRuntime =
+    input.cuaRuntime ?? captureComputerUseRuntimeFromEnvironment();
+  // The trusted facts of this call are only recorded in the ledger (20-node-repl-call-ledger.md) by the two brokers of the main thread.
+  const ledger = createNodeReplCallLedger();
+  const cuaBroker = cuaRuntime
+    ? createNodeReplCuaBroker({ runtime: cuaRuntime, ledger, platform: process.platform })
+    : undefined;
+  const browserBrokerUpstream =
+    input.browserBrokerUpstream ?? browserBrokerUpstreamFromEnvironment(process.env);
+  const browserBrokerProxy = browserBrokerUpstream
+    ? createNodeReplBrowserBrokerProxy({
+        ledger,
+        upstream: browserBrokerUpstream,
+        platform: process.platform,
+      })
+    : undefined;
+  const queues = new Map<string, Promise<void>>();
+  const activeCalls = new Set<AbortController>();
+  let disposed = false;
+
+  const serialized = async <T>(key: string, run: () => Promise<T>): Promise<T> => {
+    const previous = queues.get(key) ?? Promise.resolve();
+    let release: () => void = () => undefined;
+    const next = new Promise<void>((resolveQueue) => {
+      release = resolveQueue;
+    });
+    queues.set(key, next);
+    await previous;
+    try {
+      return await run();
+    } finally {
+      release();
+      if (queues.get(key) === next) queues.delete(key);
+    }
+  };
+
+  const server = new Server(
+    { name: "node_repl", version: NODE_REPL_SERVER_VERSION },
+    { capabilities: { tools: {} }, instructions: NODE_REPL_SERVER_INSTRUCTIONS },
+  );
+
+  server.setRequestHandler("tools/list", async () => ({ tools }));
+  server.setRequestHandler("tools/call", async (request, extra) => {
+    if (disposed) throw new Error("node_repl runtime is disposed");
+    const name = request.params.name;
+    const requestMeta = buildRequestMeta(extra.mcpReq._meta);
+    const sessionKey = requestSessionKey(requestMeta);
+    if (name === "js") {
+      const args = parseToolInput(jsInputSchema, request.params.arguments, name);
+      return await serialized(sessionKey, async () => {
+        if (!args.code) {
+          return {
+            content: [{ type: "text" as const, text: "js expects non-empty JavaScript source" }],
+            isError: true,
+          };
+        }
+        const callController = new AbortController();
+        activeCalls.add(callController);
+        const timeoutMs = args.timeout_ms ?? NODE_REPL_DEFAULT_TIMEOUT_MS;
+        const callMeta = { ...requestMeta, ...(args.title ? { title: args.title } : {}) };
+        const call = ledger.open(callMeta);
+        try {
+          const signal = AbortSignal.any([
+            extra.mcpReq.signal,
+            callController.signal,
+            AbortSignal.timeout(timeoutMs),
+          ]);
+          const run = await executeJs({
+            code: args.code,
+            requestMeta: callMeta,
+            signal,
+            syncTimeoutMs: Math.min(timeoutMs, MAX_SYNC_TIMEOUT_MS),
+            ...(cuaBroker
+              ? { cuaBroker: { socketPath: cuaBroker.connection.socketPath, token: call.token } }
+              : {}),
+            ...(browserBrokerProxy
+              ? {
+                  browserBroker: {
+                    socketPath: browserBrokerProxy.connection.socketPath,
+                    token: call.token,
+                  },
+                }
+              : {}),
+          });
+          return toMcpRunResult(run, call.facts);
+        } finally {
+          call.close();
+          activeCalls.delete(callController);
+        }
+      });
+    }
+    invalidParams(`Tool ${name} not found`);
+  });
+
+  return {
+    server,
+    dispose: () => {
+      disposed = true;
+      for (const controller of activeCalls) controller.abort();
+      activeCalls.clear();
+      queues.clear();
+      void cuaBroker?.close();
+      void browserBrokerProxy?.close();
+      void cuaRuntime?.dispose();
+    },
+  };
+}
+
+async function executeJsInWorker(input: NodeReplExecuteInput): Promise<NodeReplRunResult> {
+  if (input.signal.aborted) throw input.signal.reason;
+  const data: WorkerCallData = {
+    code: input.code,
+    kind: WORKER_KIND,
+    requestMeta: input.requestMeta,
+    syncTimeoutMs: input.syncTimeoutMs,
+    cuaBroker: input.cuaBroker,
+    browserBroker: input.browserBroker,
+  };
+  const worker = new Worker(new URL(import.meta.url), { workerData: data, env: workerEnvironment() });
+  return await new Promise<NodeReplRunResult>((resolveRun, rejectRun) => {
+    let settled = false;
+    const cleanup = () => {
+      input.signal.removeEventListener("abort", onAbort);
+      worker.removeAllListeners();
+    };
+    const finish = (error?: unknown, result?: NodeReplRunResult) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      void worker.terminate().catch(() => undefined);
+      if (error !== undefined) rejectRun(error);
+      else if (result) resolveRun(result);
+      else rejectRun(new Error("node_repl worker returned no result"));
+    };
+    const onAbort = () => finish(input.signal.reason ?? new DOMException("aborted", "AbortError"));
+    input.signal.addEventListener("abort", onAbort, { once: true });
+    worker.once("message", (message: unknown) => finish(undefined, message as NodeReplRunResult));
+    worker.once("error", finish);
+    worker.once("exit", (code) => {
+      if (!settled)
+        finish(new Error(`node_repl worker exited before returning a result (${code})`));
+    });
+    if (input.signal.aborted) onAbort();
+  });
+}
+
+function browserBrokerUpstreamFromEnvironment(
+  env: NodeJS.ProcessEnv,
+): NodeReplBrowserBrokerUpstream | undefined {
+  const socketPath = env[NODE_REPL_BROWSER_BROKER_SOCKET_ENV]?.trim();
+  const token = env[NODE_REPL_BROWSER_BROKER_TOKEN_ENV]?.trim();
+  return socketPath && token ? { socketPath, token } : undefined;
+}
+
+/**
+ * The Worker environment removes the address and token of the upstream browser broker: only the main thread agent needs them, and the Worker only takes the information of this call.
+ * token. This only reduces the exposure surface, not the trust boundary - the cell may still read them from the process's initial environment, bypassing the proxy call that way
+ * Only remember less, not more (20-node-repl-call-ledger.md "Trust Boundary").
+ */
+function workerEnvironment(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  delete env[NODE_REPL_BROWSER_BROKER_SOCKET_ENV];
+  delete env[NODE_REPL_BROWSER_BROKER_TOKEN_ENV];
+  return env;
+}
+
+function parseToolInput<T>(schema: z.ZodType<T>, input: unknown, toolName: string): T {
+  const parsed = schema.safeParse(input ?? {});
+  if (parsed.success) return parsed.data;
+  const issue = parsed.error.issues[0];
+  invalidParams(`${toolName}: ${issue?.message ?? "invalid arguments"}`);
+}
+
+function invalidParams(message: string): never {
+  throw Object.assign(new Error(message), { code: INVALID_PARAMS });
+}
+
+function buildRequestMeta(meta: Record<string, unknown> | undefined): NodeReplRequestMeta {
+  const parsed = requestContextSchema.safeParse(meta?.["com.pixcode/request-context"]);
+  // Security Boundary: Top-level MCP _meta is a third-party extensible field and cannot be a PixCode session routing credential.
+  // Only namespaces written by the host client will enter the Browser bridge; plain JS from the old client will still be executable.
+  return parsed.success ? parsed.data : {};
+}
+
+function requestSessionKey(meta: NodeReplRequestMeta): string {
+  const sessionId = meta.session_id;
+  return typeof sessionId === "string" && sessionId.trim() ? sessionId : UNTRUSTED_SESSION_KEY;
+}
+
+export { installNodeReplProcessGuards, installNodeReplShutdownTriggers };
+
+export async function main(): Promise<void> {
+  setNodeReplMcpProcessTitle();
+  const runtimes = new Set<NodeReplMcpRuntime>();
+  // The official plugin host clears the briefly restored Helper credentials after main() returns, while
+  // The server factory of serveStdio will not be executed until MCP initialize. Used to read in factory
+  // process.env will inevitably get a null value, causing node_repl to permanently judge Computer Use as unavailable.
+  // Here, the runtime is captured first during the main() life cycle; the Worker only receives the bridge token twice.
+  // The Helper's original socket/token is not touched.
+  const computerUseRuntime = captureComputerUseRuntimeFromEnvironment();
+  const handle = serveStdio(
+    () => {
+      const runtime = createNodeReplMcpRuntime({ cuaRuntime: computerUseRuntime });
+      runtimes.add(runtime);
+      return runtime.server;
+    },
+    { legacy: "reject" },
+  );
+  let shutdownStarted = false;
+  const shutdown = () => {
+    if (shutdownStarted) return;
+    shutdownStarted = true;
+    for (const runtime of runtimes) runtime.dispose();
+    void handle
+      .close()
+      .catch(() => undefined)
+      .finally(() => process.exit(0));
+  };
+  installNodeReplProcessGuards({
+    onOutputClosed: shutdown,
+    process,
+    writeStderr: (text) => process.stderr.write(text),
+  });
+  installNodeReplShutdownTriggers({ process, shutdown, stdin: process.stdin });
+}
+
+if (!isMainThread && isWorkerCallData(workerData)) {
+  const execute = createInProcessNodeReplExecutor();
+  const controller = new AbortController();
+  void execute({
+    code: workerData.code,
+    requestMeta: workerData.requestMeta,
+    signal: controller.signal,
+    syncTimeoutMs: workerData.syncTimeoutMs,
+    cuaBroker: workerData.cuaBroker,
+    browserBroker: workerData.browserBroker,
+  })
+    .then((result) => parentPort?.postMessage(result))
+    .catch((error) => {
+      parentPort?.postMessage({
+        logs: "",
+        error: {
+          name: error instanceof Error ? error.name : "Error",
+          message: error instanceof Error ? error.message : String(error),
+        },
+      } satisfies NodeReplRunResult);
+    });
+}
+
+export function captureComputerUseRuntimeFromEnvironment(
+  env: NodeJS.ProcessEnv = process.env,
+): ComputerUseRuntime | undefined {
+  const socketPath = env[BROKER_SOCKET_ENV]?.trim();
+  if (!socketPath) return undefined;
+  if (socketPath === IN_PROCESS_BROKER_SOCKET) {
+    return createInProcessComputerUseRuntime(env);
+  }
+  return createComputerUseRuntime({
+    brokerSocketPath: socketPath,
+    refreshMarkerPath: env.PIXCODE_CUA_PERMISSION_BROKER_REFRESH_MARKER?.trim(),
+  });
+}
+
+/**
+ * Independent CLI mode: The broker runs in this process, and the native addon is loaded and monitored only after the first CUA call.
+ * The startup failure is directly thrown to this call (the model can see the real reason), the failure is not cached, and the next call is retried.
+ * EnsureBrokerAvailable is left blank to avoid the SDK's default standalone lazy startup to open external Helper.
+ */
+export function createInProcessComputerUseRuntime(
+  env: NodeJS.ProcessEnv,
+  start: (socketPath: string, env: NodeJS.ProcessEnv) => Promise<InProcessComputerUseBroker> = async (
+    socketPath,
+    brokerEnv,
+  ) =>
+    startInProcessComputerUseBroker({
+      socketPath,
+      env: brokerEnv,
+      addonPath: await findSeededCuaAddon(brokerEnv.PIXCODE_CUA_PLUGIN_ROOT),
+    }),
+): ComputerUseRuntime {
+  const brokerEnv = { ...env };
+  delete brokerEnv[BROKER_SOCKET_ENV];
+  const socketPath = mintBrokerSocketPath({ env: brokerEnv });
+  let broker: Promise<InProcessComputerUseBroker> | undefined;
+  const ensureBroker = (): Promise<InProcessComputerUseBroker> => {
+    if (broker) return broker;
+    const starting = start(socketPath, brokerEnv);
+    broker = starting;
+    starting.catch(() => {
+      if (broker === starting) broker = undefined;
+    });
+    return starting;
+  };
+  const runtime = createComputerUseRuntime({
+    brokerSocketPath: socketPath,
+    ensureBrokerAvailable: async () => {},
+    env: brokerEnv,
+  });
+  return {
+    execute: async (input) => {
+      await ensureBroker();
+      return runtime.execute(input);
+    },
+    closeSession: (context) => runtime.closeSession(context),
+    dispose: async () => {
+      await runtime.dispose();
+      const running = broker;
+      broker = undefined;
+      const started = await running?.catch(() => undefined);
+      await started?.stop();
+    },
+  };
+}
+
+const SEEDED_CUA_ADDON_PATH = ["native", "ax_native.node"] as const;
+
+/** SEA publications seed the addon to the addon root. The source code operation does not have this file and needs to be specified with PIXCODE_CUA_HELPER_ADDON. */
+export async function findSeededCuaAddon(pluginRoot: string | undefined): Promise<string | undefined> {
+  if (!pluginRoot) return undefined;
+  const candidate = join(pluginRoot, ...SEEDED_CUA_ADDON_PATH);
+  try {
+    await access(candidate);
+    return candidate;
+  } catch {
+    return undefined;
+  }
+}
+
+function isWorkerCallData(value: unknown): value is WorkerCallData {
+  if (!value || typeof value !== "object") return false;
+  return (value as { kind?: unknown }).kind === WORKER_KIND;
+}
+
+if (isMainThread && (await isDirectMcpEntrypoint(import.meta.url, process.argv[1]))) {
+  void main().catch((error) => {
+    process.stderr.write(
+      `node_repl MCP server failed: ${error instanceof Error ? error.stack : String(error)}\n`,
+    );
+    process.exitCode = 1;
+  });
+}

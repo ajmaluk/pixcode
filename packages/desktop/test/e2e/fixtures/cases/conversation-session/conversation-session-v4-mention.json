@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-mention",
+  "spec": "./test/e2e/conversation-session/composer/conversation-session-v4-mention.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-v4-mention.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "v4-mention-title",
+      "description": "Case-local title-generation response for the E2E_V4_MENTION_SEED first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "E2E_V4_MENTION_SEED's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching. The title must retain E2E_V4_MENTION_SEED because @ / # session candidates fuzzily match task titles, so the marker must still hit the seed session after title generation."
+    },
+    {
+      "id": "v4-mention-seed",
+      "description": "M5 mention panel gate: the first round uses a fixed reply to establish a session hittable by # session mention (sessions-index data source).",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The mention panel only needs an existing session for the # catalog to hit; the first-turn text is fixed."
+    }
+  ]
+}

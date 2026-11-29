@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-permission-full-access",
+  "spec": "./test/e2e/conversation-session/permissions/conversation-session-permission-full-access.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-permission-full-access.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/conversation-session-permission-full-access/output.txt",
+      "source": "created-by-provider-tool",
+      "description": "Output of the real Write after full-access approval."
+    }
+  ],
+  "requests": [
+    {
+      "id": "pa158-title",
+      "description": "Case-local title-generation response for E2E_PA158_MAIN's first send.",
+      "kind": "common",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "E2E_PA158_MAIN's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use that first-send marker to isolate cross-case matching."
+    },
+    {
+      "id": "pa158-write-call",
+      "description": "M4 resolveInteraction gate: Write tool_use triggers the permission dialog in default mode.",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "PA158 keeps a controlled window before the real Write approval, enqueues a mixed Plan queue through the UI, and pauses automatic consumption."
+    },
+    {
+      "id": "pa158-final",
+      "description": "M4 resolveInteraction gate: after approval, tool_result is fed back, then final text.",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "After permission approval the tool executes successfully, and the model returns final text based on the tool_result."
+    }
+  ]
+}

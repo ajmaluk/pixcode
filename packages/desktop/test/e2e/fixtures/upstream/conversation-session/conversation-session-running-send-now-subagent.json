@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-running-send-now-subagent",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-running-send-now-subagent.test.ts",
+  "fixtures": [
+    {
+      "id": "running-send-now-subagent-title",
+      "description": "Fixed title response for the send-now-then-background case. The parent turn is preempted; the title comes from the turn of the clicked message.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Title generation is not part of this case; a stable response prevents mis-matching business fixtures."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_SEND_NOW_SUBAGENT_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": "{\"id\":\"upstream-e2e-send-now-subagent-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Send now with foreground Agent\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":125,\"cache_creation_input_tokens\":0,\"cache_read_tokens\":0,\"output_tokens\":24,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "running-send-now-subagent-parent-launch",
+      "description": "The parent model launches a foreground Agent (without run_in_background).",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-tool-use",
+        "source": "synthetic",
+        "syntheticReason": "Stably create a real foreground Agent so the parent turn waits for the child result."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SEND_NOW_SUBAGENT_PARENT"],
+        "bodyIncludes": ["E2E_SEND_NOW_SUBAGENT_PARENT"],
+        "bodyExcludes": [
+          "Async agent launched successfully",
+          "E2E_SEND_NOW_SUBAGENT_QUEUED",
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "toolUse": {
+          "id": "toolu_e2e_send_now_subagent_agent",
+          "name": "Agent",
+          "input": {
+            "description": "Send-now foreground Agent",
+            "prompt": "E2E_SEND_NOW_SUBAGENT_CHILD: work slowly, then return the result marker.",
+            "subagent_type": "general-purpose"
+          }
+        }
+      }
+    },
+    {
+      "id": "running-send-now-subagent-child-held",
+      "description": "Hold the child's only request on a controlled stream; the test asserts the running count before releasing it.",
+      "metadata": {
+        "kind": "subagent",
+        "timingPolicy": "controlled-stream",
+        "source": "synthetic",
+        "syntheticReason": "The child is still running at send-now time; after moving to the background the same request is released and returns a result, proving the child was not cancelled. A controlled stream replaces a fixed delay, since on a slow machine a fixed delay may expire first and the child finishes before the count assertion."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SEND_NOW_SUBAGENT_CHILD: work slowly"],
+        "bodyIncludes": ["E2E_SEND_NOW_SUBAGENT_CHILD"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "statusMessage": "OK",
+        "headers": {
+          "cache-control": "no-cache",
+          "content-type": "text/event-stream; charset=utf-8"
+        },
+        "releaseAfterChunks": 1,
+        "chunks": [
+          {
+            "text": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"upstream-e2e-send-now-subagent-child\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":118,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"service_tier\":\"standard\"}}}\n\n",
+            "delayMs": 0
+          },
+          {
+            "text": "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n",
+            "delayMs": 0
+          },
+          {
+            "text": "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"E2E_SEND_NOW_SUBAGENT_CHILD_RESULT\"}}\n\n",
+            "delayMs": 0
+          },
+          {
+            "text": "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n",
+            "delayMs": 0
+          },
+          {
+            "text": "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":118,\"output_tokens\":12,\"service_tier\":\"standard\"}}\n\n",
+            "delayMs": 0
+          },
+          {
+            "text": "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n",
+            "delayMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "running-send-now-subagent-queued-reply",
+      "description": "The clicked send-now message starts a new turn, and the parent model replies directly.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The new turn's request history carries the Agent's async_launched result; the spec reads the request evidence."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SEND_NOW_SUBAGENT_QUEUED:"],
+        "lastUserMessageExcludes": ["<task-notification>"],
+        "bodyIncludes": ["E2E_SEND_NOW_SUBAGENT_PARENT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-send-now-subagent-queued-reply",
+          "text": "E2E_SEND_NOW_SUBAGENT_QUEUED_REPLY"
+        }
+      }
+    },
+    {
+      "id": "running-send-now-subagent-parent-notification",
+      "description": "After the background child completes, the parent model consumes the completed notification.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "task-notification",
+        "source": "synthetic",
+        "syntheticReason": "Prove the backgrounded child returns to the parent model through a task notification after completion and closes normally."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": [
+          "<task-notification>",
+          "<tool-use-id>toolu_e2e_send_now_subagent_agent</tool-use-id>",
+          "<status>completed</status>"
+        ],
+        "bodyIncludes": ["E2E_SEND_NOW_SUBAGENT_PARENT", "E2E_SEND_NOW_SUBAGENT_CHILD_RESULT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "upstream-e2e-send-now-subagent-parent-done",
+          "text": "E2E_SEND_NOW_SUBAGENT_PARENT_DONE"
+        }
+      }
+    }
+  ]
+}

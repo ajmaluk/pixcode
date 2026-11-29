@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-ttft-local-logs",
+  "spec": "./test/e2e/conversation-session/telemetry/conversation-session-ttft-local-logs.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-ttft-local-logs.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "ttft-local-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the helper title response to isolate title-generation latency; the main case only verifies the body path and local logs."
+    },
+    {
+      "id": "ttft-local-warmup",
+      "kind": "main",
+      "timingPolicy": "fast-text",
+      "source": "synthetic",
+      "syntheticReason": "Complete a real initialization turn first; the positive telemetry sample uses a connected continuous session."
+    },
+    {
+      "id": "ttft-local-text",
+      "kind": "main",
+      "timingPolicy": "controlled-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the body response and check the correlation from real Enter to local logs and the DOM without depending on the cloud."
+    }
+  ]
+}

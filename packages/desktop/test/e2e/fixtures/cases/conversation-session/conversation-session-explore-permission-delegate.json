@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-explore-permission-delegate",
+  "spec": "./test/e2e/conversation-session/subagents/conversation-session-explore-permission-delegate.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-explore-permission-delegate.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "conversation-session-explore-permission-delegate-title-sidecar",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Fix the title sidecar response so it does not depend on a legacy fixture or trigger background network retries."
+    },
+    {
+      "id": "explore-permission-parent-agent",
+      "description": "The parent agent's first request returns the built-in Explore's Agent tool_use.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create the parent Agent tool_use whose core semantics are that the built-in Explore inherits the parent session build and a non-readonly Bash must be delegated back to the parent task for approval."
+    },
+    {
+      "id": "explore-permission-child-bash",
+      "description": "The Explore child returns a non-read-only Bash tool_use, triggering a parent-session permission request.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably create the Explore child's non-readonly Bash tool_use to verify approval is requested in the parent task before execution."
+    },
+    {
+      "id": "explore-permission-child-final",
+      "description": "Final reply after the Explore child receives the denial result.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the user's rejection result (including feedback) enters the Explore child's next request, and the command was not executed."
+    },
+    {
+      "id": "explore-permission-parent-final",
+      "description": "Final reply after the parent agent receives the Explore result.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The final reply proves the Agent tool_result was consumed by the parent session continuation and settled normally."
+    }
+  ]
+}

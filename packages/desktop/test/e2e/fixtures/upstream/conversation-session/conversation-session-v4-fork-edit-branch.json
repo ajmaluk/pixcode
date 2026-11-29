@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-v4-fork-edit-branch",
+  "spec": "./test/e2e/conversation-session/branching/conversation-session-v4-fork-edit-branch.test.ts",
+  "fixtures": [
+    {
+      "id": "v4-fork-edit-branch-title",
+      "description": "Case-local title-generation response for E2E_V4_BRANCH_T1's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "E2E_V4_BRANCH_T1's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_V4_BRANCH_T1"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-fork-edit-branch-title",
+          "inputTokens": 64,
+          "outputTokens": 8,
+          "text": "{\"title\":\"V4 Fork Edit Branch E2E\"}"
+        }
+      }
+    },
+    {
+      "id": "v4-branch-edited",
+      "description": "E09: new-branch reply after the edit rerun.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The edit rerun needs a new-branch sentinel distinguishable from the original reply."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_V4_BRANCH_EDITED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-branch-edited",
+          "inputTokens": 80,
+          "outputTokens": 6,
+          "text": "V4_BRANCH_EDITED_REPLY"
+        }
+      }
+    },
+    {
+      "id": "v4-branch-t1",
+      "description": "E09: original first-turn reply (old branch before edit).",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "Fork-after-edit needs the old-branch sentinel to prove the child did not inherit the rewound history."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_V4_BRANCH_T1"],
+        "lastUserMessageExcludes": ["E2E_V4_BRANCH_EDITED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "v4-branch-t1",
+          "inputTokens": 80,
+          "outputTokens": 6,
+          "text": "V4_BRANCH_T1_REPLY"
+        }
+      }
+    }
+  ]
+}

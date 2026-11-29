@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-task-row-hover-details",
+  "spec": "./test/e2e/conversation-session/task-management/conversation-session-task-row-hover-details.test.ts",
+  "fixtures": [
+    {
+      "id": "tsl43-title",
+      "description": "Case-local title-generation response for E2E_TSL43_HOVER_SEED's first send.",
+      "metadata": {
+        "kind": "common",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "E2E_TSL43_HOVER_SEED's first send triggers the default title sidecar; fix the case-local title response so default replay does not fall back to legacy provider-basic, and use the first-send marker to isolate cross-case matching."
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_TSL43_HOVER_SEED"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": { "content-type": "application/json; charset=utf-8" },
+        "body": "{\"id\":\"tsl43-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"TSL43 Hover Card\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":64,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"service_tier\":\"standard\"}}"
+      }
+    },
+    {
+      "id": "tsl43-seed",
+      "description": "TSL43 session-row hover card: fixed first-turn reply establishing a hoverable session.",
+      "metadata": {
+        "kind": "main",
+        "timingPolicy": "fast-text",
+        "source": "synthetic",
+        "syntheticReason": "The hover card only needs an existing session; the first-turn text is fixed."
+      },
+      "maxMatches": 1,
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_TSL43_HOVER_SEED"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "id": "tsl43-seed",
+          "inputTokens": 80,
+          "outputTokens": 8,
+          "text": "TSL43_HOVER_SEED_OK"
+        }
+      }
+    }
+  ]
+}

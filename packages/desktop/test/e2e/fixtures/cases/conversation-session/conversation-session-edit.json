@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-edit",
+  "spec": "./test/e2e/conversation-session/editing/conversation-session-edit.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-edit.json"
+  ],
+  "fileFixtures": [
+    {
+      "path": ".pixcode-e2e/shared/readonly-tool.txt",
+      "source": "created-by-helper",
+      "description": "Read-only tool input file written by prepareConversationE2E, used to build tool_result history before and after edit."
+    }
+  ],
+  "requests": [
+    {
+      "id": "upstream-conversation-edit-title-generic",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The title is not part of edit product semantics; it only needs a stable reply so title requests do not accidentally match business fixtures."
+    },
+    {
+      "id": "upstream-conversation-edit-original-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The first round only builds editable completed history; the real provider reply content does not affect edit product semantics."
+    },
+    {
+      "id": "upstream-conversation-readonly-edit-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response reliably completes the post-edit readonly tool history, used to assert the old user query is replaced."
+    },
+    {
+      "id": "upstream-conversation-edit-held-running-controlled-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "The real provider may finish too quickly; the old legacy slow stream's 90.2s is close to the test's 90s wait boundary and would misreport timing jitter as a product bug."
+    },
+    {
+      "id": "upstream-conversation-edit-held-rerun-controlled-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "This case needs the edit rerun to keep streaming to verify the held queue, plain queue, goal queue, and repeated compact guard; it uses a 30s case-local stream to avoid the legacy 90.2s boundary timeout."
+    },
+    {
+      "id": "upstream-conversation-edit-manual-compact-success",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response only proves the compact marker completed and the queue was kept; it does not depend on the real summary content."
+    },
+    {
+      "id": "upstream-conversation-edit-interrupted-source-controlled-stream",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "D10 needs a reliably created window where the first assistant delta has appeared but Stop is still possible; the short source keeps only interrupted semantics so the replay tail does not slow this case."
+    },
+    {
+      "id": "upstream-conversation-edit-interrupted-rerun-final",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "This response only distinguishes whether the post-edit rerun really executes; the source interrupted window is still built by the legacy slow-stream fixture."
+    },
+    {
+      "id": "upstream-conversation-readonly-tool-call",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The read-only tool first stage builds stable tool_use/tool_result history; tool behavior is determined by the local file fixture and does not depend on real model selection."
+    }
+  ]
+}

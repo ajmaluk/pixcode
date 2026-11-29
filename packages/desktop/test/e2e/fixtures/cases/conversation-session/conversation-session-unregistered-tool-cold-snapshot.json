@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-unregistered-tool-cold-snapshot",
+  "spec": "./test/e2e/conversation-session/tools/conversation-session-unregistered-tool-cold-snapshot.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-unregistered-tool-cold-snapshot.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "unregistered-tool-cold-snapshot-title",
+      "description": "Case-local title response for the UTL first send.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Title generation is not part of O17/CHL09 semantics; the fixed response avoids wrongly matching the main request."
+    },
+    {
+      "id": "unregistered-tool-cold-snapshot-grep-batch",
+      "description": "A single model step returns 60 embedded-search Greps and 1 Grep sentinel that is guaranteed to be unregistered.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Reliably reproduce the production registry miss and make the same turn exceed the 60-row snapshot tail window."
+    },
+    {
+      "id": "unregistered-tool-cold-snapshot-final",
+      "description": "Final reply of the same-turn continuation after all search tools fail fast.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Prove the turn completes normally after the provider receives failed tool results, isolating terminal UI semantics."
+    }
+  ]
+}

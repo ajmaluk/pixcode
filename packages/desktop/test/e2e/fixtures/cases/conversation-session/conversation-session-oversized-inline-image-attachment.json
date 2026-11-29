@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-oversized-inline-image-attachment",
+  "spec": "./test/e2e/conversation-session/attachments/conversation-session-oversized-inline-image-attachment.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-oversized-inline-image-attachment.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "oversized-local-path-image-main",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "The core assertion is the attachment shape in the provider-visible request; the response only needs to complete reliably and contain the agreed text."
+    }
+  ]
+}

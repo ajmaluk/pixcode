@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-queued-command-restart",
+  "spec": "./test/e2e/conversation-session/queue/conversation-session-queued-command-restart.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-queued-command-restart.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "queued-command-restart-title",
+      "description": "Case-local title response for the PV4-25Q running session.",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "Stably create a task-list row so the original session can be explicitly restored after a full process restart."
+    },
+    {
+      "id": "queued-command-restart-running-turn",
+      "description": "PV4-25Q controlled stream: keep the first round running so the second input genuinely enters the CLI queue.",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "controlled-stream",
+      "syntheticReason": "Only a running window forms a durable session_input with delivery=queue; a subsequent full process restart really turns it into discarded."
+    }
+  ]
+}

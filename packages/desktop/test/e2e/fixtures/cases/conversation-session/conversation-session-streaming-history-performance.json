@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-streaming-history-performance",
+  "spec": "./test/e2e/conversation-session/presentation/conversation-session-streaming-history-performance.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-streaming-history-performance.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "streaming-history-main",
+      "description": "PERF04: after synthesizing a long history, continuously send thinking and body through the real provider/CLI/Host.",
+      "kind": "main",
+      "timingPolicy": "recorded-stream",
+      "source": "synthetic",
+      "syntheticReason": "Fix the 30ms SSE pacing for before/after performance comparison in the same environment; it does not represent real user-site token pacing."
+    }
+  ]
+}
