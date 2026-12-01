@@ -632,7 +632,8 @@
     System::Call 'Kernel32::SetEnvironmentVariableW(w "PIXCODE_SHORTCUT_PATH", w "$R9") i.R1'
     StrCmp $R1 "0" pixcodeReadShortcutTargetDone 0
 
-    nsExec::ExecToStack /TIMEOUT=15000 `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$shell = New-Object -ComObject WScript.Shell; $shortcut = $shell.CreateShortcut([Environment]::GetEnvironmentVariable('PIXCODE_SHORTCUT_PATH')); [Console]::Out.Write($shortcut.TargetPath)"`
+    ; Escape PowerShell variables so NSIS does not treat them as unknown installer variables.
+    nsExec::ExecToStack /TIMEOUT=15000 `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$$shell = New-Object -ComObject WScript.Shell; $$shortcut = $$shell.CreateShortcut([Environment]::GetEnvironmentVariable('PIXCODE_SHORTCUT_PATH')); [Console]::Out.Write($$shortcut.TargetPath)"`
     Pop $R1
     Pop $R2
     StrCmp $R1 "0" pixcodeReadShortcutTargetDone 0
