@@ -119,13 +119,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
+      - name: Build CLI workspace dependencies
+        run: pnpm --filter "@pixcode/cli^..." build
       - name: Verify Agent CLI
         run: |
           pnpm --filter @pixcode/cli typecheck
           pnpm --filter @pixcode/cli lint
           pnpm --filter @pixcode/cli test
-      - name: Build contracts package for engineering tests
-        run: pnpm --filter @pixcode/contracts build
       - run: pnpm test:engineering
 
   verify-windows:

@@ -1521,7 +1521,7 @@ h2 {
   padding: 3px 8px;
 }
 
-/* Plugins Grid (20 bundled plugins) */
+/* Plugins Grid (19 bundled plugins) */
 .plugin-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

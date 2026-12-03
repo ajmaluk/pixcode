@@ -35,7 +35,7 @@ export default function Footer() {
           <div className="foot-brand">
             <BrandLink />
             <p>
-              Free, open-source AI agent for work and code — desktop app, CLI, 20 bundled plugins,
+              Free, open-source AI agent for work and code — desktop app, CLI, 19 bundled plugins,
               and bring-your-own-key models.
             </p>
             <p className="operator-line">
