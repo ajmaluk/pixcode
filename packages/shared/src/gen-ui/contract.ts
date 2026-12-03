@@ -244,3 +244,5 @@ export const genUiModelContextSchema = z
     }
   });
 export type GenUiModelContext = z.infer<typeof genUiModelContextSchema>;
+export * from "./quiz.js";
+export * from "./flashcards.js";

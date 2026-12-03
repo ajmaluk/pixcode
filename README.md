@@ -93,7 +93,7 @@ After changing Agent source code, run `pnpm --filter @pixcode/cli... build` and 
 
 ### CLI distribution
 
-The command-line distribution includes the TUI, Web client, and Agent behind one `pixcode` command (the installer also creates a legacy `pixcode` alias). With no arguments it starts the TUI; a leading `--web` starts Web mode; all other arguments go to the existing Agent CLI. Both modes run locally without Electron.
+The command-line distribution includes the TUI, Web client, and Agent behind one `pixcode` command. With no arguments it starts the TUI; a leading `--web` starts Web mode; all other arguments go to the existing Agent CLI. Both modes run locally without Electron.
 
 ```bash
 # Start the terminal UI by default
@@ -112,7 +112,7 @@ pixcode --web --help
 
 In Web mode, it uses the current directory as the workspace, listens on `127.0.0.1` without token authentication by default, selects an available port, and opens a browser. Use the URL printed in the terminal and press `Ctrl+C` to stop the service. For LAN access, use `--host 0.0.0.0`; listening on a non-local address generates an access token by default. Use the token-bearing URL printed in the terminal. Set a token with `--token`, or disable token authentication with `--no-token`.
 
-When starting the general Web service's HTTP entry directly, configure API/WebSocket authentication with `PIXCODE_SERVER_AUTH_TOKEN`. When creating the service programmatically, use the `authToken` option.
+When starting the general Web service's HTTP entry directly, it binds `127.0.0.1` by default. Binding a non-loopback host requires `PIXCODE_SERVER_AUTH_TOKEN` or Supabase authentication; startup fails closed otherwise. When Supabase authentication is enabled on a non-loopback host, also set `PIXCODE_SERVER_OWNER_SUBJECTS` and/or `PIXCODE_SERVER_OWNER_EMAILS` to the only accounts allowed to control the server; other verified accounts receive `403 Forbidden`. Loopback development may omit the owner allowlist. When creating the service programmatically, use the `authToken` and `supabaseAuth` options.
 
 See Packaging below for build instructions. `pnpm build:pixcode` only creates the distribution; it does not replace an existing `pixcode` on `PATH`. If the command still points to an older installation or another checkout, check it with `command -v pixcode` on macOS / Linux or `where.exe pixcode` on Windows.
 
@@ -147,6 +147,11 @@ The root [.env.example](.env.example) provides sample service URLs and build con
 | -------------------------------------- | --------------------------------------------------------------------------------------- |
 | `PIXCODE_DATA_BASE_DIR`                | Base directory for application data, stored under its `.pixcode/` subdirectory          |
 | `PIXCODE_SERVER_WORKSPACE`             | Workspace path for the Web backend                                                      |
+| `PIXCODE_SERVER_HOST`                  | HTTP/WebSocket bind host; defaults to loopback `127.0.0.1`                              |
+| `PIXCODE_SERVER_AUTH_TOKEN`            | Static API/WebSocket token; required for non-loopback binds unless Supabase auth is set |
+| `PIXCODE_SUPABASE_URL`                 | Supabase project URL used to verify access tokens                                       |
+| `PIXCODE_SERVER_OWNER_SUBJECTS`        | Comma-separated Supabase subjects allowed to control the server                         |
+| `PIXCODE_SERVER_OWNER_EMAILS`          | Comma-separated Supabase emails allowed to control the server                           |
 | `PIXCODE_BUILTIN_PROVIDER_CONFIG_FILE` | Path to a local provider configuration file; uses the built-in configuration when unset |
 | `PIXCODE_DIST_BASE_URL`                | Download base URL used by the CLI distribution installer                                |
 
@@ -200,7 +205,7 @@ The version defaults to the root `package.json` version. Output is written to `d
 - `releases/<version>/sha256.txt`: checksum file.
 - `latest.json` and `install.sh`: version index and installer.
 
-Upload the entire directory to the configured download base URL. The installer downloads the runtime package from that URL, installs it to `~/.pixcode/runtime` by default, and creates the `pixcode` command (plus a legacy `pixcode` alias) in `~/.local/bin`. Override these directories with `PIXCODE_DIST_HOME` and `PIXCODE_DIST_BIN_DIR`, respectively.
+Upload the entire directory to the configured download base URL. The installer downloads the runtime package from that URL, installs it to `~/.pixcode/runtime` by default, and creates the `pixcode` command in `~/.local/bin`. Override these directories with `PIXCODE_DIST_HOME` and `PIXCODE_DIST_BIN_DIR`, respectively.
 
 Existing Lite users should switch to the new build command, environment variables, and installer. Installation does not remove old Lite directories or migrate/delete session data.
 

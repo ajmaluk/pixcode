@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { GITHUB_URL } from "../data/site";
+import { GITHUB_URL, RELEASE_TAG } from "../data/site";
 
 interface RepoStats {
   stars: string | null;
@@ -62,11 +62,15 @@ export default function GitHubStats() {
       </div>
       <div className="card">
         <div className="price-tag">Latest Release</div>
-        <div className="stat-num">v1.0.0</div>
+        <div className="stat-num">{RELEASE_TAG}</div>
         <p>
-          First public release in preparation —{" "}
-          <a href={GITHUB_URL + "/releases"} target="_blank" rel="noopener noreferrer">
-            watch releases
+          Download the current installers —{" "}
+          <a
+            href={`${GITHUB_URL}/releases/tag/${RELEASE_TAG}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            view release
           </a>
           .
         </p>

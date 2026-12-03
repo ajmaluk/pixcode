@@ -36,6 +36,10 @@ const FILE_PREFERENCE = {
   linux: ["AppImage", "deb", "rpm", "pkg.tar.zst"],
 };
 
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 // electron-builder expands ${arch} per target: AppImage and rpm use x86_64/aarch64,
 // deb uses amd64/arm64, and NSIS/macOS use x64/arm64. Normalize the aliases so the
 // update manifest for a platform always includes its installable package.
@@ -56,10 +60,6 @@ export function resolveArtifactPlatform(fileName, version, productName = "PixCod
   if (!match) return null;
   const arch = ARCH_ALIASES.get(match[2]);
   return arch ? `${PLATFORM_MAP[match[1]]}-${arch}` : null;
-}
-
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function parseArgs(argv) {
@@ -109,7 +109,9 @@ function sortFiles(platform, files) {
   return [...files].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 }
 
-function manifestYaml(version, files, assetBase) {
+const MACOS_MINIMUM_SYSTEM_VERSION = "22.0.0";
+
+function manifestYaml(version, files, assetBase, platform) {
   const lines = [`version: ${version}`, "files:"];
   for (const file of files) {
     lines.push(`  - url: ${assetBase}/${file.name}`);
@@ -119,6 +121,10 @@ function manifestYaml(version, files, assetBase) {
   lines.push(`path: ${files[0].name}`);
   lines.push(`sha512: ${files[0].sha512}`);
   lines.push(`releaseDate: '${new Date().toISOString()}'`);
+  // electron-builder stamps this on latest-mac.yml; regenerating the manifest here must not drop it,
+  // or electron-updater offers an incompatible build to an older macOS.
+  if (platform.startsWith("darwin-"))
+    lines.push(`minimumSystemVersion: '${MACOS_MINIMUM_SYSTEM_VERSION}'`);
   return lines.join("\n") + "\n";
 }
 
@@ -131,9 +137,11 @@ function run(command, args) {
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const dir = resolve(options.dir);
+  // Preview builds use the "PixCode Preview" product identity, while stable builds use "PixCode".
+  const artifactProductName = options.channel === "3" ? "PixCode Preview" : "PixCode";
   const byPlatform = new Map();
   for (const name of (await readdir(dir)).sort()) {
-    const platform = resolveArtifactPlatform(name, options.version);
+    const platform = resolveArtifactPlatform(name, options.version, artifactProductName);
     if (!platform) continue;
     const file = join(dir, name);
     const info = await stat(file);
@@ -143,7 +151,7 @@ async function main() {
     byPlatform.set(platform, [...(byPlatform.get(platform) ?? []), entry]);
   }
   if (byPlatform.size === 0)
-    throw new Error(`No PixCode-${options.version} artefacts found in ${dir}`);
+    throw new Error(`No ${artifactProductName}-${options.version} artefacts found in ${dir}`);
   if (options.requireAll) {
     const missing = EXPECTED_PLATFORMS.filter((platform) => !byPlatform.has(platform));
     if (missing.length > 0) throw new Error(`Missing artefacts for: ${missing.join(", ")}`);
@@ -161,6 +169,7 @@ async function main() {
         options.version,
         files,
         options.assetBase ?? `${ORIGIN}/releases/${options.version}`,
+        platform,
       ),
     );
     for (const file of files) {

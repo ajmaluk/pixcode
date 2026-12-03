@@ -120,6 +120,8 @@ function V4ComposerModeSwitchImpl({
         onOpenChange={(open) => onConfigPickerOpenChange("mode", open)}
       >
         <ControlHintTooltip
+          // Remount instead of flipping a mounted Tooltip between uncontrolled and controlled.
+          key={activeConfigPicker === "mode" ? "suppressed" : "hover"}
           title={intl.formatMessage({ id: "chat.toolbar.mode.label" })}
           shortcut={modeShortcutLabel}
           open={activeConfigPicker === "mode" ? false : undefined}

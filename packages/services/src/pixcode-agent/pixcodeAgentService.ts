@@ -7282,6 +7282,24 @@ export function createPixCodeAgentService(
         }
       };
       const client = await measure("host.runtime", () => getClient(params));
+      // The legacy event mirror has no protocol-level completion callback. Every UI resolution
+      // arrives as a V4 resolveInteraction command; prune the permission/elicitation mirrors here
+      // so handled interactions do not stay in memory for the runtime's lifetime.
+      if (params.envelope.type === "resolveInteraction" && params.envelope.sessionId) {
+        const payload = params.envelope.payload as { interactionId?: unknown } | null | undefined;
+        const interactionId =
+          typeof payload?.interactionId === "string" ? payload.interactionId : null;
+        if (interactionId) {
+          const key = permissionRequestKey({
+            workspacePath: params.workspacePath,
+            ...(params.workspaceIdentity ? { workspaceIdentity: params.workspaceIdentity } : {}),
+            sessionId: params.envelope.sessionId,
+            requestId: interactionId,
+          });
+          pendingPermissions.delete(key);
+          pendingUserInputs.delete(key);
+        }
+      }
       // The new Host may connect to the old CLI; check the execution side first to avoid executing user input after z.object is silently discarded.
       const genUiContext = (params.envelope.payload as { genUiContext?: unknown } | null)
         ?.genUiContext;

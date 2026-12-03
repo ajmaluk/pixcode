@@ -1,17 +1,119 @@
 ---
 name: visualize
-description: "Create visualizations and interactive tools directly in conversation. Proactively use to show how something works; explore 'what happens when', 'what changes', or 'help me understand'; compare or inspect; create simulations, maps, charts, graphs, and mockups. Use standard tools for static scientific figures."
+description: "Use for quizzes, practice tests, flashcards, algorithm and data-structure visuals, interactive explanations, charts, simulations, maps, and design previews in the conversation. Proactively show how something works or help the user revise and test knowledge."
 ---
 
 # Visualize
 
+## Native directives are response text, not files
+
+When the request is for a quiz or flashcard deck:
+
+- Do not call `Write` or `Edit`.
+- Do not create or update any `.html`, `.json`, or other file.
+- Return the `::quiz` or `::flashcards` directive as plain text in the final assistant message.
+- The host renders that directive as a card. A directive saved to a file is not rendered.
+- The final response must include the literal `::quiz{...}` or `::flashcards{...}` prefix. A
+  bare JSON object without that prefix is not a directive and will not render; never save
+  that JSON object to a file.
+- A bare directive is not a complete reply. Before the directive, write one to three short
+  sentences that answer or frame the request and explain what the user can do below. For a
+  quiz, say what the quiz covers and that answers are scored on submit. For flashcards, say
+  what the deck is for and how to review it.
+- In that prose, explain the subject directly. Never mention `::quiz`, `::flashcards`, a
+  card, widget, directive, host, HTML, SVG, script, file, or how the response is rendered. Do
+  not start with "I'll use..." or other implementation commentary.
+
 - A request for a new standalone file, website, app page, component, or other project change is not an in-conversation visualization request, even when the deliverable contains charts or interactive content.
 - A request to preview, explain, or explore a proposed interface in the conversation is an in-conversation visualization request.
+- A quiz, practice test, or flashcard deck is an in-conversation interactive request even when the user does not say "visualize". Use the native quiz or flashcards form below.
 - Create a visual only when the user needs to see or explore it in the conversation and it materially improves the explanation. Do not create an inline visual merely because the request involves data, charts, or an interactive page.
+- If a visual is needed and the native quiz/flashcard forms do not cover it, build the dynamic inline HTML visualization immediately. Do not answer with only prose, a table, a limitation, or an offer to build it later.
 - Use a normal Markdown table when the user asks for a table; return it directly and do not create a visualization file.
 - Use Mermaid when labeled nodes and edges fully explain a static structure; return a normal fenced Mermaid block and no visualization file. Use HTML for dynamics, spatial motion, adjustable inputs, and other visuals.
+- For an algorithm or data-structure diagram (binary search, BST, B-tree, heap, graph, and so on), build a dynamic inline HTML visualization from a concrete example and return a `::visualize` reference.
+- For a quiz, practice test, assessment, or scored knowledge check, use the native quiz form below. Do not write a quiz HTML file and do not emit `::visualize` for the same content.
+- For a revision deck, flashcards, or memorization practice, use the native flashcards form below. Do not write a deck HTML file and do not emit `::visualize` for the same content.
 - Work silently unless blocked or the user explicitly asks for progress. Never send commentary or progress updates while reading this skill or writing or updating the file; the final response must be your first user-facing message.
-- In user-facing prose, describe only what the visual helps the user see or decide. Keep it concise and do not repeat information already clear from the visual. Never announce this skill, a visualization surface, widgets, HTML, SVG, scripts, local files, inline data, or implementation details.
+- In user-facing prose, describe only what the visual helps the user see or decide. Keep it concise and do not repeat information already clear from the visual. Never announce this skill, a visualization surface, widgets, HTML, SVG, scripts, local files, directives, inline data, or implementation details.
+
+## Dynamic structure visuals
+
+Algorithm and data-structure diagrams are inline HTML fragments generated from the real
+structure. There is no native lesson card and no algorithm-specific schema.
+
+- Choose a small concrete example that demonstrates the requested behavior, then build the
+  inline HTML visualization and return its `::visualize` reference.
+- Pre-populate that example in the first frame. Do not start with an empty canvas or a
+  placeholder default value; the initial screen must already show a valid structure.
+- Render the real values, nodes, and edges from that example. Never ship placeholder,
+  repeated, or truncated keys. The first visible frame must already show a correct structure.
+- Keep controls local to the fragment: insert/step/auto/reset for insertion, lookup for
+  search, and equivalent controls for other operations. Use native labeled controls.
+- Use the host theme and keep labels readable in both themes; do not copy a fixed palette,
+  leave a large empty canvas, or size the frame for an empty tree.
+- Size each node box to its own keys. Do not stretch a parent/internal box across the full
+  child span. Lay out children at content width and fit the complete initial tree inside the
+  visible canvas. When the structure grows, recompute a fit scale and canvas height so it is
+  never clipped.
+- For charts, use distinct, meaningful axis ticks and fit the full plotted series inside the
+  frame; never clip the curve or repeat the same tick label at different positions.
+- Reset and order changes must clear the structure and update every displayed statistic; an
+  empty structure shows zero keys/nodes and height 0, not stale values.
+- Large structures need a small toolbar: Drag (default off), zoom in/out, and Fit/reset view.
+  Wheel input must scroll the conversation, never zoom the diagram. Provide a visible view
+  percentage and keep drag off until the user enables it.
+- Validate the structure after every insert: no empty internal/leaf nodes, every non-root
+  node has the required minimum keys, and the child count matches the keys. Collapse or fix
+  invalid fragments before drawing; never show empty boxes.
+- For a B-tree of order m, capacity is m - 1 keys. Split only when keys **exceed** capacity;
+  splitting at equality creates empty siblings and loses structure.
+- Canvas does not reliably resolve CSS variables or `oklch()` values in
+  `fillStyle`/`strokeStyle`. Use concrete theme-aware hex/rgb colors for Canvas; SVG/DOM
+  elements may use CSS variables.
+- Do not stop at a prose/table answer, do not say "I can build" or offer it as a follow-up,
+  and do not mention the native lesson limitation or any directive in the reply.
+- Keep the prose before the reference to one to three short sentences that explain the
+  structure and what the controls do.
+
+## Native quizzes
+
+The host renders the quiz card itself: radio/checkbox controls, progress, Submit answers, score,
+per-question review with explanations, and Try again. A quiz creates no file and no file-change
+summary. Return the directive as plain text; never call `Write` or `Edit` to save it.
+
+- Emit exactly one directive on its own line in the final response, never in a code fence:
+  `::quiz{"kind":"quiz","title":"Deep Learning — Practice Test","questions":[{"prompt":"Which Keras class stacks layers sequentially?","type":"single","options":[{"id":"A","text":"Callback"},{"id":"B","text":"Tensor"},{"id":"C","text":"Sequential"},{"id":"D","text":"Optimizer"}],"answers":["C"],"explanation":"Sequential stacks layers in a linear sequence."},{"prompt":"Which are commonly specified in model.compile()?","type":"multiple","options":[{"id":"A","text":"Optimizer"},{"id":"B","text":"Loss function"},{"id":"C","text":"Evaluation metrics"},{"id":"D","text":"Dropout rate"}],"answers":["A","B","C"],"explanation":"Compile configures the optimizer, loss, and metrics."}]}`
+- Use 1-20 questions and 2-8 options per question. Option ids are short unique ASCII ids
+  (for example A, B, C); `answers` must reference those ids. `single` has exactly one answer;
+  `multiple` has one or more. Optional `title` (max 120) and per-question `explanation`
+  (max 2000).
+- Keep every question factual and self-contained; do not include answer text in the prompt.
+- Do not write a file or pair the quiz with a `::visualize` reference for the same content.
+  Use `::visualize` only for a different interaction model or an arbitrary visual the quiz
+  card cannot express.
+- Write one to three short sentences outside the directive; a bare directive is not a
+  complete reply. For example: "Here's a short AI quiz covering fundamentals and ethics.
+  Answer the questions below to see your score and an explanation for each." Do not repeat
+  the questions or answers in prose and do not mention the directive or how it renders.
+
+## Native flashcards
+
+The host renders a flip-card deck: click/Enter/Space flips, Previous/Reveal/I know this/Next
+navigate, known cards are counted, and Finish shows a review summary. A deck creates no file
+and no file-change summary. Return the directive as plain text; never call `Write` or `Edit` to
+save it.
+
+- Emit exactly one directive on its own line in the final response, never in a code fence:
+  `::flashcards{"kind":"flashcards","title":"Deep Learning Cards","cards":[{"front":"What does ReLU do?","back":"Returns max(0, x), reducing vanishing gradients.","hint":"Think about negative values."},{"front":"What is dropout?","back":"Randomly disables activations during training to reduce overfitting."}]}`
+- Use 1-50 cards. Each card has a non-empty `front`, non-empty `back`, and an optional short
+  `hint` (max 500). Optional `title` (max 120). Keep front/back text concise and factual.
+- Do not write a file or pair the deck with `::visualize` for the same content. Use
+  `::visualize` only for a different interaction model.
+- Write one to three short sentences outside the directive; a bare directive is not a
+  complete reply. For example: "Here's a deck of AI basics. Flip each card and mark what you
+  already know, then finish to see what still needs review." Do not repeat every card in
+  prose and do not mention the directive or how it renders.
 
 ## Read the complete skill
 

@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- HTTP, WebSocket, and static asset routes are registered together to keep a single auth order. */
-import { createSupabaseJwtVerifier } from "./auth/supabaseJwt.js";
+import { createSupabaseJwtVerifier, type SupabaseJwtClaims } from "./auth/supabaseJwt.js";
 import { randomUUID } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import { hostname } from "node:os";
@@ -151,11 +151,112 @@ export interface HttpServerOptions {
   host?: string;
   authRequired?: boolean;
   authToken?: string;
-  /** Enable Supabase access token verification; when active alongside a local token, either credential passes. */
-  supabaseAuth?: { supabaseUrl: string; audience?: string };
+  /**
+   * Enable Supabase access token verification; when active alongside a local token, either credential passes.
+   * Verified non-owner identities are rejected with 403 unless they appear in the allowlist.
+   */
+  supabaseAuth?: {
+    supabaseUrl: string;
+    audience?: string;
+    allowedSubjects?: string[];
+    allowedEmails?: string[];
+  };
   spaFallback?: boolean;
   staticRoot?: string;
   workspaces?: ServerRemoteWorkspaceInfo[];
+}
+
+export const DEFAULT_HTTP_SERVER_HOST = "127.0.0.1";
+
+export function isLoopbackBindHost(host: string): boolean {
+  const normalized = host.trim().toLowerCase();
+  if (normalized === "localhost") {
+    return true;
+  }
+  const unbracketed =
+    normalized.startsWith("[") && normalized.endsWith("]") ? normalized.slice(1, -1) : normalized;
+  return unbracketed === "::1" || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/u.test(unbracketed);
+}
+
+export function resolveHttpServerBindHost(host?: string): string {
+  const normalized = host?.trim();
+  return normalized ? normalized : DEFAULT_HTTP_SERVER_HOST;
+}
+
+export function parseOwnerList(raw: string | undefined): string[] {
+  return raw
+    ? raw
+        .split(/[\s,]+/u)
+        .map((value) => value.trim())
+        .filter(Boolean)
+    : [];
+}
+
+export interface SupabaseOwnerAllowlist {
+  subjects: string[];
+  emails: string[];
+  /** Non-loopback servers must configure at least one identity entry. */
+  required: boolean;
+}
+
+function buildSupabaseOwnerAllowlist(
+  options: Pick<HttpServerOptions, "supabaseAuth">,
+  bindHost: string,
+): SupabaseOwnerAllowlist {
+  const subjects = [
+    ...new Set(
+      (options.supabaseAuth?.allowedSubjects ?? []).map((value) => value.trim()).filter(Boolean),
+    ),
+  ];
+  const emails = [
+    ...new Set(
+      (options.supabaseAuth?.allowedEmails ?? [])
+        .map((value) => value.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+  return { subjects, emails, required: !isLoopbackBindHost(bindHost) };
+}
+
+export function isSupabaseOwnerAllowed(
+  claims: Pick<SupabaseJwtClaims, "sub" | "email">,
+  allowlist: SupabaseOwnerAllowlist,
+): boolean {
+  if (allowlist.subjects.length === 0 && allowlist.emails.length === 0) {
+    // Local development on loopback stays usable; a non-loopback server can never reach this
+    // branch because startup already rejects an empty allowlist.
+    return !allowlist.required;
+  }
+  if (allowlist.subjects.includes(claims.sub)) {
+    return true;
+  }
+  const email = typeof claims.email === "string" ? claims.email.trim().toLowerCase() : "";
+  return email !== "" && allowlist.emails.includes(email);
+}
+
+export function assertHttpServerSecurity(
+  options: Pick<HttpServerOptions, "authToken" | "supabaseAuth">,
+  bindHost: string,
+): void {
+  const authToken = options.authToken?.trim();
+  if (isLoopbackBindHost(bindHost)) {
+    return;
+  }
+  if (!authToken && !options.supabaseAuth) {
+    throw new Error(
+      `Refusing to bind PixCode server to non-loopback host ${bindHost} without authentication. ` +
+        "Set PIXCODE_SERVER_AUTH_TOKEN or configure Supabase authentication.",
+    );
+  }
+  if (options.supabaseAuth) {
+    const allowlist = buildSupabaseOwnerAllowlist(options, bindHost);
+    if (allowlist.subjects.length === 0 && allowlist.emails.length === 0) {
+      throw new Error(
+        `Refusing to start Supabase-authenticated PixCode server on non-loopback host ${bindHost} ` +
+          "without an owner allowlist. Set PIXCODE_SERVER_OWNER_SUBJECTS or PIXCODE_SERVER_OWNER_EMAILS.",
+      );
+    }
+  }
 }
 
 function readTrimmedEnv(name: string): string | undefined {
@@ -193,7 +294,11 @@ function createServerInfo(options: HttpServerOptions): ServerRemoteInfo {
       : {}),
     version: PIXCODE_VERSION,
     protocolVersion: SERVER_REMOTE_PROTOCOL_VERSION,
-    authRequired: options.authRequired ?? Boolean(readTrimmedEnv("PIXCODE_SERVER_TOKEN")),
+    authRequired:
+      options.authRequired ??
+      Boolean(
+        options.authToken?.trim() || options.supabaseAuth || readTrimmedEnv("PIXCODE_SERVER_TOKEN"),
+      ),
     workspaces: resolveServerWorkspaces(options),
     compatibility: PIXCODE_COMPATIBILITY_MANIFEST,
     migration: { failedPathCount: options.migrationFailedPathCount ?? 0 },
@@ -359,6 +464,11 @@ export function createHttpServer(
   port = 3030,
   options: HttpServerOptions = {},
 ) {
+  // Default to loopback and fail closed before listening: an interface-visible server without a
+  // credential verifier exposes the agent/terminal/file surface to the local network.
+  const bindHost = resolveHttpServerBindHost(options.host);
+  assertHttpServerSecurity(options, bindHost);
+
   const app = new Hono();
   const { injectWebSocket, upgradeWebSocket } = createNodeWebSocket({ app });
   const hostCapabilities = createHostCapabilityStore();
@@ -370,8 +480,10 @@ export function createHttpServer(
         ...(options.supabaseAuth.audience ? { audience: options.supabaseAuth.audience } : {}),
       })
     : null;
+  const supabaseOwnerAllowlist = buildSupabaseOwnerAllowlist(options, bindHost);
   // PixCode accounts use Supabase-issued access tokens; local PIXCODE_SERVER_AUTH_TOKEN is kept as well.
   // Both credentials are used solely for remote control auth and either passes, so self-hosted users do not need a second token.
+  // Supabase identity is only authentication; owner authorization is a separate allowlist decision.
   if (authToken || supabaseVerifier) {
     app.use("*", async (c, next) => {
       const pathname = new URL(c.req.url).pathname;
@@ -388,7 +500,11 @@ export function createHttpServer(
         const bearer = authorization?.startsWith("Bearer ")
           ? authorization.slice("Bearer ".length).trim()
           : "";
-        if (bearer && (await supabaseVerifier.verify(bearer))) {
+        const claims = bearer ? await supabaseVerifier.verify(bearer) : null;
+        if (claims) {
+          if (!isSupabaseOwnerAllowed(claims, supabaseOwnerAllowlist)) {
+            return c.json({ error: "Forbidden" }, 403);
+          }
           await next();
           return;
         }
@@ -503,11 +619,10 @@ export function createHttpServer(
     });
   }
 
-  const server = serve({ fetch: app.fetch, hostname: options.host, port }, () => {
+  const server = serve({ fetch: app.fetch, hostname: bindHost, port }, () => {
     const address = server.address();
     const listenPort = typeof address === "object" && address ? address.port : port;
-    const listenHost = options.host?.trim() || "localhost";
-    log(`http://${listenHost}:${listenPort}`);
+    log(`http://${bindHost}:${listenPort}`);
   });
 
   injectWebSocket(server);

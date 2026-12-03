@@ -15,7 +15,11 @@ const helpConfigSchema = z.object({
 });
 const envelopeSchema = z.object({
   code: z.literal(0),
-  data: z.object({ configs: z.object({ feedbackUrl: helpConfigSchema }) }),
+  // A missing config block is a valid empty remote config: local defaults still apply.
+  data: z
+    .object({ configs: z.object({ feedbackUrl: helpConfigSchema.nullish().catch(undefined) }).nullish().catch(undefined) })
+    .nullish()
+    .catch(undefined),
 });
 export type HelpAppConfig = z.infer<typeof helpConfigSchema>;
 
@@ -77,7 +81,7 @@ export function createHelpAppConfigReader(options: {
         signal: AbortSignal.timeout(10_000),
       });
       if (!response.ok) throw new Error(`Help config HTTP ${response.status}`);
-      const value = envelopeSchema.parse(await response.json()).data.configs.feedbackUrl;
+      const value = envelopeSchema.parse(await response.json()).data?.configs?.feedbackUrl ?? {};
       entry.value = value;
       entry.expiresAt = now() + 60 * 60 * 1000;
       return value;

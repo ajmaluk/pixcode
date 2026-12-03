@@ -246,7 +246,7 @@ async function generateTitleCandidateImpl(
     return null;
   }
 
-  const title = cleanGeneratedTitle(result.text);
+  const title = cleanGeneratedTitle(result.text, input);
   if (!title) {
     logTitleGenerationSkipped.call(this, options.querySource, modelTraceContext, "empty_title");
     return null;
@@ -280,10 +280,33 @@ function buildTitleMessages(input: string, language: string | undefined): ModelI
   ];
 }
 
-function cleanGeneratedTitle(raw: string): string | null {
-  const withoutThinking = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+const MAX_TITLE_FALLBACK_CHARS = 80;
+const MAX_TITLE_FALLBACK_WORDS = 12;
+
+export function cleanGeneratedTitle(raw: string, fallbackInput?: string): string | null {
+  const withoutThinking = raw.replace(/ thinking[\s\S]*?<\/think>/gi, "").trim();
   const parsed = parseTitleJson(withoutThinking);
-  const candidate = parsed ?? firstNonEmptyLine(withoutThinking);
+  const fallbackLine = parsed === null ? firstNonEmptyLine(withoutThinking) : null;
+  const candidate =
+    parsed ??
+    (fallbackLine && isPlausiblePlainTitle(fallbackLine, withoutThinking) ? fallbackLine : null);
+  const cleaned = cleanTitleText(candidate ?? fallbackInput ?? "");
+  if (cleaned) return cleaned;
+  return cleanTitleText(fallbackInput ?? "");
+}
+
+function isPlausiblePlainTitle(line: string, raw: string): boolean {
+  const lines = raw.split(/\r?\n/).filter((entry) => entry.trim().length > 0);
+  if (lines.length > 2) return false;
+  if (line.length > MAX_TITLE_FALLBACK_CHARS) return false;
+  if (line.split(/\s+/).filter(Boolean).length > MAX_TITLE_FALLBACK_WORDS) return false;
+  // A conversational answer (“Great, I’d be happy to... Let’s...”) is not a title. A
+  // short noun phrase may contain punctuation, so only sentence punctuation followed by
+  // more text is rejected.
+  return !/[.!?。！？]\s+\S/u.test(line);
+}
+
+function cleanTitleText(candidate: string): string | null {
   if (!candidate) return null;
   const cleaned = candidate
     .replace(/^#+\s*/, "")

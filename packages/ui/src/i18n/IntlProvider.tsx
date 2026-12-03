@@ -13,6 +13,8 @@ import {
   DEFAULT_LOCALE,
   isLocale,
   isLocalePreference,
+  normalizeUiLocale,
+  normalizeUiLocalePreference,
   resolveLocaleFromLanguageTag,
 } from "@pixcode/shared";
 import type { BroadcastMessage, IBroadcastService, ISettingService } from "@pixcode/services";
@@ -159,14 +161,14 @@ export function PixCodeIntlProvider({
       return DEFAULT_LOCALE;
     }
 
-    return resolveLocaleFromLanguageTag(language);
+    return normalizeUiLocale(resolveLocaleFromLanguageTag(language));
   }, []);
   const resolveSystemLocale = useCallback(async (): Promise<Locale> => {
     const resolvedLocale = await resolveHostSystemLocale?.();
     if (isLocale(resolvedLocale)) {
-      return resolvedLocale;
+      return normalizeUiLocale(resolvedLocale);
     }
-    return resolveNavigatorSystemLocale();
+    return normalizeUiLocale(resolveNavigatorSystemLocale());
   }, [resolveHostSystemLocale, resolveNavigatorSystemLocale]);
 
   const readStoredPreference = useCallback((): LocalePreference | null => {
@@ -226,43 +228,48 @@ export function PixCodeIntlProvider({
         // During which the user/other window has explicitly switched languages, this is determined by that path marker.
         return;
       }
-      const nextPreference = resolveLocalePreferenceFromSettings({
-        storedPreference: readStoredPreference(),
-        settingsLocale: settings.locale,
-        settingsLocalePreference: settings.localePreference,
-        preferSettingServiceLocale,
-      });
+      const nextPreference = normalizeUiLocalePreference(
+        resolveLocalePreferenceFromSettings({
+          storedPreference: readStoredPreference(),
+          settingsLocale: settings.locale,
+          settingsLocalePreference: settings.localePreference,
+          preferSettingServiceLocale,
+        }),
+      );
       if (disposed) {
         return;
       }
-      if (nextPreference) {
-        // The mobile phone remote control and the desktop are connected to the same settingService, but the mobile browser may remain.
-        // en-US/system preference. The remote control entrance must be based on the desktop setting.json, otherwise the desktop Chinese and mobile phone English will appear.
-        setLocalePreferenceState(nextPreference);
-        // Whether the source is localStorage or setting.json, write the final preference back to localStorage.
-        // Bug reason: In the past, only preferSettingServiceLocale was written back, and the main window was parsed from setting.json
-        // After using ja-JP and other languages, localStorage is still empty; the resource manager independent window, error boundary, official version of the request security verification interface, etc. are read-only.
-        // The localStorage location then falls back to the system language (Chinese system full window Chinese).
-        if (nextPreference !== readStoredPreference()) {
-          persistLocalePreference(nextPreference);
-        }
-        if (nextPreference === "system") {
-          const resolvedLocale = await resolveSystemLocale();
-          if (disposed || localePreferenceOperationSeqRef.current !== initialOperationSeq) {
-            return;
-          }
-          setSystemLocale(resolvedLocale);
-          markResolved();
-          if (settings.locale !== resolvedLocale) {
-            // The locale in setting.json is the actual language of the main process menu, remote control and other non-browser contexts.
-            // system mode must use the host system language; Electron renderer's navigator.language may be the same as
-            // macOS app.getLocale() is inconsistent. Writing it back directly will persist Chinese system errors into English.
-            enqueueLocalePreferenceUpdate(initialOperationSeq, resolvedLocale, "system");
-          }
+      // The mobile phone remote control and the desktop are connected to the same settingService, but the mobile browser may remain.
+      // en-US/system preference. The remote control entrance must be based on the desktop setting.json, otherwise the desktop Chinese and mobile phone English will appear.
+      setLocalePreferenceState(nextPreference);
+      // Whether the source is localStorage or setting.json, write the final preference back to localStorage.
+      // Bug reason: In the past, only preferSettingServiceLocale was written back, and the main window was parsed from setting.json
+      // After using ja-JP and other languages, localStorage is still empty; the resource manager independent window, error boundary, official version of the request security verification interface, etc. are read-only.
+      // The localStorage location then falls back to the system language (Chinese system full window Chinese).
+      if (nextPreference !== readStoredPreference()) {
+        persistLocalePreference(nextPreference);
+      }
+      if (nextPreference === "system") {
+        const resolvedLocale = normalizeUiLocale(await resolveSystemLocale());
+        if (disposed || localePreferenceOperationSeqRef.current !== initialOperationSeq) {
           return;
         }
+        setSystemLocale(resolvedLocale);
+        markResolved();
+        if (settings.locale !== resolvedLocale || settings.localePreference !== "system") {
+          // The locale in setting.json is the actual language of the main process menu, remote control and other non-browser contexts.
+          // system mode must use the host system language; Electron renderer's navigator.language may be the same as
+          // macOS app.getLocale() is inconsistent. Writing it back directly will persist Chinese system errors into English.
+          enqueueLocalePreferenceUpdate(initialOperationSeq, resolvedLocale, "system");
+        }
+        return;
       }
       markResolved();
+      if (settings.locale !== "en-US" || settings.localePreference !== nextPreference) {
+        // Legacy zh-CN/ja-JP/... preferences parse for downgrade compatibility, but this build renders
+        // English copy. Persist the normalized boundary so the next read and every window agree.
+        enqueueLocalePreferenceUpdate(initialOperationSeq, "en-US", nextPreference);
+      }
     }, markResolved);
     return () => {
       disposed = true;
@@ -277,7 +284,7 @@ export function PixCodeIntlProvider({
   ]);
 
   const locale = useMemo<Locale>(() => {
-    return localePreference === "system" ? systemLocale : localePreference;
+    return normalizeUiLocale(localePreference === "system" ? systemLocale : localePreference);
   }, [localePreference, systemLocale]);
 
   // Synchronize the interface language to <html lang>: CJK glyph fallback (:lang(ja)/:lang(ko) font stack), screen reading pronunciation,
@@ -291,22 +298,25 @@ export function PixCodeIntlProvider({
 
   const setLocalePreference = useCallback(
     (newPreference: LocalePreference) => {
+      const normalizedPreference = normalizeUiLocalePreference(newPreference);
       const operationSeq = localePreferenceOperationSeqRef.current + 1;
       localePreferenceOperationSeqRef.current = operationSeq;
-      setLocalePreferenceState(newPreference);
-      persistLocalePreference(newPreference);
+      setLocalePreferenceState(normalizedPreference);
+      persistLocalePreference(normalizedPreference);
       void (async () => {
         const resolvedLocale =
-          newPreference === "system" ? await resolveSystemLocale() : newPreference;
+          normalizedPreference === "system"
+            ? normalizeUiLocale(await resolveSystemLocale())
+            : "en-US";
         if (localePreferenceOperationSeqRef.current !== operationSeq) {
           return;
         }
-        if (newPreference === "system") {
+        if (normalizedPreference === "system") {
           setSystemLocale(resolvedLocale);
         }
         setLocaleResolved(true);
         const broadcastPayload: LocaleBroadcastPayload = {
-          preference: newPreference,
+          preference: normalizedPreference,
           resolvedLocale,
         };
         if (!applyingBroadcastRef.current && broadcastService) {
@@ -329,7 +339,7 @@ export function PixCodeIntlProvider({
               }
             });
         }
-        enqueueLocalePreferenceUpdate(operationSeq, resolvedLocale, newPreference);
+        enqueueLocalePreferenceUpdate(operationSeq, resolvedLocale, normalizedPreference);
       })();
     },
     [broadcastService, enqueueLocalePreferenceUpdate, persistLocalePreference, resolveSystemLocale],
@@ -359,9 +369,9 @@ export function PixCodeIntlProvider({
         // Language switching actually occurs in IntlProvider and cannot just rely on the locale field in the store.
         // Structured broadcast needs to carry both user preferences and parsing language to prevent the system from being downgraded to a fixed language by other windows.
         localePreferenceOperationSeqRef.current += 1;
-        setLocalePreferenceState(payload.preference);
-        persistLocalePreference(payload.preference);
-        setSystemLocale(payload.resolvedLocale);
+        setLocalePreferenceState(normalizeUiLocalePreference(payload.preference));
+        persistLocalePreference(normalizeUiLocalePreference(payload.preference));
+        setSystemLocale(normalizeUiLocale(payload.resolvedLocale));
         setLocaleResolved(true);
       } finally {
         applyingBroadcastRef.current = false;
@@ -382,7 +392,7 @@ export function PixCodeIntlProvider({
         return;
       }
       localePreferenceOperationSeqRef.current += 1;
-      setLocalePreferenceState(event.newValue);
+      setLocalePreferenceState(normalizeUiLocalePreference(event.newValue));
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);

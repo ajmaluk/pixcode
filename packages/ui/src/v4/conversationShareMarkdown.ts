@@ -15,6 +15,8 @@ function resolveCitationFileName(path: string): string {
  * The optional title at the end is left as is - only the leading `!` is removed, and the remaining bytes are left unchanged.
  */
 const markdownImagePattern = /!(\[[^\]]*\]\((?:<[^>\n]*>|[^)\s]*)(?:[^)\n]*)\))/gu;
+/** Raw HTML is allowed by the share renderer, so remote `<img>` tags bypass the Markdown-only degradation. */
+const rawHtmlImagePattern = /<img\b[^>]*>/giu;
 
 /** The image address that will cause the visitor's browser to make a request to a third party: absolute http(s) versus protocol relative `//host`. */
 function isRemoteImageDestination(destination: string): boolean {
@@ -61,6 +63,26 @@ function degradeRemoteImages(
 }
 
 /**
+ * Raw HTML `<img>` is not covered by the Markdown image filter; Streamdown's sanitizer allows
+ * http(s) image sources, so an anonymous viewer would fetch a publisher-controlled tracking
+ * pixel. Remove the tag at the same public projection choke point. Code examples keep it.
+ */
+function stripRawHtmlImages(
+  markdown: string,
+  protectedRanges: readonly AssistantTextRange[],
+): string {
+  const matches = [...markdown.matchAll(rawHtmlImagePattern)].filter(
+    (match) =>
+      !overlapsAssistantTextRanges(match.index, match.index + match[0].length, protectedRanges),
+  );
+  let result = markdown;
+  for (const match of matches.reverse()) {
+    result = `${result.slice(0, match.index)}${result.slice(match.index + match[0].length)}`;
+  }
+  return result;
+}
+
+/**
  * When sharing text, you cannot pass the local citation directive directly to MessageResponse: it will expose the path.
  * It will also be interpreted as a file operation if you have workspace authority. Public projection keeps only unique matches
  * artifact display name; protocol examples in code blocks are protected by directive parser and remain original.
@@ -86,6 +108,8 @@ export function normalizeConversationShareMarkdown(
     result = `${result.slice(0, directive.start)}${replacement}${result.slice(directive.end)}`;
   }
   // Citation stripping will only shorten the text and will not produce new image syntax, but the code fence range may be shifted to the left.
-  // Therefore, the protection area is calculated again for the rewritten text, and then the image is downgraded.
+  // Therefore, the protection area is calculated again for the rewritten text, and then the images are degraded.
+  const protectedImageRanges = findMarkdownCodeRanges(result);
+  result = stripRawHtmlImages(result, protectedImageRanges);
   return degradeRemoteImages(result, findMarkdownCodeRanges(result));
 }

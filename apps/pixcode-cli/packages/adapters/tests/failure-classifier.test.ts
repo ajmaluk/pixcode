@@ -719,6 +719,45 @@ describe("classifyModelFailure provider business codes", () => {
     });
   });
 
+  it("does not retry a message-only quota 429 without a provider code", () => {
+    const failure = classifyModelFailure(
+      new APICallError({
+        message: "Provider rate limited the model request.",
+        responseBody: JSON.stringify({
+          error: {
+            message: "You exceeded your current quota, please check your plan and billing details.",
+            type: "rate_limit_error",
+          },
+        }),
+        statusCode: 429,
+      }),
+    );
+
+    expect(failure).toMatchObject({
+      code: "model_rate_limited",
+      reason: "rate_limited",
+      retryable: false,
+      statusCode: 429,
+    });
+  });
+
+  it("keeps a message-only quota 429 retryable when Retry-After gives a short reset", () => {
+    const failure = classifyModelFailure(
+      new APICallError({
+        message: "Provider rate limited the model request.",
+        responseBody: JSON.stringify({ error: { message: "quota exceeded" } }),
+        responseHeaders: { "retry-after": "30" },
+        statusCode: 429,
+      }),
+    );
+
+    expect(failure).toMatchObject({
+      retryable: true,
+      retryAfterMs: 30_000,
+      statusCode: 429,
+    });
+  });
+
   it.each([
     ["rate_limit_reached_error", "rate_limited"],
     ["rate_limit_error", "rate_limited"],

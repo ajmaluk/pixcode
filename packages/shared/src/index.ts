@@ -46,11 +46,16 @@ export {
   toLegacyPersistedLocalePreference,
   toPersistedSettingsLocaleFields,
   toZhOrEnLocale,
+  SUPPORTED_UI_LOCALES,
+  isSupportedUiLocale,
+  normalizeUiLocale,
+  normalizeUiLocalePreference,
 } from "./locale.js";
 export type {
   LegacyPersistedLocale,
   LegacyPersistedLocalePreference,
   PersistedSettingsLocaleFields,
+  SupportedUiLocale,
 } from "./locale.js";
 export { PIXCODE_VERSION, PIXCODE_COMMIT, PIXCODE_BUILD_TIME } from "./version.js";
 export type { HelloMessage, HelloAckMessage } from "./handshake.js";

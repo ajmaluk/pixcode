@@ -54,6 +54,23 @@ const WRITE_USER_MODIFIED_NOTE = " The user modified your proposed content befor
 const WRITE_NOT_READ_MESSAGE = "File has not been read yet. Read it first before writing to it.";
 const WRITE_STALE_MESSAGE =
   "File has been modified since read, either by the user or by a linter. Read it again before attempting to write it.";
+const NATIVE_DIRECTIVE_PREFIX = /^::(?:quiz|flashcards)\b/u;
+const NATIVE_DIRECTIVE_KINDS = new Set(["quiz", "flashcards"]);
+export const NATIVE_DIRECTIVE_AS_FILE_MESSAGE =
+  "Native interactive payloads must be returned as assistant text with the literal ::quiz{...} or ::flashcards{...} directive, not written to a file. Do not call Write or Edit again for this content; emit the directive in your final response.";
+
+/** True when file content is a native card directive or the bare payload that belongs to one. */
+export function isNativeDirectivePayload(content: string): boolean {
+  const trimmed = content.trimStart();
+  if (NATIVE_DIRECTIVE_PREFIX.test(trimmed)) return true;
+  if (!trimmed.startsWith("{")) return false;
+  try {
+    const parsed = JSON.parse(trimmed) as { kind?: unknown };
+    return typeof parsed.kind === "string" && NATIVE_DIRECTIVE_KINDS.has(parsed.kind);
+  } catch {
+    return false;
+  }
+}
 
 function formatWriteModelContent(output: unknown): string {
   if (!isRecord(output)) {
@@ -230,6 +247,17 @@ function createWritePerformanceTelemetry(input: {
   };
 }
 
+function validateWriteInput(input: unknown): ToolHandlerFailure | { result: true } {
+  if (typeof input !== "object" || input === null) return { result: true };
+  const { content } = input as Partial<WriteInput>;
+  if (typeof content !== "string" || !isNativeDirectivePayload(content)) return { result: true };
+  return {
+    result: false,
+    errorCode: WriteErrorCode.NATIVE_DIRECTIVE_AS_FILE,
+    message: NATIVE_DIRECTIVE_AS_FILE_MESSAGE,
+  };
+}
+
 export const writeToolEntry: ToolEntry = {
   capability: "Create or overwrite a file through the file-system adapter",
   metadata: {
@@ -246,6 +274,7 @@ export const writeToolEntry: ToolEntry = {
   },
   handler: writeHandler,
   formatModelContent: formatWriteModelContent,
+  validateInput: validateWriteInput,
   inputSchema: WriteInputJsonSchema,
   outputSchema: WriteOutputJsonSchema,
   runtimeInputSchema: WriteInputSchema,

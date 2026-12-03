@@ -65,29 +65,6 @@ export const PLUGINS: Plugin[] = [
     defaultEnabled: false,
   },
   {
-    slug: "node-repl-host",
-    name: "Node REPL",
-    pkg: "@pixcode/node-repl-host",
-    category: "Code",
-    icon: "/plugins/icons/node-repl-host.png",
-    tagline: "A persistent Node.js runtime the agent can execute in.",
-    description:
-      "A long-lived Node.js REPL hosted inside the agent session. The agent evaluates JavaScript against your project data, tests hypotheses, transforms files, and shares one runtime with other plugins \u2014 results stay in memory across steps.",
-    does: [
-      "Execute JavaScript snippets inside your project context",
-      "Share one runtime with Browser Use and Computer Use through node_repl",
-      "Prototype transformations before writing them into files",
-      "Inspect objects, run calculations, and verify logic interactively",
-    ],
-    prompts: [
-      "Use the REPL to test how this function handles empty input",
-      "Parse the CSV in /data and compute the monthly totals",
-      "Try three regex variants in the REPL and pick the fastest",
-    ],
-    requirements: "None \u2014 enabled by default and starts with the app.",
-    defaultEnabled: true,
-  },
-  {
     slug: "skill-creator",
     name: "Skill Creator",
     pkg: "@pixcode/skill-creator-plugin",

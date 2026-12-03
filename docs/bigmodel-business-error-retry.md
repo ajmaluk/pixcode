@@ -65,6 +65,8 @@ Cleanup exceptions or timeouts must not overwrite the original provider error, n
 
 Such errors stay non-retrying even when carried by HTTP 429. The reason is that they are not transient concurrency or platform load problems; auto retry would waste budget and may aggravate provider-side rate limiting.
 
+A third-party OpenAI-compatible provider can return a message-only 429 with no structured code: for example `insufficient_quota`, `quota has been exhausted`, or `check your plan and billing details`. When there is no `Retry-After`, the adapter classifies that response as terminal `model_rate_limited` instead of the generic retryable 429. A `Retry-After` still wins, so a short rate-limit window remains retryable. Core stream recovery also honors an explicit `retryable: false` before its generic rate-limit retry rules.
+
 ## Logs
 
 No new log entry is added; the model runner's structured status events continue to be reused:

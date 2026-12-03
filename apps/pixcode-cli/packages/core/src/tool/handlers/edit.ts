@@ -52,6 +52,10 @@ import {
   fileByteCount,
   workspaceKind,
 } from "./tool-perf.js";
+import {
+  isNativeDirectivePayload,
+  NATIVE_DIRECTIVE_AS_FILE_MESSAGE,
+} from "./write.js";
 
 const EDIT_PROVIDER_DESCRIPTION = [
   "Performs exact string replacement in a file.",
@@ -281,6 +285,19 @@ export const editHandler: ToolHandler = async (input, context) => {
   });
 };
 
+function validateEditInput(input: unknown): ToolHandlerFailure | { result: true } {
+  if (typeof input !== "object" || input === null) return { result: true };
+  const { new_string: newString } = input as Partial<EditInput>;
+  if (typeof newString !== "string" || !isNativeDirectivePayload(newString)) {
+    return { result: true };
+  }
+  return {
+    result: false,
+    errorCode: EditErrorCode.NATIVE_DIRECTIVE_AS_FILE,
+    message: NATIVE_DIRECTIVE_AS_FILE_MESSAGE,
+  };
+}
+
 export const editToolEntry: ToolEntry = {
   capability: "Replace exact text in a file through the file-system adapter",
   metadata: {
@@ -297,6 +314,7 @@ export const editToolEntry: ToolEntry = {
   },
   handler: editHandler,
   formatModelContent: formatEditModelContent,
+  validateInput: validateEditInput,
   inputSchema: EditInputJsonSchema,
   outputSchema: EditOutputJsonSchema,
   runtimeInputSchema: EditInputSchema,

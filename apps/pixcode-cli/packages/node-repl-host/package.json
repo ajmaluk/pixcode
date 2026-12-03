@@ -1,8 +1,8 @@
 {
   "name": "@pixcode/node-repl-host",
   "private": true,
-  "version": "0.7.1",
-  "description": "Shared node_repl MCP host. Owns the JS execution surface and the domain bridges (Browser Use, Computer Use) that ride on it; the official plugins contribute only their own skills, docs and runtime assets.",
+  "version": "0.7.2",
+  "description": "Shared Node.js REPL MCP host. Owns the JavaScript execution surface and the Browser Use and Computer Use domain bridges; those plugins contribute their own skills, docs, and runtime assets.",
   "type": "module",
   "exports": {
     ".": "./src/server.ts",

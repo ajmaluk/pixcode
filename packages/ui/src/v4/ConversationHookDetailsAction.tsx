@@ -138,7 +138,8 @@ export const ConversationHookDetailsAction = memo(function ConversationHookDetai
   const label = intl.formatMessage({ id: "chat.hooks.label" });
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <Tooltip open={open ? false : undefined}>
+      {/* Remount instead of flipping a mounted Tooltip between uncontrolled and controlled. */}
+      <Tooltip key={open ? "suppressed" : "hover"} open={open ? false : undefined}>
         <TooltipTrigger asChild>
           <PopoverTrigger asChild>
             <Button

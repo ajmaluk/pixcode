@@ -186,7 +186,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       "../../visualize-plugin",
       "../../../visualize-plugin",
     ],
-    version: "0.1.2",
+    version: "0.1.22",
   },
   {
     // PixCode plugin definition.
@@ -206,7 +206,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       "../../node-repl-host",
       "../../../node-repl-host",
     ],
-    version: "0.7.1",
+    version: "0.7.2",
   },
   {
     listing: {
@@ -256,13 +256,37 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       // PixCode plugin definition.
       // PixCode plugin definition.
       // PixCode plugin definition.
-      ["documents", "docx", "Documents", "0.2.10"],
-      ["pdf", "pdf", "PDF", "0.2.11"],
-      ["presentations", "pptx", "Presentations", "0.2.10"],
-      ["spreadsheets", "xlsx", "Spreadsheets", "0.2.10"],
+      [
+        "documents",
+        "docx",
+        "Documents",
+        "Create, edit, and review Word documents (DOCX) with formatting preservation, comments, and document previews.",
+        "0.2.10",
+      ],
+      [
+        "pdf",
+        "pdf",
+        "PDF",
+        "Create, read, and edit PDF files, including reports, forms, merges, splits, and text or image extraction.",
+        "0.2.11",
+      ],
+      [
+        "presentations",
+        "pptx",
+        "Presentations",
+        "Create, edit, and review PowerPoint presentations (PPTX) with slide design guidance and PDF or image previews.",
+        "0.2.10",
+      ],
+      [
+        "spreadsheets",
+        "xlsx",
+        "Spreadsheets",
+        "Create, edit, analyze, and review Excel workbooks (XLSX) and tabular data, with charts and format conversion.",
+        "0.2.10",
+      ],
     ] as const
   ).map(
-    ([name, skill, displayName, version]): OfficialPluginDefinition => ({
+    ([name, skill, displayName, description, version]): OfficialPluginDefinition => ({
       componentTypes: ["ui"],
       defaultEnabled: true,
       listing: {
@@ -270,9 +294,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
         category: "productivity",
         displayName,
         displayName_i18n: { "zh-CN": displayName },
-        description_i18n: {
-          "zh-CN": "Produce DOCX, XLSX, PPTX, and PDF documents with dedicated production skills.",
-        },
+        description_i18n: { "zh-CN": description },
         icon: `${OFFICIAL_PLUGIN_ASSETS_BASE_URL}/document-skills/icon.png`,
       },
       name,

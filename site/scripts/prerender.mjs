@@ -214,4 +214,27 @@ ${urls.map((u) => `  <url><loc>https://pixcode.uthakkan.in${u}</loc><lastmod>${t
 `;
 fs.writeFileSync(path.join(dist, "sitemap.xml"), sitemap);
 
+// Guard: download buttons must point at versioned release assets, never the release page.
+const releaseVersion = JSON.parse(
+  fs.readFileSync(path.join(appRoot, "..", "package.json"), "utf8"),
+).version;
+const downloadsHtml = fs.readFileSync(path.join(dist, "downloads.html"), "utf8");
+for (const asset of [
+  "mac-arm64.dmg",
+  "mac-x64.dmg",
+  "win-x64.exe",
+  "win-arm64.exe",
+  "linux-x86_64.AppImage",
+  "linux-amd64.deb",
+  "linux-x86_64.rpm",
+]) {
+  const url = `releases/download/v${releaseVersion}/PixCode-${releaseVersion}-${asset}`;
+  if (!downloadsHtml.includes(url)) {
+    throw new Error(`Download page is missing direct release asset: ${url}`);
+  }
+}
+if (!downloadsHtml.includes(`releases/download/v${releaseVersion}/SHA256SUMS.txt`)) {
+  throw new Error("Download page is missing the SHA-256 checksum file link");
+}
+
 console.log("dist ready:", routes.length, "routes + static assets");

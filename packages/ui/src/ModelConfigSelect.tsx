@@ -728,6 +728,9 @@ export const ModelConfigSelect = memo(function ModelConfigSelectComponent({
       {tooltipTitle || guideOpen ? (
         // Tooltip that guides bubbles to reuse hover prompts; switching bubbles does not rebuild the trigger when there is hover copy, and the menu anchor point remains stable.
         <ControlHintTooltip
+          // Radix forbids switching a mounted Tooltip between uncontrolled and controlled. Remount when
+          // the menu/guide state changes; discarding hover-open state here is intended.
+          key={open ? "suppressed" : guideOpen ? "guide" : "hover"}
           // The Tooltip of the merged entrance should prompt for operation and should not duplicate the existing models and gears of the button.
           title={
             guideOpen && guide ? (

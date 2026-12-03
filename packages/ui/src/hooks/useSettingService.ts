@@ -25,7 +25,40 @@ const snapshots = new Map<string, SettingsSnapshot>();
 const inflightRefreshes = new Map<string, Promise<void>>();
 const listenersByKey = new Map<string, Set<(snapshot: SettingsSnapshot) => void>>();
 const defaultCacheKeyByServices = new WeakMap<object, string>();
+const settingsSubscriptionsByPlatform = new WeakMap<
+  object,
+  { listeners: Set<() => void>; dispose: () => void }
+>();
 let nextDefaultCacheKey = 0;
+
+/**
+ * One IPC listener per platform instance, fanned out to every mounted settings consumer.
+ * Registering one listener per hook exhausted EventEmitter's default warning threshold.
+ */
+function subscribePlatformSettings(
+  platform: { onSettingsChanged?: (callback: () => void) => () => void },
+  listener: () => void,
+): () => void {
+  let subscription = settingsSubscriptionsByPlatform.get(platform);
+  if (!subscription) {
+    const listeners = new Set<() => void>();
+    const dispose =
+      platform.onSettingsChanged?.(() => {
+        for (const current of [...listeners]) current();
+      }) ?? (() => {});
+    subscription = { listeners, dispose };
+    settingsSubscriptionsByPlatform.set(platform, subscription);
+  }
+  const current = subscription;
+  current.listeners.add(listener);
+  return () => {
+    current.listeners.delete(listener);
+    if (current.listeners.size === 0) {
+      current.dispose();
+      settingsSubscriptionsByPlatform.delete(platform);
+    }
+  };
+}
 
 function resolveSettingsCacheKey(
   explicitCacheKey: string | undefined,
@@ -138,11 +171,9 @@ export function useSettings(options: { cacheKey?: string; services?: IServiceAcc
   }, [cacheKey, refresh]);
 
   useEffect(() => {
-    return (
-      platform.onSettingsChanged?.(() => {
-        void refresh();
-      }) ?? (() => {})
-    );
+    return subscribePlatformSettings(platform, () => {
+      void refresh();
+    });
   }, [platform, refresh]);
 
   const update = useCallback(

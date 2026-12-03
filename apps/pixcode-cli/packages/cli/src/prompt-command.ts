@@ -1,6 +1,8 @@
 import type { ToolSearchMode } from "@pixcode/contracts";
 import { createCliProviderRefreshReporter } from "./provider-runtime-env.js";
-import { extname } from "node:path";
+import { homedir } from "node:os";
+import { extname, join } from "node:path";
+import { GEN_UI_OUTPUT_ROOT_ENV } from "@pixcode/shared/node";
 import { formatJson, type PresentationSurface } from "@pixcode/core";
 import type { RunContext, GlobalOptions } from "@pixcode/shared-types";
 import { loadBootstrapModule } from "./bootstrap-loader.js";
@@ -65,6 +67,13 @@ const VIDEO_EXTENSIONS = new Set([".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi
 const EMPTY_PROMPT_ERROR = "--prompt requires non-empty text.";
 const MEMORY_BENCH_DISABLED_ERROR =
   "--memory-bench requires Project Memory to be enabled (features.memory=true and memory.use=true).";
+const NATIVE_INTERACTIVE_INTENT =
+  /\b(?:quiz(?:\s+me)?|quizzes|practice tests?|mock exams?|flashcards?|flash cards?)\b/iu;
+
+function isNativeInteractiveIntent(prompt: string): boolean {
+  return NATIVE_INTERACTIVE_INTENT.test(prompt);
+}
+
 const TARGET_SELECTION_UNAVAILABLE_ERROR =
   "Headless goal commands cannot open an interactive replacement picker. Re-run with --target-replace or use /goal replace <objective>.";
 
@@ -130,7 +139,9 @@ export const runPrompt = async (
   const runtimePrompt =
     slashCommand?.type === "known" && slashCommand.name === "skill"
       ? buildManualSkillPrompt(slashCommand.skillName, slashCommand.task)
-      : prompt;
+      : isNativeInteractiveIntent(prompt)
+        ? buildManualSkillPrompt("visualize", prompt)
+        : prompt;
 
   let traceId: string | undefined;
   let app:
@@ -211,12 +222,20 @@ export const runPrompt = async (
     if (prepareTelemetry) {
       shutdownTelemetry = deps.shutdownPixCodeTelemetry ?? bootstrapModule?.shutdownPixCodeTelemetry;
     }
-    const appEnv = prepareTelemetry
+    let appEnv = prepareTelemetry
       ? await prepareTelemetry(env, {
           cliVersion: version,
           productVersion: env.PIXCODE_APP_VERSION,
         })
       : env;
+    if (presentationSurface === "pixcode_desktop" && !appEnv[GEN_UI_OUTPUT_ROOT_ENV]) {
+      // Desktop-surface prompts must write generated visuals into the durable visualization
+      // root, never into the user's repository.
+      appEnv = {
+        ...appEnv,
+        [GEN_UI_OUTPUT_ROOT_ENV]: join(homedir(), ".pixcode", "v2", "visualizations"),
+      };
+    }
     const startProviderRegistryRuntime =
       deps.startProcessProviderRegistryRuntime ??
       bootstrapModule?.startProcessProviderRegistryRuntime;
@@ -246,6 +265,7 @@ export const runPrompt = async (
     app = await createApp({
       modelSelectionMode: "cli-default",
       standaloneSessionControl: true,
+      includeVisualize: true,
       browserControlPort: browserRuntime?.browserControlPort,
       env: appEnv,
       // Headless does not have an interactive approval interface, so core retreats to deny broker, so CreateWorkflow

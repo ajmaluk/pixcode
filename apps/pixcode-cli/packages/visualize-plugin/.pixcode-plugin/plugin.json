@@ -1,7 +1,7 @@
 {
   "name": "visualize",
-  "version": "0.1.2",
-  "description": "Create interactive explanations, charts and design previews in PixCode conversations.",
+  "version": "0.1.22",
+  "description": "Create quizzes, flashcards, algorithm and data-structure visuals, interactive explanations, charts, and design previews in PixCode conversations.",
   "author": {
     "name": "PixCode"
   },

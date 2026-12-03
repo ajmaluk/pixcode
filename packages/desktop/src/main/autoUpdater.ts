@@ -182,6 +182,45 @@ function canUseAutoUpdaterInCurrentRuntime(): boolean {
   return app.isPackaged || isDevAutoUpdateEnabled();
 }
 
+let windowsUpdateSignatureTrust: Promise<boolean> | undefined;
+
+/**
+ * A packaged Windows build can only install updates after Authenticode verification. If the running
+ * executable itself is unsigned, every check would offer a download that later fails at install.
+ * Verify the running executable once and fail closed before making the feed request.
+ */
+function canOfferWindowsUpdates(): Promise<boolean> {
+  if (process.platform !== "win32" || !app.isPackaged) return Promise.resolve(true);
+  windowsUpdateSignatureTrust ??= (async () => {
+    try {
+      const failure = await verifyWindowsAuthenticodeSignature(process.execPath);
+      if (failure) {
+        logger.warn(
+          `[auto-update] Windows build is not validly signed; update checks are disabled: ${failure}`,
+        );
+        return false;
+      }
+      return true;
+    } catch (error) {
+      logger.warn(
+        "[auto-update] Windows build signature could not be verified; update checks are disabled",
+        {
+          error: error instanceof Error ? error.message : String(error),
+        },
+      );
+      return false;
+    }
+  })();
+  return windowsUpdateSignatureTrust;
+}
+
+async function checkForUpdatesWithSignatureGate() {
+  if (!(await canOfferWindowsUpdates())) {
+    throw new Error("Windows updates require a validly signed build; update checks are disabled");
+  }
+  await autoUpdater.checkForUpdates();
+}
+
 function shouldRelaunchForDevAutoUpdateInstall(): boolean {
   return !app.isPackaged && isDevAutoUpdateEnabled();
 }
@@ -1651,8 +1690,7 @@ export function refreshAutoUpdaterReleaseChannel(
   clearAvailableUpdateState();
   setAutoUpdaterMenuState({ kind: "checking", enabled: false });
   const checkId = beginAutoUpdateCheck();
-  autoUpdater
-    .checkForUpdates()
+  checkForUpdatesWithSignatureGate()
     .catch((err) => {
       if (isUpdateTargetLocked()) return;
       logger.error(`[auto-update] ${reason} check failed:`, err);
@@ -1792,9 +1830,9 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
       ? (async () => {
           await syncAutoUpdateCheckChannelFromSettings(checkId, options.settingService, reason);
           if (isUpdateTargetLocked()) return;
-          await autoUpdater.checkForUpdates();
+          await checkForUpdatesWithSignatureGate();
         })()
-      : autoUpdater.checkForUpdates();
+      : checkForUpdatesWithSignatureGate();
 
     checkForUpdatesPromise
       .catch((err) => {
@@ -2109,8 +2147,7 @@ export function requestForceAutoUpdate(
 
   const checkId = beginAutoUpdateCheck();
   setAutoUpdaterMenuState({ kind: "checking", enabled: false });
-  autoUpdater
-    .checkForUpdates()
+  checkForUpdatesWithSignatureGate()
     .catch((err) => {
       if (isUpdateTargetLocked()) return;
       const message = err instanceof Error ? err.message : String(err);
@@ -2161,8 +2198,7 @@ export function requestAutoUpdateCheckWithoutWindow(reason = "force-update") {
 
   const checkId = beginAutoUpdateCheck();
   setAutoUpdaterMenuState({ kind: "checking", enabled: false });
-  autoUpdater
-    .checkForUpdates()
+  checkForUpdatesWithSignatureGate()
     .catch((err) => {
       if (isUpdateTargetLocked()) return;
       logger.error(`[auto-update] ${reason} check failed:`, err);
@@ -2243,7 +2279,7 @@ export function checkForUpdateMenuClick(originWindow?: BrowserWindow | null) {
   (async () => {
     await clearSkippedUpdateVersionForManualCheck(manualCheckChannel, autoUpdaterSettingService);
     if (isUpdateTargetLocked()) return;
-    await autoUpdater.checkForUpdates();
+    await checkForUpdatesWithSignatureGate();
   })()
     .catch((err) => {
       if (isUpdateTargetLocked()) return;

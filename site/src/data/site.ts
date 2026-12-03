@@ -1,6 +1,20 @@
 // Site-wide constants, navigation, and per-route SEO metadata.
+declare const __PIXCODE_RELEASE_VERSION__: string;
+
 export const GITHUB_URL = "https://github.com/ajmaluk/pixcode";
 export const RELEASES_URL = GITHUB_URL + "/releases";
+export const RELEASE_VERSION =
+  typeof __PIXCODE_RELEASE_VERSION__ === "string" && __PIXCODE_RELEASE_VERSION__.trim()
+    ? __PIXCODE_RELEASE_VERSION__.trim()
+    : "0.0.0";
+export const RELEASE_TAG = `v${RELEASE_VERSION}`;
+export const DOWNLOAD_BASE_URL = `${GITHUB_URL}/releases/download/${RELEASE_TAG}`;
+export const releaseAssetName = (platform: string) =>
+  `PixCode-${RELEASE_VERSION}-${platform}`;
+export const releaseFileUrl = (name: string) => `${DOWNLOAD_BASE_URL}/${name}`;
+export const releaseAssetUrl = (platform: string) =>
+  releaseFileUrl(releaseAssetName(platform));
+export const CHECKSUMS_URL = releaseFileUrl("SHA256SUMS.txt");
 export const CONTACT_EMAIL = "contact@uthakkan.in";
 
 export const TAGLINE = "AI agent for work and code";
@@ -23,9 +37,9 @@ export const ROUTES: Record<string, RouteMeta> = {
       "Download PixCode for macOS 13+ (.dmg Apple Silicon and Intel), Windows 10/11 (.exe x64 and ARM64), and Linux (.AppImage, .deb, .rpm). Desktop app and CLI included.",
   },
   "/plugins": {
-    title: "20 Built-in Plugins — PixCode",
+    title: "19 Built-in Plugins — PixCode",
     description:
-      "Browse all 20 PixCode built-in plugins: GitHub, GitLab, Canva, Computer Use, Browser Use, Office documents, emulators, and more — with search and category filters.",
+      "Browse all 19 PixCode built-in plugins: GitHub, GitLab, Canva, Computer Use, Browser Use, Office documents, emulators, and more — with search and category filters.",
   },
   "/models": {
     title: "Models & BYOK — PixCode",
@@ -84,7 +98,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: "Why PixCode", to: "/#why" },
   { label: "Features", to: "/#features" },
-  { label: "Plugins (20)", to: "/plugins" },
+  { label: "Plugins (19)", to: "/plugins" },
   { label: "Models", to: "/models" },
   { label: "Pricing", to: "/pricing" },
   { label: "FAQ", to: "/faq" },
@@ -92,11 +106,36 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const DOWNLOAD_OPTIONS = [
-  { os: "mac", label: "macOS — Apple Silicon", ext: ".dmg · arm64" },
-  { os: "mac", label: "macOS — Intel", ext: ".dmg · x64" },
-  { os: "windows", label: "Windows", ext: ".exe · x64" },
-  { os: "windows", label: "Windows", ext: ".exe · ARM64" },
-  { os: "linux", label: "Linux", ext: ".AppImage · .deb · .rpm" },
+  {
+    os: "mac",
+    label: "macOS — Apple Silicon",
+    ext: ".dmg · arm64",
+    href: releaseAssetUrl("mac-arm64.dmg"),
+  },
+  {
+    os: "mac",
+    label: "macOS — Intel",
+    ext: ".dmg · x64",
+    href: releaseAssetUrl("mac-x64.dmg"),
+  },
+  {
+    os: "windows",
+    label: "Windows",
+    ext: ".exe · x64",
+    href: releaseAssetUrl("win-x64.exe"),
+  },
+  {
+    os: "windows",
+    label: "Windows",
+    ext: ".exe · ARM64",
+    href: releaseAssetUrl("win-arm64.exe"),
+  },
+  {
+    os: "linux",
+    label: "Linux — AppImage",
+    ext: ".AppImage · x64",
+    href: releaseAssetUrl("linux-x86_64.AppImage"),
+  },
 ] as const;
 
 export type DetectedOS = "mac" | "windows" | "linux" | null;

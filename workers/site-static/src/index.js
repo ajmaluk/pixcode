@@ -5,7 +5,8 @@ const SECURITY_HEADERS = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "Content-Security-Policy":
-    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://aatqoxfmwnvkgkzjnchx.supabase.co https://api.github.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    // The only inline script is the fixed classList bootstrap injected by site/scripts/prerender.mjs.
+    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-ZnYJX5ypMaaAhxxWhSEjbMkhO2A9yPmbzEQH3LFaITA='; font-src 'self'; connect-src 'self' https://aatqoxfmwnvkgkzjnchx.supabase.co https://api.github.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 };
 
 function cacheControl(path) {

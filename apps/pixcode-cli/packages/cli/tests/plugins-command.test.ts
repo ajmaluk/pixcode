@@ -293,6 +293,7 @@ test("plugins enable forwards the mapped scope", async () => {
     ctx,
     TEXT,
     {
+      listPlugins: listOutcome([loadedPlugin()]),
       setPluginEnabled: (async (options: Record<string, unknown>) => {
         received = options;
         return { enabled: true, path: "/repo/.pixcode/config.json", plugin: loadedPlugin() };
@@ -304,6 +305,32 @@ test("plugins enable forwards the mapped scope", async () => {
   assert.equal(code, 0);
   assert.equal(received?.scope, "workspace");
   assert.match(ctx.stdout.output(), /Enabled plugin ios-dev@pixcode-plugins-official/);
+});
+
+test("plugins list hides runtime seed plugins and rejects mutating them", async () => {
+  const host = loadedPlugin({
+    id: "node-repl-host@pixcode-plugins-official",
+    name: "node-repl-host",
+    rootPath: "/plugins/node-repl-host",
+    skillCount: 0,
+  });
+  const list = context([]);
+  assert.equal(
+    await runPluginsCommand(list, TEXT, { listPlugins: listOutcome([loadedPlugin(), host]) }, [
+      "list",
+    ]),
+    0,
+  );
+  assert.doesNotMatch(list.stdout.output(), /node-repl-host/);
+
+  for (const command of ["enable", "disable", "uninstall"] as const) {
+    const ctx = context([]);
+    assert.equal(
+      await runPluginsCommand(ctx, TEXT, { listPlugins: listOutcome([host]) }, [command, "node-repl-host"]),
+      1,
+    );
+    assert.match(ctx.stderr.output(), /managed by PixCode/);
+  }
 });
 
 test("plugins disable --all disables every enabled plugin and rejects mixed usage", async () => {

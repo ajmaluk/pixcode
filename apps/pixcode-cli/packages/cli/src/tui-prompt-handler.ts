@@ -160,6 +160,7 @@ export function createTuiSubmitPrompt(
       createdApp = await createAppFactory({
         modelSelectionMode: "cli-default",
         standaloneSessionControl: true,
+        includeVisualize: true,
         // TUI interaction entrance: The first request does not wait for all MCP servers; other entrances such as prompt commands maintain default blocking.
         mcpStartupPolicy: "background",
         browserControlPort: browserRuntime?.browserControlPort,

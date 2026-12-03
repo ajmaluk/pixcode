@@ -11,7 +11,8 @@ import {
   DEFAULT_APP_TOOL_SEARCH_MODE,
   LOCALE_NATIVE_NAMES,
   REPLY_LANGUAGE_MAX_LENGTH,
-  SUPPORTED_LOCALES,
+  SUPPORTED_UI_LOCALES,
+  normalizeUiLocalePreference,
 } from "@pixcode/shared";
 import {
   TID_SETTINGS_ASK_USER_QUESTION_AUTO_RESOLUTION_SWITCH,
@@ -247,6 +248,7 @@ export function GeneralSectionContent({
   onOpenOnboardingDialog: () => void;
 }) {
   const { intl } = usePixCodeIntl();
+  const normalizedLocalePreference = normalizeUiLocalePreference(localePreference);
   const hasServices = Boolean(useOptionalServices());
   // Some SSR single tests will use simplified props to directly render this component. After adding terminal settings, the old helper may not transfer values ​​synchronously.
   // Here, the runtime default value is transferred to the "inherited system profile" to avoid undefined.trim() interrupting irrelevant tests.
@@ -360,8 +362,10 @@ export function GeneralSectionContent({
           description={intl.formatMessage({ id: "settings.localeDescription" })}
           control={
             <Select
-              value={localePreference}
-              onValueChange={(value) => setLocalePreference(value as LocalePreference)}
+              value={normalizedLocalePreference}
+              onValueChange={(value) =>
+                setLocalePreference(normalizeUiLocalePreference(value as LocalePreference))
+              }
             >
               <SelectTrigger
                 size="lg"
@@ -378,7 +382,7 @@ export function GeneralSectionContent({
                   {intl.formatMessage({ id: "settings.locale.system" })}
                 </SelectItem>
                 {/* The language option displays the original name of each language (LOCALE_NATIVE_NAMES) and is not translated with the interface language. */}
-                {SUPPORTED_LOCALES.map((locale) => (
+                {SUPPORTED_UI_LOCALES.map((locale) => (
                   <SelectItem
                     key={locale}
                     value={locale}

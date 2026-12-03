@@ -64,6 +64,19 @@ export const conversationShareAccessModeSchema = z.enum([
 ]);
 export type ConversationShareAccessMode = z.infer<typeof conversationShareAccessModeSchema>;
 
+/** Share links are rendered as anchors and opened externally; reject script/data/file schemes. */
+export const conversationShareUrlSchema = z
+  .string()
+  .url()
+  .refine((value) => {
+    try {
+      const protocol = new URL(value).protocol;
+      return protocol === "http:" || protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "Share URL must use http or https");
+
 /**
  * Share payload version produced and understood by this client.
  *
@@ -256,7 +269,7 @@ export function narrowConversationShareCapabilities(wire: ConversationShareCapab
 
 export const conversationShareConfirmDataSchema = z.object({
   share_code: z.string().trim().min(1),
-  share_url: z.string().url(),
+  share_url: conversationShareUrlSchema,
   access_mode: conversationShareAccessModeSchema,
   expires_at: z.number().int().nonnegative(),
 });
@@ -601,7 +614,7 @@ export type ConversationShareManagedStatus = z.infer<typeof conversationShareMan
 export const conversationShareManagedItemSchema = z.object({
   share_id: z.string().trim().min(1),
   share_code: z.string().trim().min(1),
-  share_url: z.string().url(),
+  share_url: conversationShareUrlSchema,
   title: z.string(),
   access_mode: conversationShareAccessModeSchema,
   status: conversationShareManagedStatusSchema,

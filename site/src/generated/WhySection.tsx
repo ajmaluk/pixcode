@@ -62,7 +62,7 @@ export default function WhySection() {
                 <li>
                   <span className="icon-check">✓</span>{" "}
                   <span>
-                    <b>20 Built-In Plugins:</b> GitHub, GitLab, emulators, Canva, Office, CUA, and
+                    <b>19 Built-In Plugins:</b> GitHub, GitLab, emulators, Canva, Office, CUA, and
                     search pre-bundled.
                   </span>
                 </li>{" "}

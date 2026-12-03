@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SkillMetadata } from "@pixcode/contracts";
 import { collectSkillsListingAttachment } from "../src/skills/listing.js";
+import { formatSkillLine } from "../src/context/sections/skills.js";
 import { parseSkillsListingDelta } from "../src/skills/listing-metadata.js";
 import {
   cloneRuntimeMessageMetadata,
@@ -33,6 +34,13 @@ const collect = (
   });
 
 describe("skills listing delta", () => {
+  it("caps a truncated description at the requested character count", () => {
+    const line = formatSkillLine(skill("alpha", "x".repeat(300)), 80);
+    const description = line.slice(line.indexOf(": ") + 2, line.indexOf(" (file:"));
+    expect(line).toContain("...");
+    expect(description.length).toBeLessThanOrEqual(80);
+  });
+
   it("keeps the first listing byte-identical to the former full listing", () => {
     const skills = [skill("beta"), skill("alpha")];
     const entry = collect(skills)!;
@@ -64,6 +72,16 @@ describe("skills listing delta", () => {
     const changed = collect([skill("alpha", "new text"), skill("beta")], [initial, added])!;
     expect(changed.metadata.skillsListingDelta?.names).toEqual(["alpha"]);
     expect(changed.content).toContain("- alpha: new text");
+  });
+
+  it("keeps truncated routing descriptions before falling back to names-only", () => {
+    const skills = [skill("alpha", "a".repeat(250)), skill("beta", "b".repeat(250))];
+    const entry = collect(skills, [], { budget: 400 })!;
+    expect(entry.content.length).toBeLessThanOrEqual(400);
+    expect(entry.content).toContain("- alpha: ");
+    expect(entry.content).toContain("...");
+    expect(entry.content).not.toContain("- alpha (file:");
+    expect(collect(skills, [entry])).toBeUndefined();
   });
 
   it("degrades a batch over budget to names without re-announcing it later", () => {

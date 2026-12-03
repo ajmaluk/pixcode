@@ -10,6 +10,14 @@ The conversation parent owns inline width. Normal and wide cards fill its conten
 
 Reference projection accepts the Unicode JSON marker, `::visualize{path="..." title="..." mode="wide"}`, and `::visualize{"path":"...","title":"..."}`. The existing assistant directive parser locates boundaries; JSON decoding belongs only to Gen UI projection. All forms use the same strict reference schema, Markdown code exclusions, completion gate and original message offsets. Messages need no migration.
 
+Algorithm and data-structure diagrams are model-generated Gen UI HTML references. The
+model chooses the concrete data and behavior; there is no predefined lesson card or
+algorithm-specific schema. See `specs/dynamic-structure-visuals.md`.
+
+Native quizzes use `::quiz{"kind":"quiz","questions":[...]}` and the shared `interactiveQuizSchema`. The projection emits a quiz part after the directive is complete; `InteractiveQuizCard` owns local selections, submission, score/review, and retry state, and creates no file or command. Invalid/incomplete quizzes reuse the same statuses and never participate in file-summary filtering. See `specs/interactive-quiz-messages.md`.
+
+Native flashcard decks use `::flashcards{"kind":"flashcards","cards":[...]}` and the shared `interactiveFlashcardsSchema`. `InteractiveFlashcardsCard` owns flip, navigation, known marking, and summary state; it creates no file or command and never participates in file-summary filtering. See `specs/interactive-flashcards-messages.md`.
+
 `collectGenUiSourcePaths` and `matchesGenUiSourcePath` expose the same validated references for conversation presentation. Complete references suppress duplicate HTML preview cards and file-summary entries by full path, including Windows separator normalization. They do not authorize file reads or change page admission, stored file changes, or whole-turn rewind. See `docs/specs/gen-ui-file-summary.md`.
 
 Gen UI control styling projects dedicated host tokens independently of standard MCP accent variables. Typography and visible container radius nesting follow DESIGN.md; the shared visualize stylesheet provides standalone defaults. See `docs/specs/gen-ui-styles.md`.

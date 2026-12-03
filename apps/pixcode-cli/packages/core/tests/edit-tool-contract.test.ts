@@ -15,7 +15,7 @@ import {
   type FileSystemWriteTextRequest,
   type PermissionRuleset,
 } from "@pixcode/contracts";
-import { EditInputSchema, EditOutputSchema } from "@pixcode/contracts";
+import { EditErrorCode, EditInputSchema, EditOutputSchema } from "@pixcode/contracts";
 import { PermissionService, defaultPermissionConfig } from "../src/permission/service.js";
 import {
   createErrorResult,
@@ -41,6 +41,44 @@ afterEach(async () => {
 });
 
 describe("Edit tool contract", () => {
+  it("rejects editing file content into a native interactive payload", () => {
+    expect(
+      editToolEntry.validateInput?.(
+        {
+          file_path: join(tmpDir, "notes.html"),
+          old_string: "placeholder",
+          new_string: '  ::quiz{"kind":"quiz"}',
+        },
+        {},
+      ),
+    ).toEqual({
+      result: false,
+      errorCode: EditErrorCode.NATIVE_DIRECTIVE_AS_FILE,
+      message:
+        "Native interactive payloads must be returned as assistant text with the literal ::quiz{...} or ::flashcards{...} directive, not written to a file. Do not call Write or Edit again for this content; emit the directive in your final response.",
+    });
+    expect(
+      editToolEntry.validateInput?.(
+        {
+          file_path: join(tmpDir, "data.json"),
+          old_string: "{}",
+          new_string: '{\n  "kind": "flashcards",\n  "cards": []\n}',
+        },
+        {},
+      ),
+    ).toMatchObject({ result: false, errorCode: EditErrorCode.NATIVE_DIRECTIVE_AS_FILE });
+    expect(
+      editToolEntry.validateInput?.(
+        {
+          file_path: join(tmpDir, "notes.md"),
+          old_string: "old",
+          new_string: "ordinary prose",
+        },
+        {},
+      ),
+    ).toEqual({ result: true });
+  });
+
   it("updates an existing file and maps the success result for the model", async () => {
     const file = join(tmpDir, "existing.txt");
     const fs = createMemoryFileSystem({ [file]: "old line\nkept line\n" });

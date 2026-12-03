@@ -63,6 +63,7 @@ async function runSkillsListCommand(
     const listSkills = deps.listSkills ?? (await bootstrap()).listPixCodeSkills;
     const outcome = await listSkills({
       env,
+      includeVisualize: true,
       logger: deps.logger,
       workingDirectory,
     });
@@ -91,6 +92,7 @@ async function runSkillsInspectCommand(
     const inspectSkill = deps.inspectSkill ?? (await bootstrap()).inspectPixCodeSkill;
     const inspection = await inspectSkill({
       env,
+      includeVisualize: true,
       logger: deps.logger,
       name,
       workingDirectory,

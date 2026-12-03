@@ -240,6 +240,10 @@ export function ConversationFileSummaryPanel({
 
   // The aggregated statistics of the source file will not be displayed before the details arrive; the original summary will be restored after the reading fails, and you can still try again.
   if (filtersSources && context.fetchFileChanges && target && !settled) return null;
+  // A Gen UI source can live outside the workspace (the visualization directory), so the
+  // aggregate count may include it while the detail read returns no workspace items. With a
+  // complete reference and no normal items left, the whole summary belongs to the visual.
+  if (filtersSources && settled && details !== null && details.items.length === 0) return null;
   if (!summary || summary.files <= 0) return null;
 
   return (

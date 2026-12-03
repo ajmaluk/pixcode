@@ -188,6 +188,7 @@ export const EditErrorCode = {
   FILE_TOO_LARGE: 10,
   INVALID_PATH: 13,
   UNSUPPORTED_ENCODING: 15,
+  NATIVE_DIRECTIVE_AS_FILE: 16,
 } as const;
 
 export type EditErrorCode = (typeof EditErrorCode)[keyof typeof EditErrorCode];

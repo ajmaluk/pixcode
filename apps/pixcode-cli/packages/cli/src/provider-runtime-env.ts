@@ -27,8 +27,9 @@ export function createCliProviderRefreshReporter(
       );
     },
     onBuiltinRefreshResult(event: PixCodeBuiltinRefreshEvent) {
-      // TTL checks are not a production event; successful updates only leave traces by default and cannot output CDN URL query parameters or content.
-      if (event.result === "updated" || process.env.NODE_ENV !== "production") {
+      // TTL checks are not a user-facing event. Only an actual update should print (without
+      // CDN URL query parameters or content); skipped/not-due is normal CLI noise.
+      if (event.result === "updated") {
         stderr.write(
           `PixCode Built-in ${event.result}${event.reason ? ` (${event.reason})` : ""}${event.revision === undefined ? "" : ` revision=${event.revision} source=CDN`}\n`,
         );

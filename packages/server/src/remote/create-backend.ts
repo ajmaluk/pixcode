@@ -1,7 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
+import { join } from "node:path";
 import type { RemoteTarget } from "@pixcode/shared";
+import { getAppConfigDir } from "@pixcode/services/node";
 import type { IRemoteBackend } from "./backend.js";
+import { SSH_KNOWN_HOST_KEYS_FILE_NAME } from "./sshAuth.js";
 
 export async function createRemoteBackend(target: RemoteTarget): Promise<IRemoteBackend> {
   switch (target.kind) {
@@ -21,6 +24,8 @@ export async function createRemoteBackend(target: RemoteTarget): Promise<IRemote
         privateKeyPath: target.privateKeyPath,
         privateKeyPassphrase: target.privateKeyPassphrase,
         privateKey,
+        // One trust file per server process; getAppConfigDir() is the existing app-data path authority.
+        knownHostKeysFilePath: join(getAppConfigDir(), SSH_KNOWN_HOST_KEYS_FILE_NAME),
       });
     }
     case "wsl": {

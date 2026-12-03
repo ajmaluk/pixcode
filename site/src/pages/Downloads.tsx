@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import Seo from "../components/Seo";
-import { RELEASES_URL, ROUTES, detectOS, type DetectedOS } from "../data/site";
+import {
+  CHECKSUMS_URL,
+  releaseAssetUrl,
+  RELEASES_URL,
+  ROUTES,
+  detectOS,
+  type DetectedOS,
+} from "../data/site";
 
 const CARDS = [
   {
@@ -11,8 +18,16 @@ const CARDS = [
     desc: "Native build optimized for Apple Silicon (M1/M2/M3/M4) and Intel Macs.",
     badge: "Recommended",
     buttons: [
-      { label: "Apple Silicon (M-series)", ext: ".dmg (arm64)" },
-      { label: "Intel Mac", ext: ".dmg (x64)" },
+      {
+        label: "Apple Silicon (M-series)",
+        ext: ".dmg (arm64)",
+        href: releaseAssetUrl("mac-arm64.dmg"),
+      },
+      {
+        label: "Intel Mac",
+        ext: ".dmg (x64)",
+        href: releaseAssetUrl("mac-x64.dmg"),
+      },
     ],
   },
   {
@@ -22,8 +37,16 @@ const CARDS = [
     desc: "Executable setup with native Windows PTY and WSL support.",
     badge: "Recommended for you",
     buttons: [
-      { label: "Windows Installer", ext: ".exe (x64)" },
-      { label: "Windows ARM64", ext: ".exe (arm64)" },
+      {
+        label: "Windows Installer",
+        ext: ".exe (x64)",
+        href: releaseAssetUrl("win-x64.exe"),
+      },
+      {
+        label: "Windows ARM64",
+        ext: ".exe (arm64)",
+        href: releaseAssetUrl("win-arm64.exe"),
+      },
     ],
   },
   {
@@ -33,9 +56,21 @@ const CARDS = [
     desc: "Universal Linux distribution packages for desktop and headless servers.",
     badge: "Recommended for you",
     buttons: [
-      { label: "AppImage Package", ext: ".AppImage" },
-      { label: "Debian / Ubuntu (.deb)", ext: ".deb" },
-      { label: "Red Hat / Fedora (.rpm)", ext: ".rpm" },
+      {
+        label: "AppImage Package",
+        ext: ".AppImage (x64)",
+        href: releaseAssetUrl("linux-x86_64.AppImage"),
+      },
+      {
+        label: "Debian / Ubuntu (.deb)",
+        ext: ".deb (x64)",
+        href: releaseAssetUrl("linux-amd64.deb"),
+      },
+      {
+        label: "Red Hat / Fedora (.rpm)",
+        ext: ".rpm (x64)",
+        href: releaseAssetUrl("linux-x86_64.rpm"),
+      },
     ],
   },
 ];
@@ -45,23 +80,24 @@ const INSTALL_STEPS: Record<string, { title: string; steps: string[] }> = {
     title: "Install on macOS",
     steps: [
       "Open the downloaded .dmg and drag PixCode into Applications.",
-      "Launch PixCode from Applications the first time.",
-      "The build is currently unsigned: right-click the app and choose Open, or run `sudo xattr -rd com.apple.quarantine /Applications/PixCode.app` if Gatekeeper blocks the launch.",
+      "First open: right-click PixCode → Open. If blocked, go to System Settings → Privacy & Security → Open Anyway.",
+      "The macOS build is unsigned for now; no paid signing is required to install it.",
     ],
   },
   windows: {
     title: "Install on Windows",
     steps: [
       "Run the downloaded .exe setup and follow the installer.",
-      "Windows SmartScreen may warn about an unsigned build — choose More info → Run anyway.",
+      "If SmartScreen appears, click More info → Run anyway. PixCode is not code-signed yet.",
       "WSL and Git-Bash are detected automatically for terminal tooling.",
     ],
   },
   linux: {
     title: "Install on Linux",
     steps: [
-      "AppImage: chmod +x PixCode.AppImage, then run it (needs FUSE).",
-      ".deb: sudo apt install ./PixCode.deb · .rpm: sudo rpm -i PixCode.rpm or your software center.",
+      "AppImage: chmod +x PixCode-*.AppImage, then run it (needs FUSE).",
+      "Debian / Ubuntu: install with Software or sudo apt install ./PixCode-*.deb.",
+      "Fedora / RHEL: sudo rpm -i PixCode-*.rpm, or use your software center.",
       "A desktop entry and the `pixcode` CLI are added automatically.",
     ],
   },
@@ -135,7 +171,8 @@ export default function Downloads() {
                         <a
                           key={b.label}
                           className={b === card.buttons[0] ? "dl-btn primary" : "dl-btn"}
-                          href={RELEASES_URL}
+                          href={b.href}
+                          download
                           target="_blank"
                           rel="noopener noreferrer"
                         >
@@ -190,12 +227,41 @@ export default function Downloads() {
                 <li>Windows 10 / 11, 64-bit or ARM64.</li>
                 <li>Linux: modern glibc distribution (Ubuntu 22.04+, Fedora 38+, Arch).</li>
               </ul>
+              <h2>Verify your download</h2>
+              <p>
+                Every installer&apos;s SHA-256 is published in{" "}
+                <a href={CHECKSUMS_URL} target="_blank" rel="noopener noreferrer">
+                  SHA256SUMS.txt
+                </a>
+                .
+              </p>
+              <ul>
+                <li>
+                  macOS: <code>shasum -a 256 PixCode-*.dmg</code> and compare with the checksum
+                  file.
+                </li>
+                <li>
+                  Linux: place <code>SHA256SUMS.txt</code> beside the package, then run{" "}
+                  <code>sha256sum -c SHA256SUMS.txt</code>.
+                </li>
+                <li>
+                  Windows: <code>Get-FileHash .\PixCode-*.exe -Algorithm SHA256</code> and compare
+                  the hash.
+                </li>
+              </ul>
+              <p>
+                If a <code>SHA256SUMS.txt.asc</code> signature is published, verify it with{" "}
+                <code>gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt</code>. A valid GPG signature
+                proves the checksum file matches the release, but it does not remove macOS
+                Gatekeeper or Windows SmartScreen warnings.
+              </p>
               <h2>Unsigned builds (Gatekeeper)</h2>
               <p>
-                Public PixCode builds are not code-signed yet. On macOS, Gatekeeper may ask you to
-                confirm the app on first launch — right-click PixCode in Applications and choose
-                Open, or run the <code>xattr</code> command above. Signing is planned for the first
-                public release.
+                Public PixCode builds are not code-signed yet. On macOS, first open with
+                right-click → Open; if blocked, go to System Settings → Privacy &amp; Security →
+                Open Anyway. Linux packages do not need paid signing. Windows may show SmartScreen
+                — choose More info → Run anyway. Signing may be added later through SignPath,
+                Microsoft Trusted Signing, or a purchased certificate.
               </p>
               <h2>Updates</h2>
               <p>

@@ -20,8 +20,8 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
     a: "Your API keys are stored exclusively in your local machine's secure credential storage (Keychain on macOS, Credential Manager on Windows, libsecret on Linux) and in your local configuration. Keys are never sent to PixCode servers. When you run local models via Ollama or LM Studio, your code never leaves your local network.",
   },
   {
-    q: "What are the 20 bundled plugins?",
-    a: "PixCode comes pre-bundled with 20 official plugins: GitHub, GitLab, Node REPL, Skill Creator, Plugin Creator, Android Emulator, iOS Simulator, Design, Canva, Image Search, Documents (DOCX), Presentations (PPTX), Spreadsheets (XLSX), PDF, Computer Use, Browser Use, Visualize, PixCode Sites, PixCode Guide, and Restore Legacy Sessions. You can also connect any Model Context Protocol (MCP) server.",
+    q: "What are the 19 bundled plugins?",
+    a: "PixCode comes pre-bundled with 19 official plugins: GitHub, GitLab, Skill Creator, Plugin Creator, Android Emulator, iOS Simulator, Design, Canva, Image Search, Documents (DOCX), Presentations (PPTX), Spreadsheets (XLSX), PDF, Computer Use, Browser Use, Visualize, PixCode Sites, PixCode Guide, and Restore Legacy Sessions. You can also connect any Model Context Protocol (MCP) server.",
   },
   {
     q: "Which operating systems are supported?",

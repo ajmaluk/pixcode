@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { DOWNLOAD_OPTIONS, OS_LABELS, RELEASES_URL, detectOS } from "../data/site";
+import { DOWNLOAD_OPTIONS, OS_LABELS, detectOS } from "../data/site";
 
 /**
  * Single download button with a chevron dropdown listing every platform.
@@ -82,7 +82,8 @@ export default function HeroDownload() {
           <a
             key={opt.label + opt.ext}
             role="menuitem"
-            href={RELEASES_URL}
+            href={opt.href}
+            download
             target="_blank"
             rel="noopener noreferrer"
           >

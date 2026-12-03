@@ -274,14 +274,10 @@ export interface PixCodePluginInstallData {
 }
 
 /**
- * Market widgets count only user-visible entries.
- *
- * node-repl-host is the runtime host shared by Browser Use and Computer Use: it must remain in the official manifest
- * (Otherwise it will not be discovered, installed, or enabled), but there is no skill, no listing, and it should not appear on the settings page. Taking it into account will make
- * The number of plugins shown is one more than it can list.
- *
- * The criterion is deliberately "this named entry in the official market" rather than "the entry without listing" - the latter will accidentally injure a third party
- * Market: The items in the custom manifest do not need to be listed. They are real and visible plug-ins.
+ * Marketplace counters show only user-visible entries. node-repl-host stays in the official
+ * manifest so Browser Use and Computer Use can discover and enable it, but it has no skill or
+ * listing and must not appear on the settings page. Count by the named official entry rather
+ * than by "has no listing": custom marketplaces may legitimately carry unlisted plugins.
  */
 function countVisibleMarketplacePlugins(
   marketplaceId: string,

@@ -63,6 +63,9 @@ function findDirectiveClosingBrace(
 ): number {
   let quote: DirectiveQuoteState | null = null;
   let escaped = false;
+  // Nested JSON objects (for example quiz questions) must close at the matching brace, not at
+  // the first `}` of an inner object. Arrays do not change the brace depth.
+  let depth = 0;
 
   for (let index = openBraceIndex + 1; index < content.length; index += 1) {
     const character = content[index];
@@ -80,8 +83,11 @@ function findDirectiveClosingBrace(
     const quoteState = getDirectiveQuoteState(character, options);
     if (quoteState) {
       quote = quoteState;
+    } else if (character === "{") {
+      depth += 1;
     } else if (character === "}") {
-      return index;
+      if (depth === 0) return index;
+      depth -= 1;
     }
   }
 

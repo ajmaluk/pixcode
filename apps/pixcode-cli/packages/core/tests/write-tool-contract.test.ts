@@ -9,6 +9,7 @@ import {
   createToolCallId,
   createTurnId,
   modelMessageContentToText,
+  WriteErrorCode,
   type FileSystemLineEndings,
   type FileSystemPort,
   type FileSystemReadTextRangeResult,
@@ -45,6 +46,64 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await rm(tmpDir, { recursive: true, force: true });
+});
+
+describe("Write input validation", () => {
+  const nativeDirectiveAsFileMessage =
+    "Native interactive payloads must be returned as assistant text with the literal ::quiz{...} or ::flashcards{...} directive, not written to a file. Do not call Write or Edit again for this content; emit the directive in your final response.";
+
+  it.each(["quiz", "flashcards"])(
+    "rejects writing a native ::%s directive to any file",
+    (directive) => {
+      expect(
+        writeToolEntry.validateInput?.(
+          {
+            file_path: join(tmpDir, "ai-quiz.json"),
+            content: `  ::${directive}{"kind":"${directive}"}`,
+          },
+          {},
+        ),
+      ).toEqual({
+        result: false,
+        errorCode: WriteErrorCode.NATIVE_DIRECTIVE_AS_FILE,
+        message: nativeDirectiveAsFileMessage,
+      });
+    },
+  );
+
+  it.each(["quiz", "flashcards"])(
+    "rejects writing a bare native %s JSON payload to a file",
+    (kind) => {
+      expect(
+        writeToolEntry.validateInput?.(
+          {
+            file_path: join(tmpDir, "ai-quiz.json"),
+            content: `{\n  "kind": "${kind}",\n  "title": "Saved by mistake"\n}`,
+          },
+          {},
+        ),
+      ).toEqual({
+        result: false,
+        errorCode: WriteErrorCode.NATIVE_DIRECTIVE_AS_FILE,
+        message: nativeDirectiveAsFileMessage,
+      });
+    },
+  );
+
+  it("allows ordinary files", () => {
+    expect(
+      writeToolEntry.validateInput?.(
+        { file_path: join(tmpDir, "index.html"), content: "<!doctype html><html></html>" },
+        {},
+      ),
+    ).toEqual({ result: true });
+    expect(
+      writeToolEntry.validateInput?.(
+        { file_path: join(tmpDir, "data.json"), content: '{"kind":"document","title":"Notes"}' },
+        {},
+      ),
+    ).toEqual({ result: true });
+  });
 });
 
 describe("Write model-result harness", () => {

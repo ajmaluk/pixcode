@@ -6,6 +6,7 @@ export function isPluginStoreVisible(pluginId: string): boolean {
   return pluginId !== RETIRED_STORE_PLUGIN_ID;
 }
 const NODE_REPL_HOST_PLUGIN_ID = `node-repl-host@${PIXCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID}`;
+/** node-repl-host is a runtime dependency shared by Browser Use and Computer Use, not a user-facing plugin. */
 export function isUserFacingPlugin(pluginId: string): boolean {
   return pluginId !== NODE_REPL_HOST_PLUGIN_ID;
 }

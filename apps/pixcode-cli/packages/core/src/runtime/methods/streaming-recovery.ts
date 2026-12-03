@@ -296,8 +296,11 @@ function findStartPlanBusyProviderCode(error: unknown): string | undefined {
 
 function isRetryableStreamRecoveryFailure(error: unknown): boolean {
   for (const record of walkErrorRecords(error)) {
-    if (record.retryable === true) return true;
     const context = asRecord(record.context);
+    // An explicit terminal marker from the adapter (for example a quota 429) must not be
+    // re-promoted by the generic rate-limit code/reason sets below.
+    if (record.retryable === false || context?.retryable === false) return false;
+    if (record.retryable === true) return true;
     if (context?.retryable === true) return true;
     const code = stringValue(record.code) ?? stringValue(context?.code);
     if (code && TRANSIENT_ERROR_CODES.has(code)) return true;

@@ -102,9 +102,13 @@ export function normalizeRemoteConnectionError(
     if (!code && /permission denied|read-only file system/i.test(message))
       code = "remote-permission-denied";
     // Only accept explicit SSH host key verification failures; do not guess identity changes from generic handshake/authentication failures.
+    // ssh2's hostVerifier rejection is reported as "Host denied (verification failed)"; the SSH backend normally
+    // attaches a richer error with an explicit code, so this is only a fail-closed fallback.
     if (
       !code &&
-      /REMOTE HOST IDENTIFICATION HAS CHANGED|host key verification failed/i.test(message)
+      /REMOTE HOST IDENTIFICATION HAS CHANGED|host key verification failed|host denied \(verification failed\)/i.test(
+        message,
+      )
     )
       code = "remote-host-key-changed";
     return {

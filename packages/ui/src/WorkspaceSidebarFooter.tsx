@@ -3,7 +3,12 @@ import { SidebarNativeTooltip, ControlHintTooltip } from "@/ControlHintTooltip.j
 /* oxlint-disable eslint(max-lines) -- footer aggregation account, theme, mode and shortcut menu. */
 import type { Locale, UserInfo } from "@pixcode/shared";
 import { memo, useCallback, useEffect, useState, type ReactNode } from "react";
-import { DesktopCommandIds, LOCALE_NATIVE_NAMES, SUPPORTED_LOCALES } from "@pixcode/shared";
+import {
+  DesktopCommandIds,
+  LOCALE_NATIVE_NAMES,
+  SUPPORTED_UI_LOCALES,
+  normalizeUiLocalePreference,
+} from "@pixcode/shared";
 import {
   TID_LOGIN_MENU_ITEM,
   TID_LOGIN_TRIGGER,
@@ -132,6 +137,7 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
   className?: string;
 }) {
   const { intl } = usePixCodeIntl();
+  const normalizedLocaleMenuValue = normalizeUiLocalePreference(localeMenuValue);
   const platform = usePlatform();
   const openRewards = useOpenRewards();
   const interfaceMode = usePixCodeStore((state) => state.interfaceMode);
@@ -327,14 +333,19 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
                 {intl.formatMessage({ id: "settings.locale" })}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="w-48">
-                <DropdownMenuRadioGroup value={localeMenuValue} onValueChange={onLocaleChange}>
+                <DropdownMenuRadioGroup
+                  value={normalizedLocaleMenuValue}
+                  onValueChange={(value) =>
+                    onLocaleChange(normalizeUiLocalePreference(value as Locale | "system"))
+                  }
+                >
                   <DropdownMenuRadioItem value="system">
                     {intl.formatMessage({
                       id: "sidebar.settings.systemDefault",
                     })}
                   </DropdownMenuRadioItem>
                   {/* The language option displays the original name of each language (LOCALE_NATIVE_NAMES) and is not translated with the interface language. */}
-                  {SUPPORTED_LOCALES.map((locale) => (
+                  {SUPPORTED_UI_LOCALES.map((locale) => (
                     <DropdownMenuRadioItem key={locale} value={locale} lang={locale}>
                       {LOCALE_NATIVE_NAMES[locale]}
                     </DropdownMenuRadioItem>

@@ -4653,29 +4653,39 @@ test("failed plugin host still exits when initialization leaves stdin active", a
 
 test("pixcode plugins enable persists the selected plugin", async () => {
   const ctx = createContext(["plugins", "enable", "ios-dev"]);
+  const plugin = {
+    commandRootCount: 1,
+    dataPath: "/tmp/pixcode/plugins/data/ios-dev@pixcode-plugins-official",
+    enabled: true,
+    id: "ios-dev@pixcode-plugins-official",
+    manifestPath: "/plugins/ios/.pixcode-plugin/plugin.json",
+    marketplace: "pixcode-plugins-official",
+    mcpServerNames: ["ios-simulator"],
+    name: "ios-dev",
+    rootPath: "/plugins/ios",
+    skillCount: 1,
+    skillRootCount: 1,
+    source: "official",
+  };
   const exitCode = await run(ctx, {
     cwd: () => "/workspace/project",
+    listPlugins: (() => ({
+      commandRoots: [],
+      diagnostics: [],
+      mcpServers: {},
+      plugins: [plugin],
+      skillRoots: [],
+    })) as never,
     setPluginEnabled: async (options) => {
       assert.equal(options.enabled, true);
-      assert.equal(options.plugin, "ios-dev");
+      // Bare names are resolved before the mutation so the user-facing guard can reject
+      // runtime-managed seeds; the resolved id is forwarded.
+      assert.equal(options.plugin, "ios-dev@pixcode-plugins-official");
       assert.equal(options.workingDirectory, "/workspace/project");
       return {
         enabled: true,
         path: "/home/test/.pixcode/cli/config.json",
-        plugin: {
-          commandRootCount: 1,
-          dataPath: "/tmp/pixcode/plugins/data/ios-dev@pixcode-plugins-official",
-          enabled: true,
-          id: "ios-dev@pixcode-plugins-official",
-          manifestPath: "/plugins/ios/.pixcode-plugin/plugin.json",
-          marketplace: "pixcode-plugins-official",
-          mcpServerNames: ["ios-simulator"],
-          name: "ios-dev",
-          rootPath: "/plugins/ios",
-          skillCount: 1,
-          skillRootCount: 1,
-          source: "official",
-        },
+        plugin,
       } as never;
     },
   });

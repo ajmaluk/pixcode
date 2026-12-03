@@ -15,16 +15,30 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value != null;
 }
 
-function sanitizeUrl(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim() !== "" ? value : undefined;
+function sanitizeUrl(
+  value: unknown,
+  allowedProtocols: ReadonlySet<string> = new Set(["http:", "https:"]),
+): string | undefined {
+  if (typeof value !== "string" || value.trim() === "") {
+    return undefined;
+  }
+  try {
+    const url = new URL(value.trim());
+    // Validate the scheme without rewriting the configured link (no added trailing slash).
+    return allowedProtocols.has(url.protocol) ? value.trim() : undefined;
+  } catch {
+    return undefined;
+  }
 }
+
+const FEEDBACK_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
 
 export function getFeedbackUrlFromConfig(config: unknown): string | undefined {
   if (!isRecord(config)) {
     return undefined;
   }
 
-  return sanitizeUrl((config as RemoteAppConfigLike).feedback_url);
+  return sanitizeUrl((config as RemoteAppConfigLike).feedback_url, FEEDBACK_PROTOCOLS);
 }
 
 export function getFeedbackApiBaseFromConfig(config: unknown): string | undefined {

@@ -1,7 +1,7 @@
 {
   "name": "node-repl-host",
-  "version": "0.7.1",
-  "description": "Shared node_repl runtime host for PixCode official capabilities. Not user-facing: it carries no skill and appears in no marketplace listing; Browser Use and Computer Use enable it and contribute their own skills, docs and runtime assets.",
+  "version": "0.7.2",
+  "description": "Shared Node.js REPL MCP host. Owns the JavaScript execution surface and the Browser Use and Computer Use domain bridges; those plugins contribute their own skills, docs, and runtime assets.",
   "author": {
     "name": "PixCode"
   },

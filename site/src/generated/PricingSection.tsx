@@ -43,7 +43,7 @@ export default function PricingSection() {
                   <svg viewBox="0 0 24 24">
                     <path d="M20 6L9 17l-5-5" />
                   </svg>{" "}
-                  20 official bundled plugins pre-installed
+                  19 official bundled plugins pre-installed
                 </li>{" "}
                 <li>
                   <svg viewBox="0 0 24 24">

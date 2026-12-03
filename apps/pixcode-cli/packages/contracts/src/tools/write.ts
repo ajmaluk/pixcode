@@ -152,6 +152,7 @@ export const WriteErrorCode = {
   STALE_FILE: 3,
   IS_DIRECTORY: 17,
   NOT_REGULAR_FILE: 18,
+  NATIVE_DIRECTIVE_AS_FILE: 19,
 } as const;
 
 export type WriteErrorCode = (typeof WriteErrorCode)[keyof typeof WriteErrorCode];

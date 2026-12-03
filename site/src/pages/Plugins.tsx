@@ -11,7 +11,7 @@ export default function Plugins() {
           <div className="wrap">
             <div className="sec-head">
               <div className="kicker">Extensibility</div>
-              <h1>20 built-in plugins. Endless agent capabilities.</h1>
+              <h1>19 built-in plugins. Endless agent capabilities.</h1>
               <p className="sec-sub">
                 PixCode bundles 20 production-tested plugins directly inside the application, plus
                 native Model Context Protocol (MCP) server support for unlimited extensibility.

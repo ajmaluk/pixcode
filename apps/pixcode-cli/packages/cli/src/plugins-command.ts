@@ -1,4 +1,5 @@
 import { formatJson } from "@pixcode/core";
+import { isUserFacingPlugin } from "@pixcode/shared";
 import type { GlobalOptions, RunContext } from "@pixcode/shared-types";
 import type { SetPixCodePluginEnabledResult, PixCodePluginInstallData } from "@pixcode/bootstrap";
 import {
@@ -104,10 +105,16 @@ async function runPluginsListCommand(
 ): Promise<number> {
   const base = baseOptions(deps);
   const outcome = await (await resolveDep(deps, "listPlugins"))(base);
-  const installed = outcome.plugins.map((plugin) => formatPluginJson(plugin, outcome.diagnostics));
+  // The CLI is a user-facing surface: runtime seed plugins stay discoverable to the Agent but are
+  // not listed or toggleable here, matching plugins/list and the marketplace count.
+  const visibleOutcome = {
+    ...outcome,
+    plugins: outcome.plugins.filter((plugin) => isUserFacingPlugin(plugin.id)),
+  };
+  const installed = visibleOutcome.plugins.map((plugin) => formatPluginJson(plugin, outcome.diagnostics));
   if (!flags.available) {
     ctx.stdout.write(
-      options.json ? formatJson(installed) : formatHumanPluginList(outcome, options),
+      options.json ? formatJson(installed) : formatHumanPluginList(visibleOutcome, options),
     );
     // The pluginId of the diagnosis of market refresh failure is the market id or is empty, and no entries are returned; the error level cannot be discarded silently.
     const knownIds = new Set(outcome.plugins.map((plugin) => plugin.id));
@@ -132,7 +139,7 @@ async function runPluginsListCommand(
     return 0;
   }
   ctx.stdout.write(
-    `${formatHumanPluginList(outcome, options)}\n${formatHumanAvailableList(overview.availablePlugins)}`,
+    `${formatHumanPluginList(visibleOutcome, options)}\n${formatHumanAvailableList(overview.availablePlugins)}`,
   );
   return 0;
 }
@@ -258,12 +265,18 @@ async function runPluginsSetCommand(
   enabled: boolean,
 ): Promise<number> {
   const scope = resolveScope(flags.scope);
+  const pluginId = await resolveLoadedPluginId(deps, plugin);
+  if (!isUserFacingPlugin(pluginId)) {
+    throw new PluginsUsageError(
+      "This plugin is managed by PixCode for Browser Use and Computer Use and cannot be enabled or disabled.",
+    );
+  }
   const result = await (
     await resolveDep(deps, "setPluginEnabled")
   )({
     ...baseOptions(deps),
     enabled,
-    plugin,
+    plugin: pluginId,
     ...(scope ? { scope } : {}),
   });
   ctx.stdout.write(options.json ? formatPluginSetJson(result) : formatHumanPluginSet(result));
@@ -298,7 +311,7 @@ async function runPluginsDisableCommand(
     error?: string;
   }> = [];
   for (const plugin of (await listPlugins(base)).plugins) {
-    if (!plugin.enabled) continue;
+    if (!plugin.enabled || !isUserFacingPlugin(plugin.id)) continue;
     try {
       entries.push({
         plugin,
@@ -354,6 +367,11 @@ async function runPluginsUninstallCommand(
 ): Promise<number> {
   resolveScope(flags.scope);
   const target = await resolveLoadedPluginId(deps, identifier);
+  if (!isUserFacingPlugin(target)) {
+    throw new PluginsUsageError(
+      "This plugin is managed by PixCode for Browser Use and Computer Use and cannot be uninstalled.",
+    );
+  }
   // Uninstallation is a destructive and complete cleanup: ask for confirmation in the interactive terminal; refuse execution when non-interactive (pipeline/CI) and without --force, and do not uninstall silently.
   if (!options.force) {
     if (!ctx.stdin.isTTY) {

@@ -111,6 +111,71 @@ const TASK_SEARCH_SNIPPET_MAX_CHARS = 140;
 const TASK_SEARCH_SNIPPET_LIMIT = 4;
 const logger = createServiceLogger("task-index-repo");
 
+const TASK_INDEX_MODES = new Set<PixCodeTaskMeta["mode"]>([
+  "default",
+  "yolo",
+  "guarded",
+  "plan",
+  "edit",
+  "acceptEdits",
+  "auto",
+  "dontAsk",
+  "bypassPermissions",
+  "autoEdit",
+  "build",
+]);
+
+function normalizeTaskIndexMode(value: unknown): PixCodeTaskMeta["mode"] {
+  return typeof value === "string" && TASK_INDEX_MODES.has(value as PixCodeTaskMeta["mode"])
+    ? (value as PixCodeTaskMeta["mode"])
+    : "build";
+}
+
+function readNonNegativeTimestamp(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : fallback;
+}
+
+/**
+ * Historical meta_json rows predate the current schema: they may omit identity/title/timestamps
+ * and may carry a mode removed from the enum. Fill only from the row's own columns before
+ * validation; unknown fields still fail closed so a genuinely corrupt row is not accepted.
+ */
+function normalizeLegacyTaskMeta(row: TaskIndexRow, value: unknown): unknown {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return value;
+  }
+  const record = value as Record<string, unknown>;
+  const createdAt = readNonNegativeTimestamp(
+    record["createdAt"],
+    row.cli_created_at ?? row.created_at,
+  );
+  const updatedAt = readNonNegativeTimestamp(
+    record["updatedAt"],
+    row.cli_updated_at ?? row.updated_at ?? createdAt,
+  );
+  return {
+    ...record,
+    taskId:
+      typeof record["taskId"] === "string" && record["taskId"].trim()
+        ? record["taskId"]
+        : row.task_id,
+    traceId:
+      typeof record["traceId"] === "string" && record["traceId"].trim()
+        ? record["traceId"]
+        : `pixcode-${row.task_id}`,
+    title:
+      typeof record["title"] === "string"
+        ? record["title"]
+        : row.title_overridden === 1
+          ? row.title
+          : (row.cli_title ?? ""),
+    workspacePath: row.workspace_path,
+    createdAt,
+    updatedAt,
+    mode: normalizeTaskIndexMode(record["mode"] ?? row.mode),
+  };
+}
+
 function workspaceKey(params: { workspacePath: string; workspaceIdentity?: string }): string {
   return resolveWorkspaceKey(params);
 }
@@ -157,7 +222,9 @@ function rowToMeta(row: TaskIndexRow): PixCodeTaskMeta {
 function readPresentation(row: TaskIndexRow): PixCodeTaskMeta {
   const workspaceIdentity = resolveTaskIndexRowWorkspaceIdentity(row);
   try {
-    const parsed = pixcodeTaskMetaSchema.safeParse(JSON.parse(row.meta_json));
+    const parsed = pixcodeTaskMetaSchema.safeParse(
+      normalizeLegacyTaskMeta(row, JSON.parse(row.meta_json)),
+    );
     if (parsed.success) {
       return {
         ...(parsed.data as PixCodeTaskMeta),

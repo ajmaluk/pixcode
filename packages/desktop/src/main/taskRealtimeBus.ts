@@ -19,6 +19,7 @@ import {
   HostResponseTypes,
   hostResponseMessageSchema,
 } from "@pixcode/shared";
+import { extensionWindowToMainMessageSchema } from "@pixcode/shared/extension-host";
 import { logger as defaultLogger } from "./logger.js";
 
 const STREAM_MIRROR_FLUSH_INTERVAL_MS = 1000;
@@ -28,6 +29,13 @@ const STREAM_MIRROR_MAX_BATCH_BYTES = 512 * 1024;
 const STREAM_MIRROR_TEXT_OP_MAX_CHARS = 128 * 1024;
 const OWNER_COMMAND_TIMEOUT_MS = 30_000;
 const SESSION_MESSAGE_DELIVERY_TIMEOUT_MS = 30_000;
+
+function describeMessageType(message: unknown): string {
+  if (typeof message !== "object" || message === null) return typeof message;
+  const type = (message as { type?: unknown }).type;
+  if (typeof type === "string") return type.slice(0, 80);
+  return type === undefined ? "undefined" : typeof type;
+}
 
 type HostMessageListener = (message: unknown) => void;
 type HostExitListener = () => void;
@@ -231,12 +239,15 @@ export class TaskRealtimeBus {
   }
 
   private handleHostMessage(hostId: string, message: unknown): void {
+    // Extension-host lifecycle messages share this utility-process channel and are owned by
+    // ExtensionHostSupervisor; they are not host-response protocol messages.
+    if (extensionWindowToMainMessageSchema.safeParse(message).success) return;
     const parsed = hostResponseMessageSchema.safeParse(message);
     if (!parsed.success) {
-      this.logger.warn(
-        "[task-realtime] invalid host response message:",
-        formatZodError(parsed.error),
-      );
+      this.logger.warn("[task-realtime] invalid host response message:", {
+        receivedType: describeMessageType(message),
+        error: formatZodError(parsed.error),
+      });
       return;
     }
 

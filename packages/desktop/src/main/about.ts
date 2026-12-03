@@ -239,7 +239,9 @@ export async function showAboutDialog(
 ): Promise<MessageBoxReturnValue> {
   const { app, BrowserWindow } = await import("electron");
   const snapshot = createAboutSnapshot({
-    appVersion: app.getVersion(),
+    // app.getVersion() returns the Electron shell version in an unpackaged dev build; use the
+    // product version injected at build time so About never shows the shell version.
+    appVersion: PIXCODE_VERSION || app.getVersion(),
     buildMetadata: readBuildMetadata(),
   });
   const aboutMessages = getAboutMessages(locale);

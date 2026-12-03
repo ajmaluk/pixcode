@@ -1,8 +1,8 @@
 {
   "name": "@pixcode/visualize-plugin",
-  "version": "0.1.2",
+  "version": "0.1.22",
   "private": true,
-  "description": "PixCode Gen UI authoring skill and examples",
+  "description": "PixCode interactive quiz, flashcard, structure visual, and Gen UI authoring skill",
   "license": "Apache-2.0",
   "type": "module"
 }

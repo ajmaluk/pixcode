@@ -2,7 +2,7 @@
 
 ## Product rules
 
-- The Node distribution is named `pixcode`, with executable `bin/pixcode.mjs` and installed command `pixcode` (the installer also creates a legacy `pixcode` alias).
+- The Node distribution is named `pixcode`, with executable `bin/pixcode.mjs` and installed command `pixcode`.
 - `pixcode` starts the existing terminal UI. All arguments except a leading `--web` are forwarded unchanged to the existing CLI (including `tui`, prompt, login, resume and internal protocol commands).
 - `pixcode --web` starts the existing local HTTP/WebSocket server with bundled Web assets and Agent. Existing Web flags remain available: `--workspace`, `--host`, `--port`, `--open`, `--no-open`, `--token`, `--no-token`.
 - Only a leading `--web` selects Web mode; a prompt value containing `--web` must remain CLI input. CLI parsing, locale, permissions and sessions keep their existing owner.
@@ -40,10 +40,10 @@ sequenceDiagram
 
 - Build with `pnpm build:pixcode`; output is `dist/pixcode/releases/<version>/pixcode-<version>.tar.gz`, plus checksum, `latest.json` and `install.sh`.
 - Node remains required, at the version pinned in `mise.toml`. The archive includes TUI assets for macOS, Linux and Windows (arm64/x64); native functionality must be verified per platform rather than inferred from asset presence.
-- The archive (and `pnpm build:lite`) ships one shared `node-pty` JS tree for every platform, so `@lydell/node-pty-*` prebuilds may only fill platforms the official `node-pty` package does not ship. They must never overwrite the official darwin/win32 prebuilds, because the platform packages are a different version (resize takes 5 arguments, the official JS passes 3). Linux has no official prebuild, so Linux terminal resize in this shared tree still pairs mismatched JS and native; this is a known limit until the shared `node-pty` version changes.
+- The archive ships one shared `node-pty` JS tree for every platform, so `@lydell/node-pty-*` prebuilds may only fill platforms the official `node-pty` package does not ship. They must never overwrite the official darwin/win32 prebuilds, because the platform packages are a different version (resize takes 5 arguments, the official JS passes 3). Linux has no official prebuild, so Linux terminal resize in this shared tree still pairs mismatched JS and native; this is a known limit until the shared `node-pty` version changes.
 - Build download URL: `--base-url` overrides `PIXCODE_DIST_BASE_URL`; environment overrides `.env.local`, which overrides `.env`. Missing URL fails before building. Installer `PIXCODE_DIST_BASE_URL` overrides its embedded default.
-- Installer `PIXCODE_DIST_HOME` overrides `~/.pixcode/runtime`; `PIXCODE_DIST_BIN_DIR` overrides `~/.local/bin`. These release-only variables do not change CLI/session data directories. Installation writes the `pixcode` launcher (plus a legacy `pixcode` alias) and preserves existing user data.
-- `pnpm build:pixcode` coexists with the existing `pnpm build:lite` (`scripts/build-pixcode-lite.mjs`), which internal CI and release flows may still use; the two commands produce separate outputs (`dist/pixcode` and `dist/pixcode-lite`) and neither changes the other. Do not automatically delete old Lite installations. Retiring Lite requires confirming that no internal pipeline still depends on it.
+- Installer `PIXCODE_DIST_HOME` overrides `~/.pixcode/runtime`; `PIXCODE_DIST_BIN_DIR` overrides `~/.local/bin`. These release-only variables do not change CLI/session data directories. Installation writes the `pixcode` launcher and preserves existing user data.
+- `pnpm build:pixcode` is the only supported distribution build; the retired Lite command and `dist/pixcode-lite` output are not provided.
 
 ## Acceptance and validation
 
@@ -67,6 +67,6 @@ sequenceDiagram
 
 - `node --test scripts/pixcode-distribution.test.mjs`: 5 process/installer tests passed.
 - `pnpm build:pixcode --base-url http://downloads.example.invalid/pixcode/`: CLI, server and Web builds passed; assembly first failed because `@pixcode/shared` has no build script and its `dist/` only exists after root `pnpm typecheck` (`tsc -b` emit). After `pnpm typecheck`, assembly with `--skip-build` passed. Running `pnpm typecheck` after the server build overwrites `packages/server/dist/entry-http.js` with the unbundled `tsc` output, so rebuild the server before assembling.
-- The server HTTP bundle inlined `yauzl` and crashed on load (`Dynamic require of "fs" is not supported`); `yauzl` is now external and declared by `@pixcode/server`, and both this distribution and `build:lite` copy it.
+- The server HTTP bundle inlined `yauzl` and crashed on load (`Dynamic require of "fs" is not supported`); `yauzl` is now external and declared by `@pixcode/server`, and this distribution copies it.
 - `node scripts/pixcode-distribution-smoke.mjs dist/pixcode/releases/3.14.3/pixcode-3.14.3.tar.gz`: passed on macOS arm64, Node 24.14.0 (native TUI import, initialized render, keyboard exit, Web HTML, server-info, workspace, WebSocket, shutdown). The TUI readiness check now strips terminal control sequences because the renderer interleaves them between characters.
 - Linux, Windows and macOS x64 execution were not tested.

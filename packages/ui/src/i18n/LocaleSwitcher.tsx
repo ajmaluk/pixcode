@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { SUPPORTED_LOCALES, type Locale } from "@pixcode/shared";
+import { SUPPORTED_UI_LOCALES, type Locale } from "@pixcode/shared";
 import { TID_LOCALE_TOGGLE } from "@pixcode/shared/test-ids";
 import { usePixCodeIntl } from "./IntlProvider.js";
 
@@ -13,16 +13,19 @@ const LOCALE_LABELS: Record<Locale, string> = {
 };
 
 /**
- * Language switching button - click to cycle through the languages ​​in the SUPPORTED_LOCALES sequence
+ * Language switching button - click to cycle through the languages this build can render.
  */
 export function LocaleSwitcher() {
   const { intl, locale, setLocale } = usePixCodeIntl();
 
   const cycleLocale = useCallback(() => {
-    const idx = SUPPORTED_LOCALES.indexOf(locale);
-    const next = SUPPORTED_LOCALES[(idx + 1) % SUPPORTED_LOCALES.length] ?? SUPPORTED_LOCALES[0];
-    setLocale(next);
+    const locales = SUPPORTED_UI_LOCALES as readonly Locale[];
+    const idx = locales.indexOf(locale);
+    const next = locales[(idx + 1) % locales.length] ?? locales[0];
+    if (next) setLocale(next);
   }, [locale, setLocale]);
+
+  if (SUPPORTED_UI_LOCALES.length <= 1) return null;
 
   return (
     <button

@@ -223,7 +223,7 @@ Budget strategy:
 
 - P0: Default 1% context window or 8k chars fallback.
 - The maximum size of a single description is 250 chars.
-- When the budget exceeds the limit, first truncate the description, then downgrade it to names-only, and record diagnostic/log.
+- When the full format exceeds the limit, retry with progressively shorter descriptions (160, 120, then 80 characters) before downgrading to names-only. Descriptions are routing metadata: the compact tier must preserve enough intent for the model to match a quiz, flashcard, lesson, or visualization request. Never jump directly from full descriptions to names-only while a compact tier fits. Record a diagnostic/log when a tier is used.
 - P1: Introduce root alias (replace skill root absolute path with short alias) to reduce the cost of long absolute path.
 
 ## `Skill` Tool

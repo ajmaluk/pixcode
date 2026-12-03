@@ -37,6 +37,26 @@ import { isModelStreamIdleTimeoutError } from "./stream-idle-timeout.js";
 import { RuntimeHeadersRefreshError } from "./runner-runtime-headers.js";
 
 const PROVIDER_BUSINESS_ERROR_WRAPPER_CODE = "PROVIDER_BUSINESS_ERROR";
+// Message-only quota 429s (no provider code/type) must terminate instead of entering the generic
+// retry budget. Retry-After still wins because a short reset window is retryable.
+const QUOTA_EXHAUSTED_MESSAGE_PATTERN =
+  /(?:insufficient[_ ]quota|quota (?:has been |is )?(?:exhausted|exceeded)|credit balance (?:is )?(?:exhausted|too low)|out of credits|billing (?:details|issue|required)|payment required)/iu;
+
+function readFailureText(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  const body = getApiCallResponseBody(error);
+  let bodyText = "";
+  if (typeof body === "string") {
+    bodyText = body.slice(0, 4_000);
+  } else if (body !== undefined) {
+    try {
+      bodyText = JSON.stringify(body).slice(0, 4_000);
+    } catch {
+      bodyText = "";
+    }
+  }
+  return `${message}\n${bodyText}`;
+}
 
 export interface ClassifiedModelFailure {
   code: ModelErrorCodeType;
@@ -191,6 +211,21 @@ export function classifyModelFailure(
       retryReason: ModelRetryReasonValue.Timeout,
       retryable: true,
       retryAfterMs,
+      statusCode,
+    };
+  }
+
+  if (
+    statusCode === 429 &&
+    retryAfterMs === undefined &&
+    QUOTA_EXHAUSTED_MESSAGE_PATTERN.test(readFailureText(unwrapped))
+  ) {
+    return {
+      code: ModelErrorCode.ModelRateLimited,
+      message: "Provider quota is exhausted. Check the provider plan and billing details.",
+      reason: ModelFailureReasonValue.RateLimited,
+      retryReason: ModelRetryReasonValue.RateLimited,
+      retryable: false,
       statusCode,
     };
   }

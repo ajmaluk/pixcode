@@ -31,7 +31,7 @@ export default function DocsContent() {
         <h2>Bundled plugins &amp; integrations</h2>{" "}
         <p>
           {" "}
-          PixCode ships 20 official plugins ready to enable or connect from{" "}
+          PixCode ships 19 official plugins ready to enable or connect from{" "}
           <strong>Settings → Plugins</strong> —{" "}
           <a href="/plugins">browse the full plugin catalog</a>:{" "}
         </p>{" "}

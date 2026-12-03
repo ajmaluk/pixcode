@@ -8,4 +8,4 @@ Generate interactive charts, diagrams, timelines, and exploratory data views dir
 
 ## Usage
 
-Enable **Visualize** in **Settings → Plugins**, then ask the agent to visualize data, build an interactive chart, or explain a concept visually.
+Enable **Visualize** in **Settings → Plugins**, then ask the agent to quiz you, build a flashcard deck, explain an algorithm step by step, visualize data, or build an interactive chart.

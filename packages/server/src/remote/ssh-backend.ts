@@ -49,6 +49,8 @@ export interface SSHBackendOptions {
   privateKeyPassphrase?: string;
   password?: string;
   agent?: string;
+  /** App-data file that owns known host key fingerprints; required so verification cannot be skipped. */
+  knownHostKeysFilePath: string;
 }
 
 type SSHUploadFailureKind = "sftp-session" | "sftp-write" | "local-read" | "aborted";
@@ -104,6 +106,8 @@ export class SSHBackend implements IRemoteBackend {
   private disconnectReported = false;
   /** Whether keyboard-interactive prompts explicitly requested an OTP in this attempt; cleared before each connect and used only to classify auth failures. */
   private additionalVerificationPrompted = false;
+  /** Host-key rejection reason remembered for the current attempt; ssh2 only reports a generic handshake error. */
+  private hostKeyVerificationFailure: Error | undefined;
   /** Failure exit for in-flight connection attempts; dispose uses this so awaiting ensureConnected settles immediately. */
   private failPendingConnect: ((error: Error) => void) | undefined;
   private readonly disconnectEmitter = new Emitter<RemoteDisconnectEvent>();
@@ -119,6 +123,7 @@ export class SSHBackend implements IRemoteBackend {
     const normalizedError = normalizeSSHConnectError(error, {
       established: this.connected,
       additionalVerificationPrompted: this.additionalVerificationPrompted,
+      hostKeyVerificationFailure: this.hostKeyVerificationFailure,
     });
     // If the underlying connection jitters after ready, ssh2 still emits "error".
     // Without a permanent listener, Node throws it as an uncaught exception and crashes the host process.
@@ -148,6 +153,10 @@ export class SSHBackend implements IRemoteBackend {
       passphrase: options.privateKeyPassphrase,
       password: options.password,
       agent: options.agent,
+      knownHostKeysFilePath: options.knownHostKeysFilePath,
+      onHostKeyVerificationFailure: (error) => {
+        this.hostKeyVerificationFailure = error;
+      },
     });
     if (resolvePixCodeRuntimeEnv(process.env) === "development") {
       this.config.debug = (message: string) => {
@@ -197,6 +206,7 @@ export class SSHBackend implements IRemoteBackend {
         this.connected = true;
         this.hasEverConnected = true;
         this.disconnectReported = false;
+        this.hostKeyVerificationFailure = undefined;
         resolve();
       };
       const handleConnectError = (error: unknown) => {
@@ -204,6 +214,7 @@ export class SSHBackend implements IRemoteBackend {
         reject(
           normalizeSSHConnectError(error, {
             additionalVerificationPrompted: this.additionalVerificationPrompted,
+            hostKeyVerificationFailure: this.hostKeyVerificationFailure,
           }),
         );
       };
@@ -216,6 +227,7 @@ export class SSHBackend implements IRemoteBackend {
       this.client.once("ready", handleReady);
       this.client.once("error", handleConnectError);
       this.additionalVerificationPrompted = false;
+      this.hostKeyVerificationFailure = undefined;
       this.client.connect(this.config);
     });
   }

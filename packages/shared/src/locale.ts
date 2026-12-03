@@ -18,6 +18,29 @@ export function isLocalePreference(value: unknown): value is LocalePreference {
 }
 
 /**
+ * Languages this build can actually render. The English-only distribution ships English copy in
+ * every locale table, so offering another language only produces mixed chrome/date output.
+ */
+export const SUPPORTED_UI_LOCALES = ["en-US"] as const satisfies readonly Locale[];
+export type SupportedUiLocale = (typeof SUPPORTED_UI_LOCALES)[number];
+
+export function isSupportedUiLocale(value: unknown): value is SupportedUiLocale {
+  return value === "en-US";
+}
+
+/** Normalize any legacy/system locale at the rendering boundary. */
+export function normalizeUiLocale(_locale: Locale | null | undefined): SupportedUiLocale {
+  return "en-US";
+}
+
+/** Keep an explicit "system" preference, but never expose a language this build cannot render. */
+export function normalizeUiLocalePreference(
+  preference: LocalePreference | null | undefined,
+): "system" | SupportedUiLocale {
+  return preference === "system" ? "system" : "en-US";
+}
+
+/**
  * Maps OS/browser language tags (such as `navigator.language`, `app.getLocale()`, `Intl` locale) to supported UI locales.
  * "Follow system" routes through here: `zh*` -> `zh-CN`, `ja*` -> `ja-JP`, `ru*` -> `ru-RU`, `ko*` -> `ko-KR`, everything else and empty -> `en-US`.
  * Previously each call site wrote `startsWith("zh") ? "zh-CN" : "en-US"`, which made adding locales error-prone.
@@ -100,14 +123,19 @@ export function toPersistedSettingsLocaleFields(settings: {
   localePreference?: LocalePreference;
 }): Pick<PersistedSettingsLocaleFields, "locale" | "uiLocale"> &
   Partial<Pick<PersistedSettingsLocaleFields, "localePreference" | "uiLocalePreference">> {
+  const uiLocale = normalizeUiLocale(settings.locale);
+  const uiLocalePreference =
+    settings.localePreference === undefined
+      ? undefined
+      : normalizeUiLocalePreference(settings.localePreference);
   return {
-    locale: toZhOrEnLocale(settings.locale),
-    uiLocale: settings.locale,
-    ...(settings.localePreference === undefined
+    locale: toZhOrEnLocale(uiLocale),
+    uiLocale,
+    ...(uiLocalePreference === undefined
       ? {}
       : {
-          localePreference: toLegacyPersistedLocalePreference(settings.localePreference),
-          uiLocalePreference: settings.localePreference,
+          localePreference: toLegacyPersistedLocalePreference(uiLocalePreference),
+          uiLocalePreference,
         }),
   };
 }
@@ -123,22 +151,21 @@ export function toPersistedSettingsLocaleFields(settings: {
 export function resolvePersistedUiLocale(raw: Record<string, unknown>): unknown {
   const { uiLocale, locale } = raw;
   if (isLocale(uiLocale) && (locale === undefined || toZhOrEnLocale(uiLocale) === locale)) {
-    return uiLocale;
+    return normalizeUiLocale(uiLocale);
   }
-  return locale;
+  return isLocale(locale) ? normalizeUiLocale(locale) : locale;
 }
 
 /** Same as `resolvePersistedUiLocale`, applied to `localePreference` / `uiLocalePreference`. */
 export function resolvePersistedUiLocalePreference(raw: Record<string, unknown>): unknown {
   const { uiLocalePreference, localePreference } = raw;
-  if (
+  const resolved =
     isLocalePreference(uiLocalePreference) &&
     (localePreference === undefined ||
       toLegacyPersistedLocalePreference(uiLocalePreference) === localePreference)
-  ) {
-    return uiLocalePreference;
-  }
-  return localePreference;
+      ? uiLocalePreference
+      : localePreference;
+  return isLocalePreference(resolved) ? normalizeUiLocalePreference(resolved) : resolved;
 }
 
 /** Whether legacy fields store a value unrecognized by older versions (should migrate to disk soon, otherwise downgrade resets all settings). */

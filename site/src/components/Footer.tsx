@@ -5,7 +5,7 @@ import { BrandLink } from "./Brand";
 const PRODUCT_LINKS = [
   { label: "Downloads", to: "/downloads" },
   { label: "Why PixCode", to: "/#why" },
-  { label: "Plugins (20)", to: "/plugins" },
+  { label: "Plugins (19)", to: "/plugins" },
   { label: "Features", to: "/#features" },
   { label: "Models & BYOK", to: "/models" },
   { label: "Pricing", to: "/pricing" },

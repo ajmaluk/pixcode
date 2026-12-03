@@ -1,5 +1,11 @@
 # Interface Language (UI Locales)
 
+> English-only distribution note (2026-12): this build renders English only.
+> `SUPPORTED_UI_LOCALES` in `packages/shared/src/locale.ts` is the selectable set and currently
+> contains only `en-US`. `normalizeUiLocale` / `normalizeUiLocalePreference` map saved or system
+> values to that boundary. `SUPPORTED_LOCALES` remains the legacy parse set for downgrade
+> compatibility and for the persistence table below; it is not the selector set.
+
 ## Supported language
 
 | Locale  | This name (menu display) | Documentary                             |

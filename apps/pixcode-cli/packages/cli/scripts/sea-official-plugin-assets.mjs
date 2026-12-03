@@ -64,7 +64,7 @@ export const officialSeaPlugins = [
       "skills/visualize/assets/standalone-shell.js",
     ],
     rootPath: join("packages", "visualize-plugin"),
-    version: "0.1.2",
+    version: "0.1.22",
   },
   {
     // node_repl host: a runtime product shared by Browser Use and Computer Use. It is not a user-oriented plug-in.
@@ -75,7 +75,7 @@ export const officialSeaPlugins = [
     requiresRuntime: true,
     requiredRuntimePaths: ["dist/mcp/server.js"],
     rootPath: join("packages", "node-repl-host"),
-    version: "0.7.1",
+    version: "0.7.2",
   },
   {
     marketplace: "pixcode-plugins-official",

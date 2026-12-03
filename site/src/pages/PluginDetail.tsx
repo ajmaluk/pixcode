@@ -1,7 +1,7 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import Seo from "../components/Seo";
 import { PLUGINS } from "../data/plugins";
-import { pluginMeta, ROUTES, RELEASES_URL } from "../data/site";
+import { pluginMeta, ROUTES } from "../data/site";
 
 export default function PluginDetail() {
   const { slug } = useParams();
@@ -80,14 +80,14 @@ export default function PluginDetail() {
               ← {prev.name}
             </Link>
             <Link className="back-link" to="/plugins">
-              ← All 20 plugins
+              ← All 19 plugins
             </Link>
             <Link className="back-link" to={`/plugins/${next.slug}`}>
               {next.name} →
             </Link>
-            <a className="back-link" href={RELEASES_URL} target="_blank" rel="noopener noreferrer">
+            <Link className="back-link" to="/downloads">
               Download PixCode →
-            </a>
+            </Link>
           </div>
         </div>
       </main>

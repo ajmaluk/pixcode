@@ -6,6 +6,7 @@ import {
   formatZodError,
   hostResponseMessageSchema,
 } from "@pixcode/shared";
+import { extensionWindowToMainMessageSchema } from "@pixcode/shared/extension-host";
 import type { BroadcastMessage } from "@pixcode/services";
 import { logger } from "./logger.js";
 
@@ -37,6 +38,13 @@ function createClaimToken(windowId: number, requestId: string): string {
   return `${windowId}:${requestId}:${claimTokenSequence}`;
 }
 
+function describeMessageType(message: unknown): string {
+  if (typeof message !== "object" || message === null) return typeof message;
+  const type = (message as { type?: unknown }).type;
+  if (typeof type === "string") return type.slice(0, 80);
+  return type === undefined ? "undefined" : typeof type;
+}
+
 export class BroadcastHub {
   onMobilePushRun: ((payload: unknown) => void) | undefined;
   onMobilePushEvent: ((payload: unknown) => void) | undefined;
@@ -54,9 +62,15 @@ export class BroadcastHub {
     this.processes.set(windowId, child);
 
     child.on("message", (msg: unknown) => {
+      // Extension-host lifecycle messages share this utility-process channel and are owned by
+      // ExtensionHostSupervisor; they are not host-response protocol messages.
+      if (extensionWindowToMainMessageSchema.safeParse(msg).success) return;
       const result = hostResponseMessageSchema.safeParse(msg);
       if (!result.success) {
-        logger.warn("[BroadcastHub] invalid host response message:", formatZodError(result.error));
+        logger.warn("[BroadcastHub] invalid host response message:", {
+          receivedType: describeMessageType(msg),
+          error: formatZodError(result.error),
+        });
         return;
       }
       if (result.data.type === HostResponseTypes.Broadcast) {
