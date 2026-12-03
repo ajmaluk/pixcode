@@ -123,6 +123,7 @@ jobs:
         run: pnpm --filter "@pixcode/cli^..." build
       - name: Verify Agent CLI
         run: |
+          pnpm --filter @pixcode/cli build
           pnpm --filter @pixcode/cli typecheck
           pnpm --filter @pixcode/cli lint
           pnpm --filter @pixcode/cli test
