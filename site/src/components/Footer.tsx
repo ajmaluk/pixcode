@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { GITHUB_URL, CONTACT_EMAIL } from "../data/site";
+import { GITHUB_URL, CONTACT_EMAIL, RELEASE_TAG } from "../data/site";
 import { BrandLink } from "./Brand";
 
 const PRODUCT_LINKS = [
@@ -16,7 +16,7 @@ const PRODUCT_LINKS = [
 const COMMUNITY_LINKS = [
   { label: "GitHub Repository", href: GITHUB_URL },
   { label: "Report Issue", href: GITHUB_URL + "/issues" },
-  { label: "Release Notes", href: GITHUB_URL + "/releases" },
+  { label: "Release Notes", href: `${GITHUB_URL}/releases/tag/${RELEASE_TAG}` },
   { label: "UTHAKKAN Website", href: "https://uthakkan.in" },
 ];
 

@@ -110,30 +110,35 @@ export const DOWNLOAD_OPTIONS = [
     os: "mac",
     label: "macOS — Apple Silicon",
     ext: ".dmg · arm64",
+    arch: "arm64",
     href: releaseAssetUrl("mac-arm64.dmg"),
   },
   {
     os: "mac",
     label: "macOS — Intel",
     ext: ".dmg · x64",
+    arch: "x64",
     href: releaseAssetUrl("mac-x64.dmg"),
   },
   {
     os: "windows",
     label: "Windows",
     ext: ".exe · x64",
+    arch: "x64",
     href: releaseAssetUrl("win-x64.exe"),
   },
   {
     os: "windows",
     label: "Windows",
     ext: ".exe · ARM64",
+    arch: "arm64",
     href: releaseAssetUrl("win-arm64.exe"),
   },
   {
     os: "linux",
     label: "Linux — AppImage",
     ext: ".AppImage · x64",
+    arch: "x64",
     href: releaseAssetUrl("linux-x86_64.AppImage"),
   },
 ] as const;
@@ -151,6 +156,38 @@ export function detectOS(): DetectedOS {
   if (p.includes("mac") || /macintosh|mac os x/.test(ua)) return "mac";
   if (p.includes("win") || /windows/.test(ua)) return "windows";
   if (p.includes("linux") || /linux/.test(ua)) return "linux";
+  return null;
+}
+
+export type DetectedArch = "arm64" | "x64" | null;
+
+/**
+ * Chromium exposes the CPU architecture through userAgentData; Safari does not, and its
+ * `MacIntel` platform string is identical on Apple Silicon and Intel. Return null there rather
+ * than marking the wrong installer as detected.
+ */
+export async function detectArchitecture(): Promise<DetectedArch> {
+  if (typeof navigator === "undefined") return null;
+  const nav = navigator as Navigator & {
+    userAgentData?: {
+      getHighEntropyValues?: (
+        hints: string[],
+      ) => Promise<{ architecture?: string; platform?: string }>;
+    };
+    platform?: string;
+  };
+  try {
+    const values = await nav.userAgentData?.getHighEntropyValues?.(["architecture", "platform"]);
+    if (values?.architecture === "arm") return "arm64";
+    if (values?.architecture === "x86") return "x64";
+    if (values?.platform === "macOS") return null;
+  } catch {
+    // Client hints are optional; fall through to the UA/platform checks.
+  }
+  const ua = navigator.userAgent;
+  if (/\b(?:arm64|aarch64)\b/iu.test(ua)) return "arm64";
+  if (/\b(?:x86_64|x64|win64|wow64)\b/iu.test(ua)) return "x64";
+  if (nav.platform === "Win32" || nav.platform === "Linux x86_64") return "x64";
   return null;
 }
 

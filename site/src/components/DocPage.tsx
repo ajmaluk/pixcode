@@ -12,7 +12,7 @@ export function Docs() {
   return (
     <>
       <Seo meta={ROUTES["/docs"]} canonicalPath="/docs" />
-      <main id="main">
+      <main id="main" className="doc-page">
         <DocsContent />
       </main>
     </>
@@ -23,7 +23,7 @@ export function Terms() {
   return (
     <>
       <Seo meta={ROUTES["/terms"]} canonicalPath="/terms" />
-      <main id="main">
+      <main id="main" className="doc-page">
         <TermsContent />
       </main>
     </>
@@ -34,7 +34,7 @@ export function Privacy() {
   return (
     <>
       <Seo meta={ROUTES["/privacy"]} canonicalPath="/privacy" />
-      <main id="main">
+      <main id="main" className="doc-page">
         <PrivacyContent />
       </main>
     </>

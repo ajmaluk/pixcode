@@ -1309,6 +1309,10 @@ button.app-task {
 section.block {
   padding: 108px 0 0;
 }
+/* Inner pages have no hero; avoid a full hero-sized gap above their first section. */
+main#main > section.block:first-child {
+  padding-top: 48px;
+}
 .sec-head {
   max-width: 680px;
 }
@@ -2779,6 +2783,16 @@ footer.site nav a:hover {
   .plugin-grid {
     grid-template-columns: 1fr;
   }
+  main#main > section.block:first-child {
+    padding-top: 32px;
+  }
+  .fineprint span.sep {
+    width: 0;
+    overflow: hidden;
+  }
+  .fineprint {
+    gap: 4px 12px;
+  }
   .detail-hero {
     flex-direction: column;
     align-items: flex-start;
@@ -2836,6 +2850,16 @@ main {
   margin: 14px 0 0;
   font-size: 14.5px;
   font-family: var(--mono);
+}
+.doc-page .wrap {
+  max-width: 860px;
+}
+.doc-page h1 {
+  margin-left: 0;
+  margin-right: 0;
+}
+.doc-page h2 {
+  margin-top: 44px;
 }
 p,
 li {

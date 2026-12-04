@@ -10,9 +10,10 @@ export default function DocsContent() {
         <p>
           {" "}
           Download the installer for your platform from the{" "}
-          <a href="/#downloads">downloads section</a>. On macOS the build is unsigned for now, so
-          confirm the app on first launch, or run{" "}
-          <code>sudo xattr -rd com.apple.quarantine /Applications/PixCode.app</code>.{" "}
+          <a href="/downloads">downloads page</a>. On macOS, first open with right-click → Open;
+          if blocked, go to System Settings → Privacy &amp; Security → Open Anyway. On Windows, if
+          SmartScreen appears, choose More info → Run anyway; PixCode is not code-signed yet. On
+          Linux, run <code>chmod +x PixCode-*.AppImage</code> before opening the AppImage.{" "}
         </p>{" "}
         <h2>Connect a model</h2>{" "}
         <p>
@@ -47,8 +48,8 @@ export default function DocsContent() {
           <li>
             {" "}
             <strong>Automation &amp; Apps</strong>: <code>Browser Use</code> (built-in browser),{" "}
-            <code>Computer Use</code>, <code>Android Emulator</code>, <code>iOS Simulator</code>,
-            and <code>Node REPL Host</code>.{" "}
+            <code>Computer Use</code>, <code>Android Emulator</code>, and{" "}
+            <code>iOS Simulator</code>.{" "}
           </li>{" "}
           <li>
             {" "}

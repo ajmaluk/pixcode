@@ -7,18 +7,7 @@ export default function Pricing() {
     <>
       <Seo meta={ROUTES["/pricing"]} canonicalPath="/pricing" />
       <main id="main">
-        <section className="block">
-          <div className="wrap">
-            <h1
-              className="lede"
-              style={{ textAlign: "center", maxWidth: "760px", marginTop: "48px" }}
-            >
-              PixCode is free to use with your own API key — free for all time. Future PixCode
-              provider models may be free or paid.
-            </h1>
-          </div>
-        </section>
-        <PricingSection />
+        <PricingSection headingLevel="h1" />
         <section className="block">
           <div className="wrap">
             <div className="sec-head">

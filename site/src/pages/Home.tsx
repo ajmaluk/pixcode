@@ -4,6 +4,7 @@ import AppMock from "../components/AppMock";
 import HeroDownload from "../components/HeroDownload";
 import { FaqList, FinalCta } from "../components/FaqList";
 import GitHubStats from "../components/GitHubStats";
+import { RELEASE_TAG } from "../data/site";
 import { PluginCard } from "../components/PluginGrid";
 import WhySection from "../generated/WhySection";
 import FeaturesSection from "../generated/FeaturesSection";
@@ -80,9 +81,9 @@ export default function Home() {
               <HeroDownload />
             </div>
             <p className="fineprint">
-              <span>First public release preparing</span>
-              <span className="sep">·</span>macOS 13+ · Windows · Linux
-              <span className="sep">·</span>free for all time with your own API key
+              <span>{RELEASE_TAG} available now</span>
+              <span className="sep">·</span>{" "}macOS 13+ · Windows · Linux
+              <span className="sep">·</span>{" "}free for all time with your own API key
             </p>
             <div className="mock-wrap">
               <AppMock />
@@ -100,7 +101,7 @@ export default function Home() {
               <div className="kicker">Extensibility</div>
               <h2>19 built-in plugins. Endless agent capabilities.</h2>
               <p className="sec-sub">
-                PixCode bundles 20 production-tested plugins directly inside the application, plus
+                PixCode bundles 19 production-tested plugins directly inside the application, plus
                 native Model Context Protocol (MCP) server support for unlimited extensibility.
                 Click any plugin to see what it does, example prompts, and requirements.
               </p>

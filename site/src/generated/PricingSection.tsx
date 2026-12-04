@@ -1,6 +1,11 @@
 /* Auto-converted from the legacy static site. legacy index.html #pricing
  * Keep class names in sync with src/styles/global.css. */
-export default function PricingSection() {
+export default function PricingSection({
+  headingLevel = "h2",
+}: {
+  headingLevel?: "h1" | "h2";
+}) {
+  const Heading = headingLevel;
   return (
     <>
       <section className="block">
@@ -10,7 +15,7 @@ export default function PricingSection() {
           <div className="sec-head">
             {" "}
             <div className="kicker">Pricing</div>{" "}
-            <h2>Free to use with your own API key — free for all time.</h2>{" "}
+            <Heading>Free to use with your own API key — free for all time.</Heading>{" "}
             <p className="sec-sub">
               {" "}
               PixCode ships with no default model provider: you connect your own keys (or local

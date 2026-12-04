@@ -33,7 +33,7 @@ const CARDS = [
   {
     os: "windows" as const,
     name: "Windows",
-    sub: "Windows 10 / 11 (64-bit)",
+    sub: "Windows 10 / 11 (x64 or ARM64)",
     desc: "Executable setup with native Windows PTY and WSL support.",
     badge: "Recommended for you",
     buttons: [
@@ -52,7 +52,7 @@ const CARDS = [
   {
     os: "linux" as const,
     name: "Linux",
-    sub: "Ubuntu, Fedora, Arch & more",
+    sub: "Ubuntu, Fedora, Arch & more · x64",
     desc: "Universal Linux distribution packages for desktop and headless servers.",
     badge: "Recommended for you",
     buttons: [

@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { DOWNLOAD_OPTIONS, OS_LABELS, detectOS } from "../data/site";
+import {
+  DOWNLOAD_OPTIONS,
+  OS_LABELS,
+  detectArchitecture,
+  detectOS,
+  type DetectedArch,
+} from "../data/site";
 
 /**
  * Single download button with a chevron dropdown listing every platform.
@@ -8,10 +14,20 @@ import { DOWNLOAD_OPTIONS, OS_LABELS, detectOS } from "../data/site";
 export default function HeroDownload() {
   const [open, setOpen] = useState(false);
   const [os, setOS] = useState<ReturnType<typeof detectOS>>(null);
+  const [arch, setArch] = useState<DetectedArch>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => setOS(detectOS()), []);
+  useEffect(() => {
+    let live = true;
+    void detectArchitecture().then((value) => {
+      if (live) setArch(value);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -89,7 +105,9 @@ export default function HeroDownload() {
           >
             <span>{opt.label}</span>
             <span className="dl-dd-ext">{opt.ext}</span>
-            {os && os === opt.os && <span className="dl-dd-detected">Detected</span>}
+            {os === opt.os && arch === opt.arch && (
+              <span className="dl-dd-detected">Detected</span>
+            )}
           </a>
         ))}
       </div>
