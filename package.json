@@ -15,9 +15,9 @@
   "scripts": {
     "dev:web": "concurrently -k -n server,web -c blue,green \"pnpm --filter @pixcode/server dev\" \"pnpm --filter @pixcode/web dev\"",
     "dev:docs": "pnpm --filter @pixcode/dev-docs dev",
-    "site:dev": "cd site && pnpm dlx wrangler@4 pages dev dist --port 4177",
+    "site:dev": "cd site && pnpm dlx wrangler@4.170.0 pages dev dist --port 4177",
     "site:build": "cd site && npm run build && cd .. && PIXCODE_ENV=production pnpm --filter @pixcode/web exec vite build --base=/remote/ --outDir ../../site/dist/remote --emptyOutDir && find site/dist/remote -name '*.map' -delete && cp site/dist/remote/index.html site/dist/remote/v4.html && cp site/dist/remote/index.html site/dist/remote/v3.html && cp workers/remote-relay/src/serviceWorker.js site/dist/remote/sw.js && PIXCODE_ENV=production pnpm --filter @pixcode/web-share exec vite build --base=/share/ --outDir ../../site/dist/share --emptyOutDir && find site/dist/share -name '*.map' -delete && cp site/dist/share/index.html site/dist/share/callback.html",
-    "site:deploy": "cd site && pnpm dlx wrangler@4 pages deploy dist --project-name pixcode-site --commit-dirty=true",
+    "site:deploy": "cd site && pnpm dlx wrangler@4.170.0 pages deploy dist --project-name pixcode-site --branch main --commit-dirty=true",
     "dev:desktop": "pnpm run dev:desktop:prod",
     "dev:desktop:test": "node scripts/dev-desktop-env.mjs test",
     "dev:desktop:prod": "node scripts/dev-desktop-env.mjs production",
