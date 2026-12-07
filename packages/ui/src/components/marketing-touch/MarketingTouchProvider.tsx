@@ -20,7 +20,7 @@ import {
   marketingSettingsSections,
   waitForMarketingCapability,
 } from "@/lib/marketingNavigation.js";
-import { toZhOrEnLocale, PIXCODE_ENV } from "@pixcode/shared";
+import { isCodingPlanModelProviderId, toZhOrEnLocale, PIXCODE_ENV } from "@pixcode/shared";
 import { useServices } from "@/hooks/useServices.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { usePixCodeStore } from "@/store/StoreProvider.js";
@@ -172,10 +172,15 @@ export function MarketingTouchProvider({
                 await requestMarketingNavigation(action.args, signal, () => {
                   if (action.args.page === "upgrade") {
                     if (!desktop) throw new Error("marketing_navigation_unavailable");
+                    // No account coding-plan provider is configured today; the marketing action
+                    // must fail cleanly instead of opening an empty upgrade dialog.
+                    const providerId = upgradeTargetRef.current;
+                    if (!providerId || !isCodingPlanModelProviderId(providerId))
+                      throw new Error("marketing_upgrade_unavailable");
                     const requestId = marketingNavigation.getState().request!.id;
                     if (
                       !openCodingPlanUpgrade(
-                        { providerId: upgradeTargetRef.current },
+                        { providerId },
                         {
                           signal: opening.signal,
                           onResult: (opened) =>

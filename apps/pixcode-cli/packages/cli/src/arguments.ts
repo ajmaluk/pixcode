@@ -67,6 +67,9 @@ export const parseGlobalArgs = (argv: string[]) =>
         short: "f",
         type: "boolean",
       },
+      check: {
+        type: "boolean",
+      },
       "toolsearch-mode": { type: "string" },
       "total-tokens-reminder": { type: "string" },
       "agent-always-background": { type: "string" },

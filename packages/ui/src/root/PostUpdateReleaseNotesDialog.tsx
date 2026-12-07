@@ -39,12 +39,11 @@ export function PostUpdateReleaseNotesDialog({
       }}
     >
       <DialogContent
-        showCloseButton={false}
         className="flex w-full max-w-2xl max-h-[min(90vh,42rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0"
         data-testid="post-update-release-notes-dialog"
       >
         <div className="flex flex-col px-8 py-6">
-          <div className="flex min-w-0 shrink-0 items-center gap-2.5">
+          <div className="flex min-w-0 shrink-0 items-center gap-2.5 pr-8">
             <PixCodeAppLogo className="size-5 shrink-0" />
             <div className="min-w-0 flex-1">
               <DialogTitle className="text-lg leading-snug tracking-tight text-foreground">

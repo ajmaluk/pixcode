@@ -1152,7 +1152,6 @@ function ElicitationDialogContent({
                 type="button"
                 size="lg"
                 onClick={questions.length === 0 ? submit : continueOrSubmit}
-                className="bg-brand text-foreground-inverse hover:bg-brand/80"
               >
                 {intl.formatMessage({ id: primaryActionMessageId })}
               </Button>

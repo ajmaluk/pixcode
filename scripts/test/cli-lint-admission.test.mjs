@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classifyLintDiagnostics, parseLintCommand } from "../cli-lint-admission.mjs";
+import {
+  classifyLintDiagnostics,
+  parseLintCommand,
+  stripOxlintConfigArgs,
+  stripOxlintIgnorePattern,
+} from "../cli-lint-admission.mjs";
 
 test("Only the original upstream line number diagnosis is accepted, other errors and modified files are still blocked", () => {
   const diagnostics = [
@@ -31,4 +36,18 @@ test("Keep the original parameters of the package; do not silently bypass unknow
     "oxlint --format text src",
   ])
     assert.throws(() => parseLintCommand(command), /unsupported/i);
+});
+
+test("CLI lint passes exactly one merged config and drops the workspace ignore entry", () => {
+  assert.deepEqual(
+    stripOxlintConfigArgs(["src", "--config", "../../../../.oxlintrc.json", "tests"]),
+    ["src", "tests"],
+  );
+  assert.deepEqual(stripOxlintConfigArgs(["src", "--config=legacy.json"]), ["src"]);
+  const source = JSON.stringify({ ignorePatterns: ["site/dist", "apps/pixcode-cli"] }, null, 2);
+  assert.equal(
+    stripOxlintIgnorePattern(source, "apps/pixcode-cli"),
+    JSON.stringify({ ignorePatterns: ["site/dist"] }, null, 2),
+  );
+  assert.throws(() => stripOxlintIgnorePattern(source, "missing"), /does not ignore/u);
 });

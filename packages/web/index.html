@@ -8,7 +8,7 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23111'/%3E%3Cpath fill='%23fff' d='M173 88H312a120 120 0 0 1 0 240H214q-12 0-21 8l-98.6 87.1Q72 443 78.2 413.6L102.5 300Q116.6 234 170 234h132a26 26 0 0 0 0-52H121q-17 0-9.1-15.1l31.9-61.2Q153 88 173 88Z'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23fff'/%3E%3Cpath fill='%230b0b0c' d='M173 88H312a120 120 0 0 1 0 240H214q-12 0-21 8l-98.6 87.1Q72 443 78.2 413.6L102.5 300Q116.6 234 170 234h132a26 26 0 0 0 0-52H121q-17 0-9.1-15.1l31.9-61.2Q153 88 173 88Z'/%3E%3C/svg%3E"
     />
     <title>PixCode</title>
     <script>
@@ -168,7 +168,7 @@
         align-items: center;
         justify-content: center;
         border-radius: 24px;
-        background: linear-gradient(180deg, #000000 0%, #151718 100%);
+        background: linear-gradient(180deg, #ffffff 0%, #f4f5f7 100%);
         box-shadow:
           0 20px 25px -5px rgb(0 0 0 / 0.2),
           0 8px 10px -6px rgb(0 0 0 / 0.2);
@@ -179,15 +179,15 @@
         inset: 0;
         pointer-events: none;
         content: "";
-        /* Fix: The boot logo shell has a fixed dark background; its border must not follow light theme tokens, otherwise the initial border looks too heavy. */
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        /* Fix: The boot logo shell has a fixed light background; its border must not follow theme tokens. */
+        border: 1px solid rgba(0, 0, 0, 0.08);
         border-radius: inherit;
       }
 
       .pixcode-boot-loading__logo {
         width: 56px;
         height: auto;
-        color: #ffffff;
+        color: #0b0b0c;
       }
     </style>
   </head>

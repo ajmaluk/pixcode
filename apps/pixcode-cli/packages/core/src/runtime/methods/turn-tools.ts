@@ -1,5 +1,9 @@
 import { sortByCompleteIndex, type ToolSearchExecutionContext } from "@pixcode/contracts";
 import { createPartId, TurnMachineImpl } from "../deps.js";
+import {
+  resolveGenUiOutputDirectory,
+  resolveVisualizationArtifactPath,
+} from "../helpers/gen-ui-output.js";
 import type {
   MessageId,
   ToolCallId,
@@ -245,6 +249,25 @@ export async function executeToolCallsForModelStep(
       .map((toolCall) => resultById.get(toolCall.id))
       .filter((result): result is ToolExecutionResult => result !== undefined),
   );
+  if (state.requiresVisualReference) {
+    // The Visualize skill asks the model to write an HTML fragment and then emit ::visualize.
+    // Smaller models sometimes finish with prose only; remember the actual artifact so the
+    // turn can attach the reference the renderer needs.
+    const visualRoot = resolveGenUiOutputDirectory(this);
+    if (visualRoot) {
+      for (const result of results) {
+        if (!result.success || (result.toolName !== "Write" && result.toolName !== "Edit")) {
+          continue;
+        }
+        const toolCall = toolCallById.get(result.toolCallId as ToolCallId);
+        const artifactPath = resolveVisualizationArtifactPath(
+          visualRoot,
+          toRecordInput(toolCall?.input).file_path,
+        );
+        if (artifactPath) state.visualArtifactPath = artifactPath;
+      }
+    }
+  }
   try {
     await settleToolResults.call(this, state, {
       assistantMessageId: options.assistantMessageId,

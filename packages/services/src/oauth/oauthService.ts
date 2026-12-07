@@ -486,14 +486,33 @@ export class OAuthService implements IOAuthService {
       resolveJwtExpiration(tokenSet.accessToken, this.now()).kind === "expired"
     ) {
       const currentTokenSet = tokenSet;
-      tokenSet = await this.runWithAdapterError(adapter, () =>
-        adapter.refreshToken!(currentTokenSet, {
-          providerId: activeProvider,
-          state: "",
-          redirectUri: adapter.redirectUri,
-          now: this.now,
-        }),
-      );
+      try {
+        tokenSet = await this.runWithAdapterError(adapter, () =>
+          adapter.refreshToken!(currentTokenSet, {
+            providerId: activeProvider,
+            state: "",
+            redirectUri: adapter.redirectUri,
+            now: this.now,
+          }),
+        );
+      } catch (error) {
+        const normalized = error instanceof Error ? error : new Error(String(error));
+        // The refresh exchange happens before userinfo validation. A consumed/revoked refresh
+        // token is terminal here too, so the cached login must be cleared instead of rethrown.
+        if (this.isUnauthorizedError(normalized)) {
+          log(
+            "restoreSession refresh unauthorized, logging out:",
+            activeProvider,
+            normalized.message,
+          );
+          await this.logoutActiveSession(
+            async () =>
+              JSON.stringify(await this.repo.loadSessionSnapshot()) === JSON.stringify(snapshot),
+          );
+          return null;
+        }
+        throw normalized;
+      }
     }
 
     if (!tokenSet || !adapter.fetchUserInfo) {
@@ -954,13 +973,30 @@ export class OAuthService implements IOAuthService {
   }
 
   private isUnauthorizedError(error: Error): boolean {
-    const lowerMessage = error.message.toLowerCase();
-    return (
-      /\b401\b|\b403\b/.test(lowerMessage) ||
-      lowerMessage.includes("unauthorized") ||
-      lowerMessage.includes("forbidden")
-    );
+    return isOAuthSessionAuthenticationError(error);
   }
+}
+
+/**
+ * Supabase rotation reuse detection returns HTTP 400 for a consumed refresh token. Treat that
+ * terminal credential state exactly like 401/403 so the caller clears the cached login instead of
+ * keeping a misleading signed-in user that cannot refresh or open remote control.
+ */
+export function isOAuthSessionAuthenticationError(error: Error): boolean {
+  const lowerMessage = error.message.toLowerCase();
+  const invalidRefreshToken =
+    lowerMessage.includes("invalid refresh token") ||
+    (lowerMessage.includes("refresh token") &&
+      (lowerMessage.includes("already used") ||
+        lowerMessage.includes("not found") ||
+        lowerMessage.includes("revoked") ||
+        lowerMessage.includes("expired")));
+  return (
+    /\b401\b|\b403\b/.test(lowerMessage) ||
+    lowerMessage.includes("unauthorized") ||
+    lowerMessage.includes("forbidden") ||
+    invalidRefreshToken
+  );
 }
 
 /**

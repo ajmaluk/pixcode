@@ -887,6 +887,15 @@ export default {
       from: "build/icon.png",
       to: "icon.png",
     },
+    ...(targetPlatform.os === "darwin"
+      ? [
+          {
+            // macOS Dock override uses the 824/1024 safe-area art so PixCode matches other app icons in size.
+            from: "build/icon_dock.png",
+            to: "icon_dock.png",
+          },
+        ]
+      : []),
     ...(targetPlatform.os === "linux"
       ? [
           {

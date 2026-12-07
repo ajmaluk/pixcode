@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 
 import {
   desktopProductIdentities,
+  pixcodeBrand,
   resolveDesktopArtifactSuffix,
   resolveDesktopProductFlavor,
   resolveWindowsAppUserModelId,
@@ -12,6 +13,14 @@ import {
 } from "../scripts/desktop-product-identity.mjs";
 
 describe("desktop product identity", () => {
+  it("publishes the authoritative developer and contact attribution", () => {
+    expect(pixcodeBrand.developerName).toBe("Muhammed Ajmal U K (UTHAKKAN)");
+    expect(pixcodeBrand.developerLocation).toBe("Kerala, India");
+    expect(pixcodeBrand.homepage).toBe("https://pixcode.uthakkan.in");
+    expect(pixcodeBrand.supportEmail).toBe("support@uthakkan.in");
+    expect(pixcodeBrand.contactEmail).toBe("contact@uthakkan.in");
+  });
+
   it("The release version of the root lock file is consistent with the build version", () => {
     // Merging upstream release commits only aligns the current version, does not restore the old upstream version, and does not recalculate dependency locks.
     const readRootJson = (name: string) =>

@@ -386,6 +386,8 @@ export const PlatformChannels = {
   OpenTicketsPanel: "pixcode:open-tickets-panel",
   /** Main → Renderer: Window full screen status change */
   WindowFullscreenChanged: "pixcode:window-fullscreen-changed",
+  /** Renderer → Main: Read the current window fullscreen state when a renderer subscribes */
+  GetWindowFullscreen: "pixcode:get-window-fullscreen",
   /** Renderer → Main: Read the window maximized status and the system’s native rounded corner capabilities */
   GetDesktopWindowChromeState: "pixcode:get-desktop-window-chrome-state",
   /** Main → Renderer: Changes in window maximized state and system native rounding capabilities */
@@ -1329,6 +1331,10 @@ export interface PlatformChannelMap {
   [PlatformChannels.WindowFullscreenChanged]: {
     request: boolean;
     response: void;
+  };
+  [PlatformChannels.GetWindowFullscreen]: {
+    request: void;
+    response: boolean;
   };
   [PlatformChannels.GetDesktopWindowChromeState]: {
     request: void;

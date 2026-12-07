@@ -476,7 +476,9 @@ export function CommandsSection({
             />
             {groupedCommands.local.length > 0 ? (
               renderCommandList(groupedCommands.local)
-            ) : directInstalledCommandCount === 0 && !searchQuery.trim() ? (
+            ) : directInstalledCommandCount === 0 &&
+              pluginCommandGroups.length === 0 &&
+              !searchQuery.trim() ? (
               <PluginInstallEmptyState
                 title={intl.formatMessage({
                   id: "settings.plugin.commands.emptyInstalledTitle",

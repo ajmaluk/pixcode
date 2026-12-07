@@ -291,6 +291,8 @@ export type CommandCenterDeps = {
   logout?: () => Promise<CommandCenterLogoutResult>;
   setLocale?: (locale: UiLocale) => Promise<CommandCenterLocaleResult> | CommandCenterLocaleResult;
   setMode?: (mode: SwitchableCommandCenterMode) => Promise<CommandCenterMode> | CommandCenterMode;
+  /** Check or install the installed CLI distribution update. Implementations own network and installer writes. */
+  update?: (args: string) => Promise<string>;
   /**
    * `--workflow-mode` of this process (launch.md "The standalone CLI: `--workflow-mode`"). When `disabled`
    * `/workflow` and `/dwf resume` give local prompts; if there is no gate (single test, embedded side), the CLI entry will always be passed in.

@@ -11,6 +11,7 @@ import {
   findAssistantDirectivePrefixStart,
   findMarkdownCodeRanges,
   findUnclosedAssistantDirectiveStart,
+  repairAssistantDirectiveJson,
 } from "../../lib/assistantDirectiveParser.js";
 export type GenUiPart =
   | { kind: "text"; text: string }
@@ -35,40 +36,69 @@ const jsonParameterPrefix = new RegExp(
 // prefix is not enough to recognize an unfinished directive. Accept only JSON tokens and separators.
 const jsonValueParameterPrefix =
   /^\s*(?:(?:"(?:[^"\\\r\n]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}[\],:])\s*)*$/u;
+/**
+ * A weak model sometimes writes `{"id":"B":"Option text"}` instead of
+ * `{"id":"B","text":"Option text"}`. Inside a quiz directive that token pair is never valid
+ * JSON, so restore the missing key. The schema still validates ids, answer references, and
+ * option counts.
+ */
+function repairQuizOptionKey(json: string): string {
+  return json.replace(
+    /("id"\s*:\s*"(?:[^"\\\r\n]|\\.)*")\s*:\s*("(?:[^"\\\r\n]|\\.)*")/gu,
+    '$1,"text":$2',
+  );
+}
+
 export function projectGenUiReferences(text: string, completed: boolean): GenUiPart[] {
   const ranges = findMarkdownCodeRanges(text);
   const parts: GenUiPart[] = [];
   // Even if the actual model reads the Unicode example, it will output ::visualize; reuse the existing parameters and parse them, and then verify them uniformly.
   // Avoid text being treated as ordinary text, and avoid bypassing code area exclusions, completion thresholds, or execution-side path constraints.
-  const decodeDirective = (directive: {
-    parameters: Readonly<Record<string, string>> | null;
-    raw: string;
-  }): unknown =>
-    directive.parameters ?? JSON.parse(directive.raw.slice(directive.raw.indexOf("{")));
+  const decodeDirective = (
+    directive: {
+      parameters: Readonly<Record<string, string>> | null;
+      raw: string;
+    },
+    directiveName: ReferenceCandidate["directiveName"],
+  ): unknown => {
+    if (directive.parameters) return directive.parameters;
+    const json = directive.raw.slice(directive.raw.indexOf("{"));
+    try {
+      return JSON.parse(json);
+    } catch {
+      // Small routers occasionally omit `],` or the `"text"` key of an option. Repair only
+      // impossible token sequences; the result still has to pass the strict shared schema, so
+      // an invented or wrong value remains invalid.
+      const structurallyRepaired = repairAssistantDirectiveJson(
+        directiveName === "quiz" ? repairQuizOptionKey(json) : json,
+      );
+      return JSON.parse(structurallyRepaired);
+    }
+  };
   const candidates: ReferenceCandidate[] = [
     ...extractAssistantDirectives(text, "visualize").map((directive) => ({
       ...directive,
       directiveName: "visualize" as const,
       // The actual reply will retain the JSON parameters of the skill but output the ::visualize prefix; a common directive
       // To only parse key=value, you need to decode JSON in Gen UI and follow the same strict schema. Other instructions cannot be relaxed.
-      decode: () => decodeDirective(directive),
+      decode: () => decodeDirective(directive, "visualize"),
     })),
     ...extractAssistantDirectives(text, "quiz").map((directive) => ({
       ...directive,
       directiveName: "quiz" as const,
-      decode: () => decodeDirective(directive),
+      decode: () => decodeDirective(directive, "quiz"),
     })),
     ...extractAssistantDirectives(text, "flashcards").map((directive) => ({
       ...directive,
       directiveName: "flashcards" as const,
-      decode: () => decodeDirective(directive),
+      decode: () => decodeDirective(directive, "flashcards"),
     })),
     // Retired native lesson directives still exist in saved conversations. Hide the raw JSON
     // and point the user at the dynamic visual path instead of rendering a legacy card.
     ...extractAssistantDirectives(text, "lesson").map((directive) => ({
       ...directive,
       directiveName: "lesson" as const,
-      decode: () => decodeDirective(directive),
+      decode: () => decodeDirective(directive, "lesson"),
     })),
   ];
   const unclosedStarts = (["visualize", "quiz", "flashcards", "lesson"] as const)

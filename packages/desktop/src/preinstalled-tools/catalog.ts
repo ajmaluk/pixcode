@@ -7,7 +7,14 @@ import preinstalledToolCatalog from "@desktop/preinstalled-tools/catalog.json" w
 
 declare const __PIXCODE_PREINSTALL_TEST_BUILD__: boolean;
 
-const PREINSTALLED_TOOLS_CDN_BASE_URL = "https://pixcode.uthakkan.in/releases/preinstalled-tools";
+/**
+ * The legacy zcode CDN remains the official host for the published tool archives. The
+ * pixcode.uthakkan.in site domain only serves the marketing site, so pointing the default at
+ * `/releases/preinstalled-tools` returned 404 for every resource and every app start failed
+ * preparation. Keep the legacy path (rebrand compatibility) and let deployments override it.
+ */
+export const DEFAULT_PREINSTALLED_TOOLS_CDN_BASE_URL =
+  "https://cdn-zcode.z.ai/zcode/preinstalled-tools";
 const PREINSTALLED_TOOLS_CDN_BASE_URL_ENV = "PIXCODE_PREINSTALLED_TOOLS_CDN_BASE_URL";
 
 /** If the coverage variable is set, the candidates will be used in writing order; by default, only the official CDN of deployed resources will be used. */
@@ -17,7 +24,7 @@ function resolvePreinstalledToolsCdnBaseUrls(): string[] {
     .map((value) => value.trim())
     .filter(Boolean);
   if (override?.length) return override;
-  return [PREINSTALLED_TOOLS_CDN_BASE_URL];
+  return [DEFAULT_PREINSTALLED_TOOLS_CDN_BASE_URL];
 }
 
 /**

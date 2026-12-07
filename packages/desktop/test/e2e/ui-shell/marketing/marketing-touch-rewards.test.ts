@@ -199,7 +199,8 @@ describe("Rewards website embedded integration", () => {
     const entry = $('[data-testid="rewards-menu-item"]');
     await entry.waitForDisplayed();
     expect(await entry.$("svg.lucide-gift").isExisting()).toBe(true);
-    expect(await entry.getText()).toMatch(/^(邀请好友\s*奖励|Refer a friend\s*Rewards)$/);
+    // The entry is the informational Rewards page, not a live referral action.
+    expect(await entry.getText()).toMatch(/^Rewards\s*Soon$/);
     expect(await entry.$('[data-testid="rewards-reward-badge"]').isExisting()).toBe(true);
     // Screenshots are only written to the product directory provided by the runner to prevent the system's temporary directory from damaging cross-platform isolation.
     if (process.env.PIXCODE_E2E_ARTIFACT_DIR)
@@ -210,7 +211,8 @@ describe("Rewards website embedded integration", () => {
       const entry = document.querySelector('[data-testid="rewards-menu-item"]');
       return entry?.previousElementSibling?.getAttribute("data-testid");
     });
-    expect(order).toBe("sidebar-coding-plan-upgrade-button");
+    // Upgrade is hidden until a real coding-plan provider exists, so Rewards follows Usage stats.
+    expect(order).toBe("sidebar-coding-plan-usage-button");
     await entry.click();
     await $('[data-testid="rewards-webview"]').waitForDisplayed();
     await assertOverlayWindowControls('[data-testid="rewards-surface"]');

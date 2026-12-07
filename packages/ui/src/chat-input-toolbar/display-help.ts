@@ -28,6 +28,8 @@ export const PIXCODE_MODE_OPTION_DESCRIPTION_IDS: Record<
 /** The approval box and the input box share the permission color, and the light/dark theme is determined by the semantic token. */
 export function modeTriggerColor(mode: string) {
   if (mode === "guarded") return "text-icon-blue hover:text-icon-blue aria-expanded:text-icon-blue";
-  if (mode === "yolo") return "text-warning hover:text-warning";
+  // The decorative warning accent is only 3:1 on the light surface; use the high-contrast warning text role.
+  if (mode === "yolo")
+    return "text-[var(--color-warning-surface-foreground)] hover:text-[var(--color-warning-surface-foreground)] aria-expanded:text-[var(--color-warning-surface-foreground)]";
   return undefined;
 }

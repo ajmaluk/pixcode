@@ -1279,7 +1279,6 @@ export function PermissionDialog({
                   : orderedOptions[selectedIndex] === undefined ||
                     isOptionBlocked(orderedOptions[selectedIndex]))
               }
-              className="bg-brand text-foreground-inverse hover:bg-brand/80"
             >
               {intl.formatMessage({ id: "common.confirm" })}
             </Button>

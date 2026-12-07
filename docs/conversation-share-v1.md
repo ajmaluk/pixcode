@@ -381,6 +381,7 @@ SettingsShareManagement (sole state owner within the page; server response is th
 - Row actions are serial within a row with no optimistic updates: revoke/restore replace the row with the response item, DELETE removes the row; `not_found`/`expired` remove from the list with a prompt; other failures show inline row errors.
 - Signed out: show a login prompt and login button (reusing settings-page `onLogin`), reloading after login.
 - Signed in but the request returns `authentication_required`: server 401 is handled by the Host global login-invalidation flow (`auth:pixcode-jwt-invalid` → Root clears user and shows re-login), and the page enters the signed-out branch accordingly. When the global flow does not trigger (for example, no token can be obtained locally, or the 401 belongs to already-replaced old credentials), the page shows a login prompt and "Retry" button; clicking reloads the first screen.
+- Signed in but the first list request returns HTTP 404 (`not_found`): the server does not expose the conversation-share collection. The page shows "Sharing is not available" with an explanation and "Retry" instead of the generic load-failure message; a later server deployment can recover without restarting the app.
 - "Load more" and row-action responses write back only to the same list generation at initiation; after first-screen reload or authentication invalidation, old requests' successes and failures are all discarded.
 - Pagination is 20 per page with "Load more" at the bottom. Jump resolution queries only this page's new items' `source_session_id` and does not resident-subscribe to the task list.
 - Jump resolution reads only existing rows in the Host local index (excluding deleted ones) and writes no session fields.
@@ -618,4 +619,4 @@ App host → presentation capability Provider → tool rows / approval preview
 Import request → HTTP classification → transport faults retryable / contract damage not retryable
 ```
 
-The share-page header brand uses the documentation site's same combination: a 32px black rounded app icon (internal Z graphic scaled proportionally with the frame, width 22/36 of the frame), 8px spacing, and a 62×14px SVG wordmark. The wordmark uses foreground color across light/dark themes and keeps the PixCode accessible name; desktop and mobile share it, reusing header width-measurement logic.
+The share-page header brand uses the documentation site's same combination: a 32px white rounded app icon (black P glyph scaled proportionally with the frame, width 22/36 of the frame), 8px spacing, and a 62×14px SVG wordmark. The wordmark uses foreground color across light/dark themes and keeps the PixCode accessible name; desktop and mobile share it, reusing header width-measurement logic.

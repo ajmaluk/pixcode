@@ -12,6 +12,6 @@ export const previewReleaseExample = resolvePreinstalledToolsRelease({
 /** Only published entries can be assembled; base URL is provided by the caller per region or override variable. */
 export function publishedResourceExample(entry: PreinstalledToolCatalogEntry) {
   return resolvePreinstalledToolsCatalog([entry], "darwin", "arm64", [
-    "https://pixcode.uthakkan.in/releases/preinstalled-tools",
+    "https://cdn-zcode.z.ai/zcode/preinstalled-tools",
   ]).tools;
 }

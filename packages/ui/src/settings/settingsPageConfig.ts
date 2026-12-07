@@ -24,8 +24,10 @@ import {
   Keyboard,
   FileSearch,
   RefreshCw,
+  Download,
   User,
 } from "lucide-react";
+import { PIXCODE_PRODUCT_FLAVOR } from "@pixcode/shared";
 import { isSettingsSectionEnabled, type SettingsSectionId } from "@/lib/settingsNavigation.js";
 import type { Theme } from "@/useTheme.js";
 
@@ -72,6 +74,12 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     id: "appearance",
     icon: Palette,
     titleId: "settings.appearanceTitle",
+    groupId: "basics",
+  },
+  {
+    id: "softwareUpdate",
+    icon: Download,
+    titleId: "settings.softwareUpdate.title",
     groupId: "basics",
   },
   {
@@ -224,7 +232,10 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
 // Compatible with existing read-only consumers: the default configuration represents a web view without desktop platform capabilities;
 // macOS/Windows/Linux must continue to dynamically join Computer Use via createSettingsPageConfig.
 export const SETTINGS_SECTIONS = BASE_SETTINGS_SECTIONS.filter(
-  (section) => section.id !== "computerUse" && isSettingsSectionEnabled(section.id),
+  (section) =>
+    section.id !== "computerUse" &&
+    section.id !== "softwareUpdate" &&
+    isSettingsSectionEnabled(section.id),
 );
 
 export interface SettingsPageConfigOptions {
@@ -241,6 +252,13 @@ export function createSettingsPageConfig({
   const showComputerUse = isDesktop || isMacDesktop || isWindowsDesktop;
   const settingsSections = BASE_SETTINGS_SECTIONS.filter((section) => {
     if (section.id === "computerUse" && !showComputerUse) return false;
+    if (section.id === "softwareUpdate") {
+      // Packaging flavor owns updater availability. Preview builds must not show a check that
+      // their updater deliberately refuses.
+      return (
+        isDesktop && PIXCODE_PRODUCT_FLAVOR === "production" && isSettingsSectionEnabled(section.id)
+      );
+    }
     return isSettingsSectionEnabled(section.id);
   });
   const settingsSectionGroups = BASE_SETTINGS_SECTION_GROUPS.map((group) => ({
@@ -275,6 +293,7 @@ const DESKTOP_ONLY_SETTINGS_SECTIONS = new Set<SettingsSectionId>([
   "remoteDevices",
   "dataSync",
   "shares",
+  "softwareUpdate",
 ]);
 
 export function isSettingsSectionAvailable(

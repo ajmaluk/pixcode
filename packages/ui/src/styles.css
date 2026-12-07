@@ -87,6 +87,9 @@ body,
 }
 
 :root {
+  /* Native controls (radio/checkbox/scrollbar) follow this; without it dark themes render
+   * light, white-filled controls that look selected even when they are not. */
+  color-scheme: light;
   --shadow-composer-soft: 0 0 #0000;
   --shadow-status-panel: 0 4px 20px rgb(0 0 0 / 8%);
   --ui-font-size: 14px;
@@ -280,6 +283,38 @@ body {
   --color-resize-handle: var(--color-sky-500);
   /* Unread reminders cannot reuse brand: PixCode's black and white brand color will lose the Sky reminder color. */
   --color-workspace-admission-unread: var(--color-sky-500);
+  /* Focus rings are referenced by many components (`ring-ring`, `outline-ring`, and the
+   * workflow tile focus outline), but the token was missing after the theme rewrite. An
+   * undefined custom property makes those declarations invalid and removes keyboard focus
+   * visibility. Follow the blue interaction accent in every theme. */
+  --color-ring: var(--color-icon-blue);
+  /* Filled primary actions (Add …, Save-like confirmations, Send) use a blue action role.
+   * Brand/primary stay monochrome for brand marks and structural emphasis. Disabled actions
+   * use a muted grey-blue (slate) fill with a white icon at full opacity, so they read as
+   * inactive without looking like the enabled blue or a washed-out light blue; non-action
+   * variants keep the shared 50% fade. */
+  --color-action: var(--color-blue-600);
+  --color-action-foreground: #ffffff;
+  --color-action-hover: var(--color-blue-700);
+  --color-action-disabled: var(--color-slate-500);
+  --color-action-disabled-foreground: #ffffff;
+  /* shadcn-style role names still used by shared components. The PixCode theme replaced the
+   * default palette; without these aliases Tailwind drops the utilities (text-muted-foreground,
+   * bg-muted, bg-surface-raised, text-danger, ...) and the color silently falls back to
+   * inheritance. Map each role onto the equivalent PixCode token. */
+  --color-muted: var(--color-surface);
+  --color-muted-foreground: var(--color-foreground-subtle);
+  --color-accent-foreground: var(--color-foreground);
+  --color-secondary-foreground: var(--color-foreground);
+  --color-on-surface: var(--color-foreground);
+  --color-on-surface-muted: var(--color-foreground-subtle);
+  --color-surface-alt: var(--color-surface);
+  --color-surface-raised: var(--color-card);
+  --color-panel-border: var(--color-border);
+  --color-background-subtle: var(--color-surface);
+  --color-danger: var(--color-destructive);
+  --color-btn-alt-bg: var(--color-surface);
+  --color-btn-alt-text: var(--color-foreground);
   /* Composer voice input recording capsule: Take the sky color hexadecimal value according to the design draft (light background Sky 100, waveform Sky 600).
      Do not quote var(--color-sky-*): Tailwind 4's sky color palette is oklch, and the rendering value deviates from the design draft (for example, sky-600 is #0084d1). */
   --color-voice-input-surface: #e0f2fe;
@@ -452,6 +487,9 @@ body {
 }
 
 .dark {
+  color-scheme: dark;
+  --color-action-hover: var(--color-blue-500);
+  --color-action-disabled: var(--color-slate-600);
   --animated-gradient-text-strong: rgba(255, 255, 255, 1);
   --animated-gradient-text-soft: rgba(255, 255, 255, 0.2);
   --color-background: var(--color-neutral-900);
@@ -480,7 +518,7 @@ body {
   --color-selected: color-mix(in oklab, var(--color-white) 10%, transparent);
   --color-header: var(--color-neutral-900);
   --color-panel: var(--color-neutral-900);
-  --color-sidebar: var(--color-neutral-950);
+  --color-sidebar: var(--color-input);
   --color-surface: color-mix(in oklab, var(--color-white) 5%, transparent);
   --color-user-message-bubble: color-mix(in oklab, var(--color-white) 8%, transparent);
   --color-surface-hover: color-mix(in oklab, var(--color-white) 10%, transparent);
@@ -630,6 +668,7 @@ body {
 }
 
 .theme-pixcode-light {
+  color-scheme: light;
   --shadow-composer-soft: 0 1px 3px rgb(0 0 0 / 4%), 0 6px 18px rgb(0 0 0 / 4%);
   --animated-gradient-text-strong: rgba(13, 13, 13, 1);
   --animated-gradient-text-soft: rgba(13, 13, 13, 0.22);
@@ -796,6 +835,9 @@ body {
 }
 
 .theme-pixcode-dark {
+  color-scheme: dark;
+  --color-action-hover: var(--color-blue-500);
+  --color-action-disabled: var(--color-slate-600);
   --animated-gradient-text-strong: rgba(255, 255, 255, 1);
   --animated-gradient-text-soft: rgba(255, 255, 255, 0.22);
   --color-background: #161616;
@@ -819,7 +861,7 @@ body {
   --color-selected: rgba(255, 255, 255, 0.1);
   --color-header: #202020;
   --color-panel: #202020;
-  --color-sidebar: #161616;
+  --color-sidebar: #2b2b2b;
   --color-surface: rgba(255, 255, 255, 0.05);
   --color-user-message-bubble: rgba(255, 255, 255, 0.08);
   --color-surface-hover: rgba(255, 255, 255, 0.1);
@@ -2419,6 +2461,14 @@ body {
 [data-workspace-shell]:has([data-project-sidebar-panel="navigation"][aria-hidden="true"])
   [data-sidebar-divider-extension] {
   display: none;
+}
+
+/* macOS under-window vibrancy shows through the transparent light sidebar and matches the
+ * platform material. In dark themes that material picks up the wallpaper and reads blue in
+ * fullscreen, so paint the opaque dark sidebar surface instead. Use the app theme class, not
+ * the `dark:` media variant: the app theme can differ from the OS theme. */
+.dark [data-workspace-sidebar-panel] {
+  background-color: var(--color-sidebar);
 }
 
 /* Increase the radius under continuous rounded corners and retain the original fallback of browsers that do not support corner-shape. */

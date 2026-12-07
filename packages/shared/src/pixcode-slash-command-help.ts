@@ -33,6 +33,16 @@ export const BUILTIN_PIXCODE_SLASH_COMMAND_HELP_ENTRIES: readonly BuiltinPixCode
       usage: "/logout",
     },
     {
+      details: [
+        "Checks the installed PixCode CLI distribution and installs the latest release by default.",
+        "Use check to report the installed and latest versions without changing files.",
+        "PixCode Desktop updates its bundled Agent with the desktop app; source and Web builds do not self-update.",
+      ],
+      name: "update",
+      summary: "Check for or install the latest PixCode CLI.",
+      usage: "/update [check|install|help]",
+    },
+    {
       details: ["Runs the core manual compaction path and forwards optional summary instructions."],
       name: "compact",
       summary: "Compact the current conversation with optional instructions.",

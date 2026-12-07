@@ -353,7 +353,7 @@ describe("FillWorkflowHole — handler", () => {
         holes: [WAITING_HOLE],
       },
       fill: () => {
-        seenAtCall.push(existsSync(join(draftsDir, "triage.Decide groups.dwf.ts")));
+        seenAtCall.push(existsSync(join(draftsDir, "triage.Decide-groups.dwf.ts")));
         return { ok: false, reason: "compile_failed", message: "no", diagnostics: [] };
       },
     });
@@ -364,10 +364,10 @@ describe("FillWorkflowHole — handler", () => {
     );
     await fillWorkflowHoleToolEntry.handler((resolved as { input: unknown }).input, context);
     expect(seenAtCall).toEqual([true]);
-    expect(readFileSync(join(draftsDir, "triage.Decide groups.dwf.ts"), "utf8")).toBe(BODY);
+    expect(readFileSync(join(draftsDir, "triage.Decide-groups.dwf.ts"), "utf8")).toBe(BODY);
 
     await fillWorkflowHoleToolEntry.handler((resolved as { input: unknown }).input, context);
-    expect(fillFilesIn(draftsDir)).toEqual(["triage.Decide groups-2.dwf.ts", "triage.Decide groups.dwf.ts"]);
+    expect(fillFilesIn(draftsDir)).toEqual(["triage.Decide-groups-2.dwf.ts", "triage.Decide-groups.dwf.ts"]);
   });
 
   it("on diagnostics leads with the fill file and anchors each line to the file it falls in", async () => {
@@ -418,7 +418,7 @@ describe("FillWorkflowHole — handler", () => {
     });
     expect(output.ok).toBe(false);
     expect(output.diagnostics).toHaveLength(2);
-    const fillFile = join(WORKFLOW_DRAFTS_DIR, "review.Decide groups.dwf.ts");
+    const fillFile = join(WORKFLOW_DRAFTS_DIR, "review.Decide-groups.dwf.ts");
     expect(
       output.response.startsWith(
         `The fill is saved at ${fillFile}. Edit that file in place and resubmit with \`path\`; do not paste it inline again.`,
@@ -467,7 +467,7 @@ describe("FillWorkflowHole — handler", () => {
     );
     expect(fills).toHaveLength(1);
 
-    const fillFile = join(draftsDir, "unchanged.Decide groups.dwf.ts");
+    const fillFile = join(draftsDir, "unchanged.Decide-groups.dwf.ts");
     const again = asFailure(
       await resolve(
         { run_id: "dwfrun-1", hole_id: "hole#1", path: fillFile },
@@ -773,7 +773,7 @@ describe("FillWorkflowHole — nested hole ids", () => {
       executionContext(port, name),
     )) as CreateWorkflowOutput;
     expect(fills[0]).toMatchObject({ holeId: NESTED_ID, body: BODY });
-    const fillFile = join(draftsDir, "nested.Inner verdict.dwf.ts");
+    const fillFile = join(draftsDir, "nested.Inner-verdict.dwf.ts");
     expect(readFileSync(fillFile, "utf8")).toBe(BODY);
     expect(output.response).toContain(`hole ${NESTED_ID} of run dwfrun-1 is still waiting`);
 

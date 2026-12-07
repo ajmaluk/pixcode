@@ -1907,7 +1907,9 @@ export function SubagentsSection({
       ) : loading || !projectionMatchesTarget ? (
         <PluginLoadingState label={intl.formatMessage({ id: "common.loading" })} />
       ) : hasSearchResultEmpty ? (
-        <PluginSearchEmptyState label={intl.formatMessage({ id: "settings.subagents.empty" })} />
+        <PluginSearchEmptyState
+          label={intl.formatMessage({ id: "settings.subagents.searchEmpty" })}
+        />
       ) : (
         <div className="space-y-6">
           <section
@@ -1928,7 +1930,7 @@ export function SubagentsSection({
             </div>
             {groupedAgents.user.length > 0 ? (
               renderAgentList(groupedAgents.user)
-            ) : (
+            ) : groupedAgents.builtIn.length > 0 || pluginGroups.length > 0 ? null : (
               <PluginInstallEmptyState
                 title={intl.formatMessage({ id: "settings.subagents.empty" })}
                 description={intl.formatMessage({

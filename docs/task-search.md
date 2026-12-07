@@ -6,3 +6,5 @@ Search data is still obtained through `pixcodeTaskService.listTaskList` correspo
 A workspace scope does not represent an independent Host process. The UI does not directly read session JSON, avoiding bypassing desktop / web remote service boundaries.
 
 To support body search, the task sqlite index adds a `searchable_text` field. When saving a task, message body text is synchronized; old sessions are backfilled from session snapshots in schema migration 3. The body index retains at most 200000 characters, avoiding long sessions infinitely enlarging `tasks-index.sqlite`.
+
+A result row shows the open workspace tab label when one exists. Otherwise the workspace directory leaf is used. Tasks without a project run in a Host-generated `draft-<uuid>` conversation workspace; those rows show the localized Tasks label instead of the internal directory name.

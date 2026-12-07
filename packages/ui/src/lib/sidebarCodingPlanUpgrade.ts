@@ -1,4 +1,4 @@
-import type { ProviderFamilyDomain, UsageEntitlementSnapshot } from "@pixcode/shared";
+import type { UsageEntitlementSnapshot } from "@pixcode/shared";
 import type { CodingPlanUsageAvailableProvider } from "@/CodingPlanUsageRemainingPanel.js";
 import type { SidebarUsageCodingPlanProviderId } from "@/lib/sidebarUsageCodingPlanProviderPreference.js";
 
@@ -6,13 +6,6 @@ export interface SidebarCodingPlanUpgradeEntitlement {
   providerId: SidebarUsageCodingPlanProviderId;
   snapshot: UsageEntitlementSnapshot | null;
   loading: boolean;
-}
-
-export function resolveSidebarCodingPlanUpgradeFallbackProviderId(
-  providerFamilyDomain: ProviderFamilyDomain | null,
-): SidebarUsageCodingPlanProviderId {
-  // PixCode does not have a built-in Coding Plan account provider, and there is no fallback upgrade entry.
-  return providerFamilyDomain ?? "";
 }
 
 function normalizePlanLevel(value: string | null | undefined): string {

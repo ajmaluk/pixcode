@@ -32,7 +32,6 @@ export function renderDiffCount(
         <span
           aria-label={`+${changeStat.added}`}
           className="inline-flex items-center text-diff-added"
-          role="text"
           title={`+${changeStat.added}`}
         >
           +
@@ -47,7 +46,6 @@ export function renderDiffCount(
         <span
           aria-label={`-${changeStat.removed}`}
           className="inline-flex items-center text-diff-removed"
-          role="text"
           title={`-${changeStat.removed}`}
         >
           -

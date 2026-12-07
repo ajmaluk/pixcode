@@ -437,6 +437,7 @@ export function GeneralSectionContent({
           description={intl.formatMessage({ id: "settings.terminalProfileDescription" })}
           control={
             <Switch
+              aria-label={intl.formatMessage({ id: "settings.terminalProfile" })}
               checked={terminalInheritSystemProfile}
               onCheckedChange={(checked) => {
                 void onTerminalInheritSystemProfileChange(checked);
@@ -460,6 +461,7 @@ export function GeneralSectionContent({
           }
           detail={
             <Input
+              aria-label={intl.formatMessage({ id: "settings.terminalFontFamily" })}
               size="lg"
               value={localTerminalFontFamily}
               placeholder={intl.formatMessage({
@@ -527,6 +529,7 @@ export function GeneralSectionContent({
           }
           detail={
             <Input
+              aria-label={intl.formatMessage({ id: "settings.httpProxy" })}
               size="lg"
               value={localHttpProxy}
               placeholder={intl.formatMessage({
@@ -563,6 +566,7 @@ export function GeneralSectionContent({
           }
           detail={
             <Input
+              aria-label={intl.formatMessage({ id: "settings.httpProxyNoProxy" })}
               size="lg"
               value={localHttpProxyNoProxy}
               placeholder={intl.formatMessage({
@@ -599,6 +603,7 @@ export function GeneralSectionContent({
           }
           detail={
             <Input
+              aria-label={intl.formatMessage({ id: "settings.httpProxyCaCertPath" })}
               size="lg"
               value={localHttpProxyCaCertPath}
               placeholder={intl.formatMessage({
@@ -686,7 +691,11 @@ export function GeneralSectionContent({
             id: "settings.notificationDescription",
           })}
           control={
-            <Switch checked={notificationEnabled} onCheckedChange={setNotificationEnabled} />
+            <Switch
+              aria-label={intl.formatMessage({ id: "settings.notification" })}
+              checked={notificationEnabled}
+              onCheckedChange={setNotificationEnabled}
+            />
           }
         />
         <SettingsRow
@@ -697,6 +706,7 @@ export function GeneralSectionContent({
           })}
           control={
             <Switch
+              aria-label={intl.formatMessage({ id: "settings.notificationSound" })}
               checked={notificationSoundEnabled}
               disabled={!notificationEnabled}
               onCheckedChange={setNotificationSoundEnabled}
@@ -735,6 +745,7 @@ export function GeneralSectionContent({
             }
             control={
               <Switch
+                aria-label={intl.formatMessage({ id: "settings.closeToTrayOnWindows" })}
                 checked={closeToTrayOnWindows}
                 // On Linux, the tray capacity is unknown (under detection) or is confirmed to be unavailable. It is locked to prevent accidental opening and window closing and loss of connection.
                 //(spec:docs/desktop/linux-close-to-tray.md).

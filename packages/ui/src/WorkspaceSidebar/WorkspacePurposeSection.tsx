@@ -89,7 +89,7 @@ export function WorkspacePurposeSection({
               {...attributes}
               {...listeners}
               type="button"
-              aria-description={dragHandleLabel}
+              title={dragHandleLabel}
               data-purpose-section-drag-trigger={sortableId}
               className="flex h-7 min-w-0 flex-1 touch-none items-center gap-1 px-2.5 text-left text-ui-base font-medium text-foreground-subtlest outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
             >

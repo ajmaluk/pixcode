@@ -131,6 +131,7 @@ export * from "./pixcode-session-task-status.js";
 export * from "./pixcode-session-content-profile.js";
 export * from "./pixcode-tool-projection-memory.js";
 export * from "./pixcode-slash-command-help.js";
+export * from "./release-notes.js";
 export * from "./pixcodeEndpoint.js";
 export * from "./pixcode-source-headers.js";
 export * from "./pixcode-agent-policy.js";

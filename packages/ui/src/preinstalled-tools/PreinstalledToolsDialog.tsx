@@ -104,8 +104,15 @@ function PreinstalledToolCard({
   const { execute, pending, error } = usePreinstalledCommand();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const text = (key: string) => intl.formatMessage({ id: `preinstalledTools.${key}` });
-  const size = (bytes: number, power = 2) =>
-    new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / 1024 ** power);
+  // JSON/archive sizes only used to render gigabytes, so an 11 MB tool showed "0 GB used".
+  // Pick the unit from the value and keep the unit in the formatted value.
+  const size = (bytes: number) => {
+    const gigabytes = bytes >= 1024 ** 3;
+    const value = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
+      bytes / 1024 ** (gigabytes ? 3 : 2),
+    );
+    return `${value} ${gigabytes ? "GB" : "MB"}`;
+  };
   const installed = state.installed;
   const deleteNoticeKey = `preinstalledTools.deleteNotice.${state.toolId}`;
   const translatedDeleteNotice = intl.formatMessage({ id: deleteNoticeKey });
@@ -118,10 +125,7 @@ function PreinstalledToolCard({
     info = intl.formatMessage(
       { id: `preinstalledTools.error.${state.error ?? "runtime"}` },
       {
-        size: size(
-          (state.target?.archiveSizeBytes ?? 0) + (state.target?.installedSizeBytes ?? 0),
-          3,
-        ),
+        size: size((state.target?.archiveSizeBytes ?? 0) + (state.target?.installedSizeBytes ?? 0)),
       },
     );
   } else if (!state.target) {
@@ -140,7 +144,7 @@ function PreinstalledToolCard({
   } else if (state.status === "ready" && installed) {
     info = intl.formatMessage(
       { id: "preinstalledTools.readyInfo" },
-      { version: installed.version, size: size(installed.installedSizeBytes, 3) },
+      { version: installed.version, size: size(installed.installedSizeBytes) },
     );
   } else if (updateAvailable && installed) {
     info = intl.formatMessage(
@@ -149,7 +153,7 @@ function PreinstalledToolCard({
         current: installed.version,
         version: state.target.version,
         download: size(state.target.archiveSizeBytes),
-        installed: size(state.target.installedSizeBytes, 3),
+        installed: size(state.target.installedSizeBytes),
       },
     );
   } else {
@@ -157,7 +161,7 @@ function PreinstalledToolCard({
       { id: "preinstalledTools.sizeInfo" },
       {
         download: size(state.target.archiveSizeBytes),
-        installed: size(state.target.installedSizeBytes, 3),
+        installed: size(state.target.installedSizeBytes),
       },
     );
   }
@@ -228,6 +232,10 @@ function PreinstalledToolCard({
           <Switch
             id={`preinstalled-agent-${state.toolId}`}
             data-testid="preinstalled-tools-agent-enabled"
+            aria-label={intl.formatMessage(
+              { id: "preinstalledTools.agentEnabledAria" },
+              { name: state.displayName },
+            )}
             aria-describedby={`preinstalled-agent-description-${state.toolId}`}
             checked={state.agentEnabled}
             disabled={pending}
@@ -334,7 +342,7 @@ function PreinstalledToolCard({
             <AlertDialogDescription>
               {intl.formatMessage(
                 { id: "preinstalledTools.deleteDescription" },
-                { size: size(installed?.installedSizeBytes ?? 0, 3) },
+                { size: size(installed?.installedSizeBytes ?? 0) },
               )}
               {autoInstallEnabled ? ` ${text("deleteAutoNotice")}` : null}
               {deleteNotice ? ` ${deleteNotice}` : null}
@@ -411,6 +419,7 @@ export function PreinstalledToolsDialog({ open, onOpenChange }: PreinstalledTool
           <Switch
             id="preinstalled-tools-auto-install"
             data-testid="preinstalled-tools-auto-install"
+            aria-label={text("autoInstall")}
             aria-describedby="preinstalled-tools-auto-description"
             checked={state?.autoInstallEnabled ?? false}
             disabled={!state || pending}

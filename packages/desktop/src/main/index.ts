@@ -405,6 +405,15 @@ const linuxDesktopIntegrationIconPath =
       ? join(process.resourcesPath, "icon_512x512.png")
       : join(import.meta.dirname, "../../build/icons/512x512.png")
     : iconPath;
+// macOS app icons follow the 824/1024 safe-area grid. The regular icon.png is full-bleed
+// for Linux/tray/About surfaces; the Dock override uses the padded art so Dock sizing matches
+// other macOS apps. Packaged builds ship this beside the regular icon.
+const dockIconPath =
+  process.platform === "darwin"
+    ? app.isPackaged
+      ? join(process.resourcesPath, "icon_dock.png")
+      : join(import.meta.dirname, "../../build/icon_dock.png")
+    : iconPath;
 // Cold start race fix: The initial value is the persistent interface language (synchronous reading) in setting.json, not DEFAULT_LOCALE.
 // In the past, you had to wait until whenReady asynchronously read the settings before assigning the value. This was the request issued before (remote control notification/status, telemetry, etc.)
 // All with X-Client-Language=zh-CN. When there is no setting file when starting for the first time, it is determined by the system language after the app is ready.
@@ -2463,7 +2472,7 @@ app.whenReady().then(async () => {
     );
   }
 
-  applyAppIcon(iconPath);
+  applyAppIcon(dockIconPath);
   // Electron's net.request can only be used after the app is ready; grayscale requests are still bypass preheating and do not block the first Host.
   // Preheating was started before reading the persistent language, and X-Client-Language would take the default language and enter the 1-hour cache;
   // Must be started after currentApplicationLocale is determined.

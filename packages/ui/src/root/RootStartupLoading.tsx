@@ -36,9 +36,9 @@ export function PixCodeStartupLogoBadge({
     <div
       data-desktop-logo-badge={size === "titlebar" ? "true" : undefined}
       className={cn(
-        "relative flex items-center justify-center bg-[linear-gradient(180deg,#000000_0%,#151718_100%)] text-[#ffffff] before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-[rgba(255,255,255,0.1)] before:content-['']",
+        "relative flex items-center justify-center bg-[linear-gradient(180deg,#ffffff_0%,#f4f5f7_100%)] text-[#0b0b0c] before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-[rgba(0,0,0,0.08)] before:content-['']",
         size === "titlebar"
-          ? "size-5 rounded shadow-sm/20 before:border-white/20"
+          ? "size-5 rounded shadow-sm/20 before:border-black/10"
           : "size-24 rounded-3xl shadow-xl/20",
       )}
     >
@@ -49,7 +49,7 @@ export function PixCodeStartupLogoBadge({
             @keyframes pixcode-badge-shimmer-spin { to { --pixcode-badge-angle: 360deg; } }
             .pixcode-badge-shimmer {
               position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-              background: conic-gradient(from var(--pixcode-badge-angle), transparent 0deg, transparent 250deg, rgba(255,255,255,0.65) 300deg, transparent 350deg);
+              background: conic-gradient(from var(--pixcode-badge-angle), transparent 0deg, transparent 250deg, rgba(0,0,0,0.35) 300deg, transparent 350deg);
               -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
               -webkit-mask-composite: xor; mask-composite: exclude;
               animation: pixcode-badge-shimmer-spin 2.4s linear infinite;

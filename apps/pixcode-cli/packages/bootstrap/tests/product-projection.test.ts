@@ -1088,7 +1088,7 @@ describe("ProductProjection Gold Test (L1)", () => {
       { turnNumber: 1, input: "write a long reply", messageId: "user-output-title-sidecar" },
       { turnId },
     );
-    appendAssistantResponse("assistant-title-p1", "main turn first segment", "length");
+    appendAssistantResponse("assistant-title-p1", "main turn first segment ", "length");
     log.push(
       SessionEventType.ModelComplete,
       {

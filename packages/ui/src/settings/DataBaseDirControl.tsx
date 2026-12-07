@@ -82,6 +82,7 @@ export function DataBaseDirControl({
         <Input
           size="lg"
           data-testid={TID_SETTINGS_DATA_BASE_DIR_INPUT}
+          aria-label={intl.formatMessage({ id: "settings.dataBaseDir" })}
           value={localDataBaseDir}
           readOnly
           disabled={isSaving || isPickingDataBaseDir}

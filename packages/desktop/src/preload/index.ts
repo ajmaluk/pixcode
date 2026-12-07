@@ -732,9 +732,28 @@ contextBridge.exposeInMainWorld("pixcode", {
   },
   /** Register window full screen status change callback, return disposer */
   onWindowFullscreenChanged: (callback: (isFullscreen: boolean) => void): (() => void) => {
-    const handler = (_event: unknown, isFullscreen: boolean) => callback(isFullscreen);
+    let eventRevision = 0;
+    const handler = (_event: unknown, isFullscreen: boolean) => {
+      eventRevision += 1;
+      callback(isFullscreen);
+    };
     ipcRenderer.on(PlatformChannels.WindowFullscreenChanged, handler);
-    return () => ipcRenderer.removeListener(PlatformChannels.WindowFullscreenChanged, handler);
+    // The initial did-finish-load push can arrive before React subscribes (for example when the
+    // window starts fullscreen or the renderer reloads). Read the native state on every
+    // subscription, but do not let a slower read overwrite a newer change event.
+    const requestRevision = eventRevision;
+    void ipcRenderer.invoke(PlatformChannels.GetWindowFullscreen).then(
+      (isFullscreen: unknown) => {
+        if (requestRevision === eventRevision && typeof isFullscreen === "boolean") {
+          callback(isFullscreen);
+        }
+      },
+      () => {},
+    );
+    return () => {
+      eventRevision += 1;
+      ipcRenderer.removeListener(PlatformChannels.WindowFullscreenChanged, handler);
+    };
   },
   /** Read the window maximized status and the system's native rounded corner capabilities */
   getDesktopWindowChromeState: (): Promise<DesktopWindowChromeState> =>

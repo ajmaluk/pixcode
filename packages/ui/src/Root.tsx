@@ -17,7 +17,7 @@ import {
   RequestSecurityWorkspaceBridge,
   setRequestSecurityReporter,
 } from "@/request-security-edition/index.js";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LucideProvider, RefreshCw } from "lucide-react";
 import {
   APP_RUNTIME_PREFERENCES_CHANGED_BROADCAST_CHANNEL,
@@ -74,7 +74,7 @@ import { StoreProvider, usePixCodeStore } from "@/store/StoreProvider.js";
 import { setMcpStorePlatform } from "@/store/mcpStore.js";
 import { usePixCodeSessionStore } from "@/store/pixcodeSessionStore.js";
 import { TabStoreProvider, useTabStore, useTabStoreApi } from "@/store/TabStoreProvider.js";
-import { isSettingsTab, isWorkspaceTab, type WorkspaceTabState } from "@/store/tabStore.js";
+import { isSettingsTab, isWorkspaceTab } from "@/store/tabStore.js";
 import { logger } from "@/logger.js";
 import { RootShell } from "@/root/RootShell.js";
 import { RootWorkspaceContent } from "@/root/RootWorkspaceContent.js";
@@ -130,6 +130,7 @@ import {
 } from "@/v4/telemetry/ConversationTelemetryAttachment.js";
 import { installConversationTelemetryParityE2EBridge } from "@/v4/telemetry/conversationTelemetryParityE2E.js";
 import { useSourceServerUpdateNotifications } from "@/root/sourceServerUpdateNotifications.js";
+import { ReleaseNotesDialogController } from "@/ReleaseNotesDialogController.js";
 import type {
   DeviceAdditionResult,
   DeviceAdditionReturnTarget,
@@ -553,12 +554,10 @@ function RootInner({
   );
   const webRemoteControlFeatureEnabled = useWebRemoteControlFeatureEnabled();
   // Bugfix: WebRemoteControlDialog is only a switchable display entrance, and its local state cannot determine the global remote control state.
-  // Root directly polls the main process status, making the remote control session running/active the only source of truth.
-  const webRemoteControlStatus = useWebRemoteControlStatus({
+  // Root directly polls the main process status so the Host remains the source of truth for the dialog.
+  useWebRemoteControlStatus({
     enabled: Boolean(webRemoteControlFeatureEnabled && isDesktop),
   });
-  const webRemoteControlSessionActive =
-    webRemoteControlStatus.status === "running" || webRemoteControlStatus.status === "active";
   const refreshProviderState = useRootProviderStateRefresh(services);
   useRootProviderSettingsSnapshot(services);
   useEffect(() => {
@@ -1711,6 +1710,7 @@ function RootInner({
           </RemoteWorkspaceControllerProvider>
         )}
         {onboardingDialog}
+        <ReleaseNotesDialogController />
       </OccupationOnboarding>
     </RootShell>
   );

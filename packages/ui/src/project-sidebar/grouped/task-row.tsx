@@ -186,9 +186,6 @@ function GroupedTaskRowOverlay(props: GroupedTaskRowProps) {
 
   return (
     <div
-      role={undefined}
-      tabIndex={undefined}
-      data-mobile-active-task={undefined}
       className={cn(
         "group/task-row",
         TASK_GROUP_ROW_CLASS,

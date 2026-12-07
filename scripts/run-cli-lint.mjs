@@ -7,7 +7,12 @@ import { dirname, join, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPolicy } from "./architecture/policy.mjs";
 import { pristineUpstreamFiles } from "./architecture/upstream-admission.mjs";
-import { classifyLintDiagnostics, parseLintCommand } from "./cli-lint-admission.mjs";
+import {
+  classifyLintDiagnostics,
+  parseLintCommand,
+  stripOxlintConfigArgs,
+  stripOxlintIgnorePattern,
+} from "./cli-lint-admission.mjs";
 
 const exec = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,9 +31,14 @@ async function main() {
   // Isolate CLI lint from the root .oxlintrc.json ignorePatterns ("apps/pixcode-cli") without adding a nested .oxlintrc.json that root oxlint would traverse into.
   const configDir = await mkdtemp(join(tmpdir(), "pixcode-cli-lint-"));
   const configPath = join(configDir, "oxlint.json");
+  // Oxlint now accepts only one --config. Root config ignores apps/pixcode-cli for the main
+  // workspace; remove that one entry instead of passing a second config next to package args.
   await writeFile(
     configPath,
-    JSON.stringify({ rules: {}, ignorePatterns: ["tests/graphs/**", "tests/graphs"] }),
+    stripOxlintIgnorePattern(
+      await readFile(resolve(root, ".oxlintrc.json"), "utf8"),
+      "apps/pixcode-cli",
+    ),
   );
   try {
     for (const parent of ["packages", "tools"]) {
@@ -45,7 +55,7 @@ async function main() {
         }
         if (!manifest.scripts?.lint) continue;
         const args = [
-          ...parseLintCommand(manifest.scripts.lint),
+          ...stripOxlintConfigArgs(parseLintCommand(manifest.scripts.lint)),
           "--config",
           configPath,
           "--ignore-pattern",

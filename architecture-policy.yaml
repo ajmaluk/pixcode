@@ -2336,7 +2336,8 @@ exceptions:
     paths:
       - packages/services/src/onboarding/
       - packages/ui/src/onboarding/
-    reason: The onboarding directory (record persistence service and trigger hook) is an existing feature module already merged to staging; this fix tightens the returning-user decision and fallback inside its existing boundaries, and module adopt registration needs a separate boundary review that is not part of this defect fix.
+      - packages/ui/src/hooks/useOnboardingRecordService.ts
+    reason: The onboarding directory (record persistence service and trigger hook) is an existing feature module already merged to staging; this fix tightens the returning-user decision and fallback inside its existing boundaries, and module adopt registration needs a separate boundary review that is not part of this defect fix. The hook is included because it now uses the existing optional service accessor instead of a conditional hook call.
   - id: settings-search-existing-row-edit
     rule: unmanaged-new-file
     paths: [packages/ui/src/settings/ProactiveSuggestionsSetting.tsx]
@@ -2690,3 +2691,21 @@ exceptions:
     rule: unmanaged-new-file
     paths: [packages/web/vite/remoteFrontendVersion.mjs]
     reason: The PixCode rename only translates Chinese comments to English; version resolution logic and module boundaries are unchanged.
+  - id: software-update-settings-section
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/settings/SoftwareUpdateSection.tsx
+      - packages/ui/src/hooks/useDesktopUpdateMenu.ts
+    reason: "The Software update settings section (specs/software-update-settings.md) reuses the existing desktop updater state and commands instead of adding a second updater owner. The hook shares the same getUpdateState/onUpdateStateChanged/onUpdateCheckResult subscription and manual-check dispatch between the Help menu and Settings, adding no download queue, version cache, or install scheduling; taking over the whole unmanaged ui module is out of scope."
+  - id: cli-update-command-new-file
+    rule: unmanaged-new-file
+    paths:
+      - apps/pixcode-cli/packages/cli/src/update-command.ts
+    reason: "The installed CLI distribution updater (specs/cli-update-command.md) owns only manifest validation, SHA-256 verification, release staging, and the current symlink switch. It reads the distribution feed already produced by scripts/build-pixcode.mjs and is called from the existing CLI command and slash-command entry points; no new module boundary or second Server updater, and taking over all of pixcode-cli is out of scope."
+  - id: release-changelog-notes
+    rule: unmanaged-new-file
+    paths:
+      - packages/shared/src/release-notes.ts
+      - packages/shared/src/release-notes.generated.ts
+      - packages/ui/src/ReleaseNotesDialogController.tsx
+    reason: "The release changelog (specs/release-changelog.md) adds one generated data module, its typed re-export, and the single controller that shows the notes once per version. It reuses the existing dialog components and local storage, starts no network request or update check, and changes no existing module boundary; taking over the unmanaged shared and ui modules is out of scope."

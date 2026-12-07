@@ -698,7 +698,7 @@ it.each(["continuous", "replayable"] as const)(
       ).toBe(true);
     }
     // Capacity pruning does not modify the original results used by the history directory.
-    expect(ended[0]!.summary).toHaveLength(80000);
+    expect(ended[0]!.summary).toHaveLength("result".repeat(40000).length);
   },
 );
 

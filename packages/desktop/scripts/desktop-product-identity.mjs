@@ -22,6 +22,10 @@ export const pixcodeBrand = Object.freeze({
   // External homepage and support email; only change these two lines when changing domain names, packaging metadata and README are referenced here.
   homepage: "https://pixcode.uthakkan.in",
   supportEmail: "support@uthakkan.in",
+  // Public attribution; keep in sync with specs/agent-identity.md and the CLI identity prefix.
+  developerName: "Muhammed Ajmal U K (UTHAKKAN)",
+  developerLocation: "Kerala, India",
+  contactEmail: "contact@uthakkan.in",
 });
 
 const PRODUCTION_IDENTITY = Object.freeze({

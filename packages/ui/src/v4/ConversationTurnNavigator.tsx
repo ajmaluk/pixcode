@@ -168,7 +168,6 @@ function ConversationTurnNavigatorImpl({
                 key={item.key}
                 item={item}
                 itemIndex={itemIndex}
-                itemCount={items.length}
                 start={virtualRow.start}
                 active={itemIndex === activeItemIndex}
                 visualDistance={
@@ -192,7 +191,6 @@ function ConversationTurnNavigatorImpl({
 const ConversationTurnNavigatorItemView = memo(function ConversationTurnNavigatorItemView({
   item,
   itemIndex,
-  itemCount,
   start,
   active,
   visualDistance,
@@ -202,7 +200,6 @@ const ConversationTurnNavigatorItemView = memo(function ConversationTurnNavigato
 }: {
   item: ConversationTurnNavigatorItem;
   itemIndex: number;
-  itemCount: number;
   start: number;
   active: boolean;
   visualDistance: number | undefined;
@@ -230,8 +227,6 @@ const ConversationTurnNavigatorItemView = memo(function ConversationTurnNavigato
               { id: "chat.turnNavigator.jumpToQuery" },
               { index: String(itemIndex + 1) },
             )}
-            aria-posinset={itemIndex + 1}
-            aria-setsize={itemCount}
             data-testid={testId(TID_V4_TURN_NAVIGATOR_ITEM, item.key)}
             data-item-index={itemIndex}
             data-unit-index={item.unitIndex}

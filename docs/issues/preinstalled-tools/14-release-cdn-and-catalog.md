@@ -10,6 +10,8 @@ Status: in-progress
 
 Resource issuer deploys validated resources CDN, the built-in catalog fills the relative path. 2026-11-06 User confirmed access to 15 resources uploaded, default only `https://pixcode.uthakkan.in/releases/preinstalled-tools`; The environmental variable covers still an orderly candidate. Upon completion, the user can download the preloading tool for the corresponding platform.
 
+> 2026-12-05 correction: the site domain now serves only the marketing site and returns 404 for `/releases/preinstalled-tools/*`. The app default is `https://cdn-zcode.z.ai/zcode/preinstalled-tools`, which hosts the published archives.
+
 We'll take over the old ones. [Document Tool Preset 11](../document-tool-preinstall/11-real-resources-and-local-full-chain.md) Real CDN Part of it. The first step is completed by the publisher (manual); Once deployment is complete, Agent Writes and authenticates the datalog.
 
 - To the publisher:

@@ -207,6 +207,30 @@ The version defaults to the root `package.json` version. Output is written to `d
 
 Upload the entire directory to the configured download base URL. The installer downloads the runtime package from that URL, installs it to `~/.pixcode/runtime` by default, and creates the `pixcode` command in `~/.local/bin`. Override these directories with `PIXCODE_DIST_HOME` and `PIXCODE_DIST_BIN_DIR`, respectively.
 
+After installation, check or install CLI updates with the same feed:
+
+```bash
+pixcode update --check   # Report installed and latest versions
+pixcode update           # Download, verify, and switch the current release
+```
+
+The installed release reads the feed URL from its `package.json` (`distribution.baseUrl`); set
+`PIXCODE_DIST_BASE_URL` to override it. The running process keeps the old code and the next launch
+uses the new release. In the TUI, `/update`, `/update check`, and `/update install` use the same
+updater. Source checkouts and the Agent bundled with PixCode Desktop do not self-update; update
+Desktop instead.
+
+## Release notes
+
+Every release is documented in [CHANGELOG.md](CHANGELOG.md) and on
+[pixcode.uthakkan.in/changelog](https://pixcode.uthakkan.in/changelog). PixCode Desktop and Web also
+show a one-time "What's new" dialog after a version change; closing it records the version.
+
+Release notes are authored once in `docs/releases/changelog.json`. Run `pnpm release-notes:sync`
+after editing it to regenerate `CHANGELOG.md`, the shared in-app notes, and the website data;
+`pnpm release-notes:check` fails when any generated copy is stale. The newest entry must match the
+root `package.json` version.
+
 Existing Lite users should switch to the new build command, environment variables, and installer. Installation does not remove old Lite directories or migrate/delete session data.
 
 To test a packaged build locally, extract and run it directly without uploading or installing it:

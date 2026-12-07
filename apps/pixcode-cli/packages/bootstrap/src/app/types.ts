@@ -319,6 +319,12 @@ export type SendInputOptions = SubmitPromptOptions & {
   requireIdle?: boolean;
   expectedTurnId?: TurnId;
   commandKind?: "sendText" | "sendGoalCommand" | "compact";
+  /**
+   * Opt-in for surfaces that render native quiz/flashcard directives: route quiz-like input
+   * through the Visualize skill before the model answers. Off for terminal and other surfaces
+   * that cannot display cards.
+   */
+  nativeInteractiveRouting?: boolean;
 };
 
 export interface UserPromptInput {

@@ -1,5 +1,5 @@
+/* oxlint-disable max-lines -- concrete Writer explicitly maintains their respective canonical keys in the same file, avoiding Schema/Registry to create another layer of mapping at runtime. */
 import { recordRequestObservation } from "./request-security-edition/index.js";
-/* oxlint-disable eslint(max-lines) -- concrete Writer explicitly maintains their respective canonical keys in the same file, avoiding Schema/Registry to create another layer of mapping at runtime. */
 import {
   context,
   ROOT_CONTEXT,
@@ -391,7 +391,9 @@ export class AgentExecutionTelemetryRuntime
             "pixcode.model_call.model_role": safeEnum(input.modelRole),
             "pixcode.model_call.requested_provider_id": safeString(input.requested.providerId, 128),
             "pixcode.model_call.requested_model": safeString(input.requested.requestedModel, 128),
-            "pixcode.model_call.reasoning_capability": safeEnum(input.requested.reasoning.capability),
+            "pixcode.model_call.reasoning_capability": safeEnum(
+              input.requested.reasoning.capability,
+            ),
             "pixcode.model_call.reasoning_requested_state": safeEnum(
               input.requested.reasoning.requestedState,
             ),
@@ -792,7 +794,9 @@ class TurnWriter extends TrackedBaseWriter implements AgentTurnSpanWriter {
   finishCompleted(
     resultType: "assistant_message" | "tool_request" | "no_output" | "other" = "other",
   ): void {
-    this.finishCompletedIfOpen(() => this.setAttribute("pixcode.agent_turn.result_type", resultType));
+    this.finishCompletedIfOpen(() =>
+      this.setAttribute("pixcode.agent_turn.result_type", resultType),
+    );
   }
 
   finishFailed(
@@ -1360,7 +1364,12 @@ class ModelAttemptWriter extends TrackedBaseWriter implements ModelAttemptSpanWr
   }
 
   setCacheReadTokens(tokens: number): void {
-    this.setUsage("cacheReadTokens", "cache_read", tokens, "pixcode.model_attempt.cache_read_tokens");
+    this.setUsage(
+      "cacheReadTokens",
+      "cache_read",
+      tokens,
+      "pixcode.model_attempt.cache_read_tokens",
+    );
   }
 
   setCacheWriteTokens(tokens: number): void {
@@ -1387,7 +1396,10 @@ class ModelAttemptWriter extends TrackedBaseWriter implements ModelAttemptSpanWr
   }
 
   setProviderErrorMessage(message: string): void {
-    this.setAttribute("pixcode.model_attempt.provider_error_message", sanitizeErrorMessage(message));
+    this.setAttribute(
+      "pixcode.model_attempt.provider_error_message",
+      sanitizeErrorMessage(message),
+    );
   }
 
   setRetryAfterMs(delayMs: number): void {

@@ -297,6 +297,7 @@ export function HookForm({
               </Label>
               <Switch
                 id="hook-async-command"
+                aria-label={intl.formatMessage({ id: "settings.hooks.async" })}
                 checked={asyncCommand}
                 onCheckedChange={setAsyncCommand}
               />

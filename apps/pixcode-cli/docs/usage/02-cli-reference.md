@@ -10,9 +10,13 @@ pixcode skills list --json
 pixcode commands list --json
 pixcode plugins list --json
 pixcode hooks trust status --workspace /absolute/path/to/project --json
+pixcode update --check
+pixcode update
 ```
 
 Enter TUI without parameters. `--prompt`/`-p` must have non-empty text; do not treat `-p` as a switch without a value, nor use bare positional arguments in place of prompt. `app-server` is the protocol service entrance, not an ordinary question and answer command for batch tasks.
+
+`pixcode update` updates only an installer-managed CLI distribution under `~/.pixcode/runtime` (override with `PIXCODE_DIST_HOME`). `--check` reports the installed and latest versions without writing files. The in-session `/update` command defaults to install; `/update check` is the check-only path. Source checkouts and the Desktop-bundled Agent are not self-updated and report that Desktop or the CLI installer owns the update. Source Server installations use the separate Server CLI `update` command against `~/.pixcode/server`.
 
 ## Parameters
 

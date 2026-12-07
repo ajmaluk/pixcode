@@ -4,6 +4,8 @@
 
 After the end of the mandate, changes to the documents covered by the mandate are consolidated under the title of the mandate and under the entry on the mandate, while maintaining the information on the rotation required for subsequent access to the rollback function.
 
+The conversation files capsule is scoped to the active task's persisted `changeSummary`: its count, `+/-` totals, and file list contain only files the task changed. Unrelated dirty files in the workspace Git checkout are not shown, and the capsule is hidden when the task has no file changes. Git branch switching still uses the workspace dirty count for its safety check.
+
 ## Data stream
 
 1. Agent Runtime file writing continues to record original only `fileChanges`

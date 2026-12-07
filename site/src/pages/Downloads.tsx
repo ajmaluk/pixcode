@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Seo from "../components/Seo";
 import {
   CHECKSUMS_URL,
   releaseAssetUrl,
+  RELEASE_TAG,
   RELEASES_URL,
   ROUTES,
   detectOS,
@@ -115,11 +117,12 @@ export default function Downloads() {
         <section className="block">
           <div className="wrap">
             <div className="sec-head">
-              <div className="kicker">Get PixCode</div>
+              <div className="kicker">Get PixCode · {RELEASE_TAG}</div>
               <h1>Download for macOS, Windows, and Linux.</h1>
               <p className="sec-sub">
-                Choose your platform installer below. The desktop package includes both the
-                graphical app and the terminal CLI.
+                Choose your platform installer below for PixCode {RELEASE_TAG}. The desktop package
+                includes both the graphical app and the terminal CLI.{" "}
+                <Link to="/changelog">See what&apos;s new in {RELEASE_TAG}</Link>.
               </p>
             </div>
             {os && (
@@ -257,11 +260,11 @@ export default function Downloads() {
               </p>
               <h2>Unsigned builds (Gatekeeper)</h2>
               <p>
-                Public PixCode builds are not code-signed yet. On macOS, first open with
-                right-click → Open; if blocked, go to System Settings → Privacy &amp; Security →
-                Open Anyway. Linux packages do not need paid signing. Windows may show SmartScreen
-                — choose More info → Run anyway. Signing may be added later through SignPath,
-                Microsoft Trusted Signing, or a purchased certificate.
+                Public PixCode builds are not code-signed yet. On macOS, first open with right-click
+                → Open; if blocked, go to System Settings → Privacy &amp; Security → Open Anyway.
+                Linux packages do not need paid signing. Windows may show SmartScreen — choose More
+                info → Run anyway. Signing may be added later through SignPath, Microsoft Trusted
+                Signing, or a purchased certificate.
               </p>
               <h2>Updates</h2>
               <p>

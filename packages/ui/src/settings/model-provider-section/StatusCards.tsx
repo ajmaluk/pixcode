@@ -2,7 +2,6 @@ import { CodingPlanEntryButton } from "@/settings/CodingPlanEntryButton.js";
 /* eslint-disable max-lines -- Coding Plan/Start Plan status card centrally arranges status, actions and package blocks. Currently, keep the same file to avoid splitting the status semantics. */
 import {
   isStartPlanModelProviderId,
-  resolveModelProviderFamilySpecByProviderId,
   type UsageEntitlementSubscriptionDetail,
   type UsageQuotaLimit,
   type PixCodeAccountAccess,
@@ -248,8 +247,6 @@ export function CodingPlanStatusPanel({
   const isNotPurchased = effectiveViewState.displayStatus === "notPurchased";
   const actionIsDisconnected = effectiveViewState.actionStatus === "disconnected";
   const isStartPlanProvider = isStartPlanModelProviderId(providerId);
-  const providerIcon =
-    resolveModelProviderFamilySpecByProviderId(providerId)?.oauthProviderId ?? null;
   const canDisconnectProvider =
     !isStartPlanProvider &&
     Boolean(onDisconnect) &&

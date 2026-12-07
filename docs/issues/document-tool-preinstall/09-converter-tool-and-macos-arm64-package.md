@@ -10,6 +10,8 @@ Status: done
 
 (a) To develop an engineering tool to convert the LibreOffice official installation package into a resource package in compliance with the 02 contract; Output first and fully validated on-board macOS Arm64 resource kit.
 
+> 2026-12-05 correction: archive-internal identities keep the legacy `zcode-tool-resource.json` name (the published, hash-pinned archives contain it; renaming broke extraction). Current contract: [preinstalled-tools README](../../preinstalled-tools/README.md).
+
 - Tool flow (spec "Resource production, distribution and in-house installation"): download or read the official package of the specified version GPG Signing from dmg `.app` • Add Chinese-based fonts (in this LibreOffice's own font directory), license instructions and official source acquisition methods into a single archive output list entry (size, size)SHA-256, entry, required documents, running checks)
 - No self-authorization, no changes to the official binary system. The tool should be structured to facilitate the addition of other platforms.
 - Select the Chinese-language font to be packed, with at least one lineless liner and one liner, and confirm that the font permit is distributed with the package.
@@ -47,14 +49,14 @@ All on board. macOS Arm64 is done.
 ### 2026-10-28 — shared pre-contract delivery
 
 - First update spec 01: Conversion output does not include URL (b) Strict metadata; Submitted by the publisher URL Then create a complete running time list to avoid forging undeployed items CDN Address.
-- Archive identity file as `pixcode-tool-resource.json`, share strict scheme with 03; Tools, resource versions, systems and architecture must be matched before running.
+- Archive identity file as `zcode-tool-resource.json`, share strict scheme with 03; Tools, resource versions, systems and architecture must be matched before running.
 - This phase will only deliver shared schema, release adapters and re-entry projects, and does not mean that the official resource pack has passed GPG, signature, Gatekeeper or document effects acceptance.
 - Root typecheck, Lint (172 items already waring, 0 error, achectecture (0 description) and release of project test 2/2 passed; Freezing of access to installation.
 - Official macOS Arm64 26.8.1 Installation packages and two fixed versions of Chinese fonts have been downloaded and the actual summary recorded; The installation of the package summary is in line with the officially published values. GPG Licences for the installation of software have yet to be confirmed and therefore no official procedures have been implemented.
 
 ### 2026-10-28 — Essential for archival identity
 
-- The shared product and the running time list are now mandatory. `pixcode-tool-resource.json` Make it a requirement to prevent only the entry and the identity documents from being missed when the reuse is activated.
+- The shared product and the running time list are now mandatory. `zcode-tool-resource.json` Make it a requirement to prevent only the entry and the identity documents from being missed when the reuse is activated.
 - Roots and CLI typecheck/lint• Adoption of the structural inspection; Issuance of engineering tests 2/2, affected CLI Installation contract with Bash Rapid Test 16/16 passed. New task tree first constructed CLI Rerun after relying CLI Testing; Initial Missing `@pixcode/contracts` Environmental errors in construction products are ruled out.
 - Original shared contract submitted as `f7dbeb5c2de`; This supplement does not represent the completion of the real resource acceptance.
 

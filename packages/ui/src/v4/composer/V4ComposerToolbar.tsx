@@ -19,7 +19,6 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlarmClockIcon } from "lucide-react";
 import { cn } from "@/components/lib/utils.js";
 import {
-  getModelProviderFamilySpec,
   resolveModelProviderFamilySpecByProviderId,
   PIXCODE_AGENT_PROVIDER,
   type ProviderFamilyConnectionSelection,

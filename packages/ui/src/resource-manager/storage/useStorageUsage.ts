@@ -19,7 +19,7 @@ export interface StorageUsageState {
   snapshot: StorageUsageSnapshot | null;
   scanning: boolean;
   rescan: () => Promise<void>;
-  clean: (request: StorageCleanRequest) => Promise<StorageCleanResult>;
+  cleanMany: (requests: readonly StorageCleanRequest[]) => Promise<readonly StorageCleanResult[]>;
 }
 
 export function useStorageUsage({
@@ -114,17 +114,25 @@ export function useStorageUsage({
     };
   }, [enabled, bridge, start, cancel]);
 
-  const clean = useCallback(
-    async (request: StorageCleanRequest) => {
+  const cleanMany = useCallback(
+    async (requests: readonly StorageCleanRequest[]) => {
       if (!bridge) throw new Error("storage bridge unavailable");
       jobIdRef.current = null;
       setScanning(false);
-      const result = await bridge.clean(request);
-      await start();
-      return result;
+      const results: StorageCleanResult[] = [];
+      try {
+        for (const request of requests) {
+          results.push(await bridge.clean(request));
+        }
+      } finally {
+        // A later category can fail after earlier ones were deleted; always rescan so the visible
+        // sizes converge to the real disk state instead of the pre-clean snapshot.
+        await start();
+      }
+      return results;
     },
     [bridge, start],
   );
 
-  return { snapshot, scanning, rescan: start, clean };
+  return { snapshot, scanning, rescan: start, cleanMany };
 }

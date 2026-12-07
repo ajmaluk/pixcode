@@ -103,7 +103,7 @@ function ModelProviderNavigationButton({
         type="button"
         disabled={isLoadingItem}
         aria-label={label}
-        aria-selected={isSelected}
+        aria-current={isSelected ? "true" : undefined}
         data-state={isSelected ? "selected" : "idle"}
         data-testid={testId(TID_MODEL_PROVIDER_NAV_ITEM, item.key)}
         onClick={() => {
@@ -187,7 +187,7 @@ function SortableModelProviderNavigationButton({
         ref={setNodeRef}
         style={style}
         aria-label={label}
-        aria-selected={isSelected}
+        aria-current={isSelected ? "true" : undefined}
         data-state={isSelected ? "selected" : "idle"}
         data-testid={testId(TID_MODEL_PROVIDER_NAV_ITEM, item.key)}
         onClick={() => onSelectNavItem(item)}

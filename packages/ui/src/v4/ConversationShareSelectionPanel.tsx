@@ -260,11 +260,13 @@ function ConversationShareSelectionPanelImpl({
                         <div className="relative flex h-5 w-6 shrink-0 items-center justify-center">
                           {/* Bugfix: Originally, only the 14px Checkbox body received clicks, and the 24px slot was just a layout container; use a 32px label that does not occupy the layout to expand the hot area to avoid changing the list spacing and visual size. */}
                           <label
+                            htmlFor={`share-select-${item.key}`}
                             data-conversation-share-checkbox-hit-area="true"
                             onClick={(event) => event.stopPropagation()}
                             className="absolute flex size-8 cursor-pointer items-center justify-center"
                           >
                             <Checkbox
+                              id={`share-select-${item.key}`}
                               checked={selected}
                               disabled={item.isRunning}
                               aria-label={item.userPreview}

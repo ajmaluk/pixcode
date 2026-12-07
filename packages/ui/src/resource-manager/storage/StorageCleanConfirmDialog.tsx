@@ -20,7 +20,7 @@ import { formatBytes } from "@/resource-manager/resourceUsageView.js";
 import { storageCategoryTitleId } from "./storageCategoryPresentation.js";
 
 export interface StorageCleanConfirmTarget {
-  categoryId: StorageCategoryId;
+  categoryIds: StorageCategoryId[];
   bytes: number;
 }
 
@@ -36,6 +36,8 @@ export function StorageCleanConfirmDialog({
   onConfirm: () => void;
 }) {
   const { intl } = usePixCodeIntl();
+  const singleCategoryId =
+    target?.categoryIds.length === 1 ? (target.categoryIds[0] ?? null) : null;
   return (
     <AlertDialog
       open={target !== null}
@@ -45,17 +47,27 @@ export function StorageCleanConfirmDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>
             {target
-              ? intl.formatMessage(
-                  { id: "resourceManager.storage.confirmTitle" },
-                  {
-                    category: intl.formatMessage({ id: storageCategoryTitleId(target.categoryId) }),
-                  },
-                )
+              ? singleCategoryId
+                ? intl.formatMessage(
+                    { id: "resourceManager.storage.confirmTitle" },
+                    {
+                      category: intl.formatMessage({
+                        id: storageCategoryTitleId(singleCategoryId),
+                      }),
+                    },
+                  )
+                : intl.formatMessage({ id: "resourceManager.storage.confirmAllTitle" })
               : null}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {target
-              ? `${intl.formatMessage({ id: `resourceManager.storage.confirmDescription.${target.categoryId}` })} ${intl.formatMessage(
+              ? `${
+                  singleCategoryId
+                    ? intl.formatMessage({
+                        id: `resourceManager.storage.confirmDescription.${singleCategoryId}`,
+                      })
+                    : intl.formatMessage({ id: "resourceManager.storage.confirmAllDescription" })
+                } ${intl.formatMessage(
                   { id: "resourceManager.storage.confirmSize" },
                   { size: formatBytes(target.bytes) },
                 )}`

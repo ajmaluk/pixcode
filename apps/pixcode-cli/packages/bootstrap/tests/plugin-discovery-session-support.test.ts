@@ -23,7 +23,15 @@ describe("plugin discovery input admission", () => {
       const legacy = inputIntentMetadata(command, options);
       expect(supported[PLUGIN_DISCOVERY_INPUT]).toBe(true);
       expect(legacy[PLUGIN_DISCOVERY_INPUT]).toBeUndefined();
-      expect(JSON.parse(JSON.stringify(supported))).toEqual(JSON.parse(JSON.stringify(legacy)));
+      // Admission stamps each call with Date.now(); comparing the serialized snapshots must not
+      // depend on the two calls landing in the same millisecond under a loaded parallel suite.
+      // JSON also drops the symbol-keyed plugin discovery flag, which the separate assertions above cover.
+      const comparableSnapshot = (value: typeof supported) => {
+        const snapshot = JSON.parse(JSON.stringify(value)) as Record<string, unknown>;
+        delete snapshot.admittedAt;
+        return snapshot;
+      };
+      expect(comparableSnapshot(supported)).toEqual(comparableSnapshot(legacy));
       expect(
         inputIntentMetadataFromCanonical(command, {
           ...supported,

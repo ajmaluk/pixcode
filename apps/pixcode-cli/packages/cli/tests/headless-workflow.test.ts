@@ -429,6 +429,21 @@ test("stream-json does not duplicate progress onto stderr", async () => {
   assert.equal(ctx.stderr.output().includes("workflow dwfrun-abc"), false);
 });
 
+test("headless /update is handled locally without building an app", async () => {
+  const ctx = createContext(["--prompt", "/update check"]);
+  const deps = createRunDeps();
+  let receivedArgs: string | undefined;
+  deps.updateCli = async (args) => {
+    receivedArgs = args;
+    return "PixCode CLI 1.0.1 is up to date.";
+  };
+  assert.equal(await run(ctx, deps), 0);
+  assert.equal(receivedArgs, "check");
+  assert.match(ctx.stdout.output(), /is up to date/u);
+  // A local update response must not start a model turn.
+  assert.equal(deps.appOptions(), undefined);
+});
+
 // —————————————————————————————————————————————————————————————
 // Waiting for settlement (on the fly run + notification driven round)
 // —————————————————————————————————————————————————————————————

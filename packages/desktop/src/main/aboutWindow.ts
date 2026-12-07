@@ -94,10 +94,10 @@ export function createCustomAboutDialogHtml(input: CustomAboutDialogHtmlInput): 
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(0, 0, 0, 0.08);
         border-radius: 12px;
-        background: linear-gradient(180deg, #000000 0%, #151718 100%);
-        color: #ffffff;
+        background: linear-gradient(180deg, #ffffff 0%, #f4f5f7 100%);
+        color: #0b0b0c;
         box-shadow: 0 10px 13px -3px rgb(0 0 0 / 0.2), 0 4px 5px -3px rgb(0 0 0 / 0.2);
       }
 
@@ -174,20 +174,16 @@ export function createCustomAboutDialogHtml(input: CustomAboutDialogHtmlInput): 
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="118"
-              height="100"
+              height="117"
               fill="none"
-              viewBox="0 0 256 218"
+              viewBox="56 72 392 388"
               class="app-logo"
               focusable="false"
             >
               <path
                 fill="currentColor"
-                d="M134.4 0.130152L116.48 25.6022C113.665 29.5699 109.054 32.0019 104.064 32.0019H6.3999V0C6.3999 0.130149 134.4 0.130152 134.4 0.130152Z"
-              />
-              <path fill="currentColor" d="M256 0.130127L102.401 217.732H0L153.599 0.130127H256Z" />
-              <path
-                fill="currentColor"
-                d="M121.601 217.732L139.65 192.134C142.465 188.166 147.076 185.734 152.067 185.734H249.604V217.736H121.601V217.732Z"
+                fill-rule="evenodd"
+                d="M173 88H312a120 120 0 0 1 0 240h-98q-12 0-21 8L94.4 423.1Q72 443 78.2 413.6L102.5 300Q116.6 234 170 234h132a26 26 0 0 0 0-52H121q-17 0-9.1-15.1L143.8 105.7Q153 88 173 88Z"
               />
             </svg>
           </div>

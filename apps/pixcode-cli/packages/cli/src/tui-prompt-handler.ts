@@ -20,10 +20,7 @@ import {
   prepareTuiAppRuntime,
 } from "./tui-prompt-handler-runtime.js";
 import { DEFAULT_CLI_CLEANUP_TIMEOUT_MS, runCliCleanupWithTimeout } from "./shutdown.js";
-import {
-  loginForTui,
-  logoutForTui,
-} from "./tui-auth.js";
+import { loginForTui, logoutForTui } from "./tui-auth.js";
 import {
   listCustomCommandsForTui,
   listSessionsForTui,
@@ -37,6 +34,7 @@ import {
   type TuiPromptHandler,
 } from "./tui-command-state.js";
 import { createTuiModelAvailabilityChecker } from "./tui-login-state.js";
+import { runCliUpdateSlash } from "./update-command.js";
 import { withTuiMetadata } from "./tui-submit-metadata.js";
 import { DEFAULT_CLI_WORKFLOW_MODE, resolveWorkflowModeRuntimeConfig } from "./workflow-mode.js";
 import type {
@@ -303,6 +301,7 @@ export function createTuiSubmitPrompt(
       await runtime.modelSelectionConfigRepository.saveConfiguredDefault(selection);
     },
     logout: () => logoutForTui(deps),
+    update: deps.updateCli ?? ((args) => runCliUpdateSlash(args, { version })),
     setLocale: async (locale) => {
       if (app?.setLocale) {
         const result = await app.setLocale(locale);

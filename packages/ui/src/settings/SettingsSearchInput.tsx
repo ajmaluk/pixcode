@@ -20,6 +20,13 @@ export function SettingsSearchInput({
   trailingAction?: ReactNode;
 }) {
   const canClear = Boolean(onClear && props.value && !props.disabled);
+  // Search fields are icon+placeholder only. Use the placeholder as a fallback accessible name
+  // unless the caller supplied an explicit label or labelledby relationship.
+  const accessibleLabel =
+    props["aria-label"] ??
+    (props["aria-labelledby"] || typeof props.placeholder !== "string"
+      ? undefined
+      : props.placeholder);
 
   return (
     <div className={cn("relative", containerClassName)}>
@@ -31,6 +38,7 @@ export function SettingsSearchInput({
         {...props}
         type="search"
         size="lg"
+        aria-label={accessibleLabel}
         className={cn(
           "h-9 rounded-xl pl-9 [&::-webkit-search-cancel-button]:appearance-none",
           (canClear || trailingAction) && "pr-9",

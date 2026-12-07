@@ -1,3 +1,4 @@
+/* oxlint-disable max-lines -- Trace analysis keeps cache accounting, timeline normalization, and report assembly over one parsed event stream; splitting would duplicate the shared cursor model. */
 import { basename } from "node:path";
 import type {
   CacheReport,
@@ -689,7 +690,11 @@ function buildContextSnapshots(
         sections,
         systemPrompt,
         observationLevel: systemPrompt ? "full" : sections.length > 0 ? "metadata" : "inferred",
-        warnings: systemPrompt ? [] : ["The model_request in the current data source does not have a complete system prompt."],
+        warnings: systemPrompt
+          ? []
+          : [
+              "The model_request in the current data source does not have a complete system prompt.",
+            ],
       }),
     );
   }
@@ -1138,7 +1143,9 @@ function cacheReportsFromDb(
       segments: [],
       limitations:
         read > 0 || write > 0
-          ? ["There are aggregate cache tokens in SQLite, but there is no text-by-text cache report."]
+          ? [
+              "There are aggregate cache tokens in SQLite, but there is no text-by-text cache report.",
+            ]
           : ["There is token usage in SQLite, but cache read/write is not observed."],
     });
   }
@@ -1164,7 +1171,8 @@ function buildDeveloperRequests(
     requests.push({
       title: "Produce context_snapshot before model request",
       eventName: "context_snapshot",
-      reason: "Only contextual metadata is visible for the current data source, or no system prompt text is visible at all.",
+      reason:
+        "Only contextual metadata is visible for the current data source, or no system prompt text is visible at all.",
       schema: [
         "traceId/sessionId/turnId/modelRequestId",
         "sections[].name/source/chars/tokens/contentHash/preview/artifactRef",
@@ -1177,7 +1185,8 @@ function buildDeveloperRequests(
     requests.push({
       title: "Output text-by-text prompt cache report",
       eventName: "prompt_cache_report",
-      reason: "Provider usage only caches tokens and does not indicate which text fragments hit the cache.",
+      reason:
+        "Provider usage only caches tokens and does not indicate which text fragments hit the cache.",
       schema: [
         "traceId/sessionId/turnId/modelRequestId",
         "usage.input/output/total/cacheRead/cacheWrite",
@@ -1190,7 +1199,8 @@ function buildDeveloperRequests(
     requests.push({
       title: "Add development period Session event JSONL sink",
       eventName: "session_event_jsonl_sink",
-      reason: "Structured logs are more like diagnostic indexes; Session events are the source of truth for restoring traces.",
+      reason:
+        "Structured logs are more like diagnostic indexes; Session events are the source of truth for restoring traces.",
       schema: [
         "append-only JSONL through SessionEventSink",
         "same envelope fields as docs/design/v2/logging.md",

@@ -2160,7 +2160,6 @@ export function AutomationEditView({
                       <button
                         type="button"
                         data-testid={TID_AUTOMATION_SCHEDULE_ADD}
-                        aria-invalid={scheduleRemoved && validationErrors.has("schedule")}
                         className={cn(
                           "flex h-9 w-full items-center gap-1 rounded-xl border bg-input px-2 text-ui-base font-normal leading-5 text-foreground-subtle transition-colors hover:border-input-border-hover hover:text-foreground focus-visible:border-input-border-focused focus-visible:bg-input-focused data-[state=open]:border-input-border-focused data-[state=open]:bg-input-focused data-[state=open]:text-foreground",
                           validationErrors.has("schedule")

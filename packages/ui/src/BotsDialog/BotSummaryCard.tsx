@@ -154,7 +154,11 @@ export function BotSummaryCard({
         {botIdentityDescription}
       </div>
       <div className="shrink-0">
-        <Switch checked={bot.enabled} onCheckedChange={(enabled) => onPatchBot({ enabled })} />
+        <Switch
+          aria-label={selectedBotDisplayName}
+          checked={bot.enabled}
+          onCheckedChange={(enabled) => onPatchBot({ enabled })}
+        />
       </div>
     </div>
   );

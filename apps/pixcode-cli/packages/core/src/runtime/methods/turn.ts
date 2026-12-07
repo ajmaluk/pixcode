@@ -65,6 +65,8 @@ import { createRuntimeCommandId } from "../command-queue.js";
 import type { PromptRuntimeCommand } from "../command-queue.js";
 import { enqueueCancellableRuntimeCommand } from "./runtime-command-submit.js";
 import { buildReferencedSessionContextReminderBody } from "../../session-context/references.js";
+import { VISUAL_REFERENCE_REQUIRED_MARKER } from "../../skills/native-interactive.js";
+import { ensureVisualizationReference } from "../helpers/gen-ui-output.js";
 import { runRegularTurnLoop } from "./turn-loop.js";
 import { appendInterruptMarker } from "./interrupt-marker.js";
 import {
@@ -867,6 +869,7 @@ export async function executeTurnCommand(
           currentUserMessageId: userMessageId,
           events,
           input,
+          requiresVisualReference: input.includes(VISUAL_REFERENCE_REQUIRED_MARKER),
           ...(options?.inputId ? { inputId: options.inputId } : {}),
           modelResponse: "",
           model: loopModel,
@@ -949,6 +952,14 @@ export async function executeTurnCommand(
             this,
             loopState,
             loopState.stableBoundaryAssistantMessageId,
+          );
+        }
+        if (loopState.requiresVisualReference && loopState.visualArtifactPath) {
+          // The skill's reference line is the renderer's only signal to mount the visual. When
+          // the model wrote the artifact but forgot the line, attach it from the real file path.
+          loopState.modelResponse = ensureVisualizationReference(
+            loopState.modelResponse,
+            loopState.visualArtifactPath,
           );
         }
         const completeEvent = this.createEvent(

@@ -26,10 +26,7 @@ import {
   resolveEntitledAccountProviderAccessFingerprint,
 } from "@/lib/accountProviderAccess.js";
 import { buildUsageEntitlementCacheKey } from "@/lib/usageEntitlementCache.js";
-import {
-  isMaxCodingPlanSnapshot,
-  resolveSidebarCodingPlanUpgradeFallbackProviderId,
-} from "@/lib/sidebarCodingPlanUpgrade.js";
+import { isMaxCodingPlanSnapshot } from "@/lib/sidebarCodingPlanUpgrade.js";
 import {
   createCodingPlanFunnelContext,
   resolveCodingPlanEntryPlanState,
@@ -281,11 +278,12 @@ export function useWorkspaceSidebarFooterUsageSummaryState({
     selectedProviderId && isCodingPlanModelProviderId(selectedProviderId)
       ? selectedProviderId
       : undefined;
-  const upgradeTargetProviderId =
+  // Do not fall back to a provider-family id: that id is not a coding-plan provider and the
+  // upgrade dialog would render nothing. The entry stays hidden until a real provider exists.
+  const upgradeTargetProviderId: SidebarUsageCodingPlanProviderId | undefined =
     selectedUpgradeProviderId ??
     currentUsageSource?.providerId ??
-    availableCodingPlanProviders[0]?.providerId ??
-    resolveSidebarCodingPlanUpgradeFallbackProviderId(providerFamilyDomain);
+    availableCodingPlanProviders[0]?.providerId;
   return {
     audience: currentUsageSource?.audience,
     availableCodingPlanProviders,
@@ -317,9 +315,14 @@ export function WorkspaceSidebarFooterUsageSummaryContent({
   const { intl } = usePixCodeIntl();
   const entryGate = useCodingPlanEntryGate();
   const { providerEntitlements, upgradeTargetProviderId } = state;
+  // Only a real account coding-plan provider can open the purchase dialog. The PixCode provider
+  // does not exist yet, so this is undefined today and the entry is not rendered.
+  const upgradeProviderId =
+    upgradeTargetProviderId && isCodingPlanModelProviderId(upgradeTargetProviderId)
+      ? upgradeTargetProviderId
+      : undefined;
   const upgradeProviderSnapshot =
-    providerEntitlements.find((item) => item.providerId === upgradeTargetProviderId)?.snapshot ??
-    null;
+    providerEntitlements.find((item) => item.providerId === upgradeProviderId)?.snapshot ?? null;
   const upgradeActionLabelId = isMaxCodingPlanSnapshot(upgradeProviderSnapshot)
     ? "sidebar.usage.plan.renew"
     : "sidebar.usage.plan.upgrade";
@@ -337,33 +340,36 @@ export function WorkspaceSidebarFooterUsageSummaryContent({
         <BarChart3Icon className="size-4" />
         {intl.formatMessage({ id: "sidebar.usage.plan.openStats" })}
       </DropdownMenuItem>
-      {/* Product requirements: The upgrade entrance is always displayed; when the current package is not resolved, the brand is determined by the current provider family. */}
-      <DropdownMenuItem
-        data-testid={TID_SIDEBAR_CODING_PLAN_UPGRADE_BUTTON}
-        disabled={entryGate.status === "loading"}
-        aria-busy={entryGate.status === "loading"}
-        onSelect={() => {
-          if (entryGate.status !== "ready") {
-            entryGate.retry?.();
-            return;
-          }
-          onUpgradeClick?.(
-            upgradeTargetProviderId,
-            createCodingPlanFunnelContext({
-              providerId: upgradeTargetProviderId,
-              upgradeSource: "profile_menu",
-              eventRegion: "app.profile",
-              eventText: intl.formatMessage({ id: upgradeActionLabelId }),
-              entryPlanState: resolveCodingPlanEntryPlanState({
-                snapshot: upgradeProviderSnapshot,
+      {/* The upgrade entry requires a real coding-plan provider. PixCode does not ship one yet,
+          so it stays hidden instead of offering a menu item that cannot open a dialog. */}
+      {upgradeProviderId ? (
+        <DropdownMenuItem
+          data-testid={TID_SIDEBAR_CODING_PLAN_UPGRADE_BUTTON}
+          disabled={entryGate.status === "loading"}
+          aria-busy={entryGate.status === "loading"}
+          onSelect={() => {
+            if (entryGate.status !== "ready") {
+              entryGate.retry?.();
+              return;
+            }
+            onUpgradeClick?.(
+              upgradeProviderId,
+              createCodingPlanFunnelContext({
+                providerId: upgradeProviderId,
+                upgradeSource: "profile_menu",
+                eventRegion: "app.profile",
+                eventText: intl.formatMessage({ id: upgradeActionLabelId }),
+                entryPlanState: resolveCodingPlanEntryPlanState({
+                  snapshot: upgradeProviderSnapshot,
+                }),
               }),
-            }),
-          );
-        }}
-      >
-        <RocketIcon className="size-4" />
-        {entryGate.label ?? intl.formatMessage({ id: upgradeActionLabelId })}
-      </DropdownMenuItem>
+            );
+          }}
+        >
+          <RocketIcon className="size-4" />
+          {entryGate.label ?? intl.formatMessage({ id: upgradeActionLabelId })}
+        </DropdownMenuItem>
+      ) : null}
     </>
   );
 }

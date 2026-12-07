@@ -37,6 +37,36 @@ function usePrefersReducedMotion() {
   return prefersReducedMotion;
 }
 
+/**
+ * Browser rAF stops while the window is hidden/occluded. Motion's exit animation would then
+ * freeze with both the old and the new label in the toolbar; outside a visible, focused window
+ * render only the current label and let the animation run again on the next focus.
+ */
+function useToolbarLabelAnimationEnabled() {
+  const [enabled, setEnabled] = useState(() => {
+    if (typeof document === "undefined") return false;
+    return document.visibilityState === "visible" && document.hasFocus();
+  });
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const update = () => {
+      setEnabled(document.visibilityState === "visible" && document.hasFocus());
+    };
+    update();
+    window.addEventListener("focus", update);
+    window.addEventListener("blur", update);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      window.removeEventListener("focus", update);
+      window.removeEventListener("blur", update);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+
+  return enabled;
+}
+
 export function RollingToolbarLabel({
   label,
   className,
@@ -51,6 +81,8 @@ export function RollingToolbarLabel({
   value?: string;
 }) {
   const reducedMotion = usePrefersReducedMotion();
+  const animationEnabled = useToolbarLabelAnimationEnabled();
+  const showStaticLabel = reducedMotion || !animationEnabled;
   const content =
     prefix !== undefined && value !== undefined ? (
       <>
@@ -69,8 +101,8 @@ export function RollingToolbarLabel({
       )}
       title={label}
     >
-      {/* Reduce animation also preserves the same layer of text lines: truncated styles of model triggers cannot fall on vendor/model fragments. */}
-      {reducedMotion ? (
+      {/* Static text also preserves the same layer of text lines: truncated styles of model triggers cannot fall on vendor/model fragments. */}
+      {showStaticLabel ? (
         <span className="inline-flex min-w-0 whitespace-nowrap leading-[1.25]">{content}</span>
       ) : (
         <AnimatePresence initial={false} mode="popLayout">

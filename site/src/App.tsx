@@ -7,6 +7,7 @@ import PluginDetail from "./pages/PluginDetail";
 import Models from "./pages/Models";
 import Pricing from "./pages/Pricing";
 import Faq from "./pages/Faq";
+import Changelog from "./pages/Changelog";
 import { Docs, Terms, Privacy } from "./components/DocPage";
 import NotFound from "./pages/NotFound";
 
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/models" element={<Models />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/faq" element={<Faq />} />
+        <Route path="/changelog" element={<Changelog />} />
         <Route path="/docs" element={<Docs />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />

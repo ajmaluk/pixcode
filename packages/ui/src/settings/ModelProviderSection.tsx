@@ -777,7 +777,6 @@ export function ModelProviderSection({
           }
           return;
         }
-        const provider = availability?.loginProvider;
         requestLoginEntry(undefined);
       })().catch((error) =>
         logger.warn("[ModelProviderSection] Failed to connect package", {

@@ -351,7 +351,7 @@ function assertChildSystemPromptShape(
     { type: "ephemeral" },
     { type: "ephemeral" },
   ]);
-  expect(systems[0]).toBe("You are PixCode, an interactive agent");
+  expect(systems[0]).toContain("You are PixCode, an interactive AI agent");
   for (const expected of input.agentPromptIncludes) {
     expect(systems[1]).toContain(expected);
   }

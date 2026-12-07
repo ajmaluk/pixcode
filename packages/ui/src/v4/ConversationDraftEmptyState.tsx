@@ -5,6 +5,7 @@
  * The mobile remote control reuses the same component, but continues to retain the 20px compact title; the desktop draft homepage is adapted to the width of the title itself.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ChatLoadingOrbs } from "@/components/ai-elements/chat-loading.js";
 import { cn } from "@/components/lib/utils.js";
 import { usePixCodeIntl } from "@/i18n/IntlProvider.js";
 import { useIsOfficeMode } from "@/hooks/useInterfaceMode.js";
@@ -212,26 +213,16 @@ export function ConversationDraftEmptyState({
 
 function PixCodeEmptyStateLogo({ className }: { className?: string }) {
   return (
-    <svg
-      aria-hidden="true"
+    <ChatLoadingOrbs
+      toneClassName="text-current"
       className={cn(
         className,
-        "opacity-50",
+        "size-full opacity-50",
         "[-webkit-mask-image:linear-gradient(to_bottom,black_0%,transparent_85%,transparent_100%)]",
         "[-webkit-mask-repeat:no-repeat] [-webkit-mask-size:100%_100%]",
         "[mask-image:linear-gradient(to_bottom,black_0%,transparent_85%,transparent_100%)]",
         "[mask-repeat:no-repeat] [mask-size:100%_100%]",
       )}
-      width="512"
-      height="512"
-      viewBox="0 0 512 512"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M173 88H312a120 120 0 0 1 0 240h-98q-12 0-21 8L94.4 423.1Q72 443 78.2 413.6L102.5 300Q116.6 234 170 234h132a26 26 0 0 0 0-52H121q-17 0-9.1-15.1L143.8 105.7Q153 88 173 88Z"
-        fill="currentColor"
-      />
-    </svg>
+    />
   );
 }

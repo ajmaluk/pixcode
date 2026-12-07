@@ -201,9 +201,11 @@ function stopClick(event: ReactMouseEvent<HTMLDivElement>) {
 export function WorkflowTimelineScrollbar({
   scrollRef,
   viewport,
+  controlsId,
 }: {
   scrollRef: RefObject<HTMLDivElement | null>;
   viewport: TimelineViewport;
+  controlsId: string;
 }) {
   const { intl } = usePixCodeIntl();
   const [dragging, setDragging] = useState(false);
@@ -250,6 +252,7 @@ export function WorkflowTimelineScrollbar({
   return (
     <div
       aria-label={intl.formatMessage({ id: "chat.toolCall.workflow.timeline.scrollbar" })}
+      aria-controls={controlsId}
       aria-orientation="horizontal"
       aria-valuemax={100}
       aria-valuemin={0}

@@ -88,6 +88,7 @@ import { PersonalizationSection } from "@/settings/PersonalizationSection.js";
 import { BrowserSettingsSection } from "@/settings/BrowserSettingsSection.js";
 import { ComputerUseSection } from "@/settings/ComputerUseSection.js";
 import { ShortcutSettingsSection } from "@/settings/ShortcutSettingsSection.js";
+import { SoftwareUpdateSection } from "@/settings/SoftwareUpdateSection.js";
 import {
   SettingsSearch,
   SettingsSearchTargetContext,
@@ -1867,6 +1868,8 @@ export function SettingsPage({
                                 })}
                               </p>
                             )
+                          ) : activeSection === "softwareUpdate" ? (
+                            <SoftwareUpdateSection isDesktop={Boolean(isDesktop)} />
                           ) : activeSection === "appearance" ? (
                             <AppearanceSectionContent
                               isMacDesktop={Boolean(isDesktop && isMacDesktop)}

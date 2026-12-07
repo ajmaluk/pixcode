@@ -30,6 +30,7 @@ import { runPrompt } from "./prompt-command.js";
 import { runPluginsCommand, type PluginsCommandFlags } from "./plugins-command.js";
 import { runSkillsCommand } from "./skills-command.js";
 import { runTuiCommand } from "./tui-command.js";
+import { CLI_UPDATE_COMMAND_USAGE, runCliUpdateCommand } from "./update-command.js";
 import { resolveBrowserStateSelection, validateBrowserStateFlags } from "./browser-state-option.js";
 import {
   DEFAULT_CLI_WORKFLOW_MODE,
@@ -690,6 +691,30 @@ export const run = async (ctx: RunContext, deps: RunDependencies = {}): Promise<
       );
     case "doctor":
       return runDoctor(ctx, options, workingDirectory);
+    case "update": {
+      const updateArgs = parsed.positionals.slice(1);
+      if (
+        parsed.values.force === true ||
+        updateArgs.length > 1 ||
+        (updateArgs[0] !== undefined && updateArgs[0] !== "check" && updateArgs[0] !== "install") ||
+        // `--check` and an explicit `install` contradict each other; reject instead of silently
+        // letting check-only win while the user asked to install.
+        (parsed.values.check === true && updateArgs[0] === "install")
+      ) {
+        ctx.stderr.write(`${CLI_UPDATE_COMMAND_USAGE}\n`);
+        return 1;
+      }
+      return await runCliUpdateCommand(
+        {
+          checkOnly: parsed.values.check === true || updateArgs[0] === "check",
+          env,
+          entryPath: process.argv[1],
+          json: parsed.values.json === true,
+          version,
+        },
+        { stderr: ctx.stderr, stdout: ctx.stdout },
+      );
+    }
     case "login":
       return await runLoginCommand(
         ctx,

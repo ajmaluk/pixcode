@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: pixcode-media: http: https:; media-src 'self' blob: pixcode-media: http: https:; connect-src 'self' http: https: ws: wss:; frame-src 'self' blob: http: https: pixcode-sandbox:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: pixcode-media: http: https:; media-src 'self' blob: pixcode-media: http: https:; connect-src 'self' http: https: ws: wss:; frame-src 'self' blob: http: https: pixcode-sandbox:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
     />
     <title>PixCode</title>
     <style>
@@ -49,7 +49,7 @@
         align-items: center;
         justify-content: center;
         border-radius: 24px;
-        background: linear-gradient(180deg, #000000 0%, #151718 100%);
+        background: linear-gradient(180deg, #ffffff 0%, #f4f5f7 100%);
         box-shadow:
           0 20px 25px -5px rgb(0 0 0 / 0.2),
           0 8px 10px -6px rgb(0 0 0 / 0.2);
@@ -64,8 +64,8 @@
         inset: 0;
         pointer-events: none;
         content: "";
-        /* The startup logo shell has a fixed dark background, so its border must not follow light-theme tokens. */
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        /* The startup logo shell has a fixed light background, so its border must not follow theme tokens. */
+        border: 1px solid rgba(0, 0, 0, 0.08);
         border-radius: inherit;
       }
 
@@ -92,7 +92,7 @@
           from var(--startup-badge-angle),
           transparent 0deg,
           transparent 250deg,
-          rgba(255, 255, 255, 0.65) 300deg,
+          rgba(0, 0, 0, 0.35) 300deg,
           transparent 350deg
         );
         -webkit-mask:
@@ -112,7 +112,7 @@
       .startup-logo {
         width: 56px;
         height: auto;
-        color: #ffffff;
+        color: #0b0b0c;
       }
 
       @keyframes startup-logo-pop {

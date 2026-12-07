@@ -192,7 +192,7 @@ export function InteractiveQuizCard({ quiz }: { quiz: InteractiveQuiz }) {
                   {question.options.map((option) => (
                     <label
                       key={option.id}
-                      className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-ui-base text-foreground hover:border-border-hover"
+                      className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-ui-base text-foreground transition-colors hover:border-border-hover has-[:checked]:border-icon-blue/60 has-[:checked]:bg-icon-blue/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50"
                     >
                       <input
                         type={question.type === "single" ? "radio" : "checkbox"}
@@ -200,7 +200,9 @@ export function InteractiveQuizCard({ quiz }: { quiz: InteractiveQuiz }) {
                         value={option.id}
                         checked={selected.includes(option.id)}
                         onChange={() => updateOption(questionIndex, question, option.id)}
-                        className="mt-0.5 size-4 shrink-0 accent-primary"
+                        // `primary` is the black/white action color and `brand` is also
+                        // monochrome in the PixCode themes; selection uses the blue icon accent.
+                        className="mt-0.5 size-4 shrink-0 accent-icon-blue"
                       />
                       <span className="min-w-0">
                         <span className="tabular-nums">{option.id}.</span> {option.text}

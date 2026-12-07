@@ -341,8 +341,9 @@ export function ConfigSelect({
     triggerClassName,
     shouldShowHighPermissionModeIcon &&
       // High-privilege mode requires that the warning text color be maintained in the toolbar to prevent users from ignoring the current risk level.
+      // The decorative warning accent is only 3:1 on the light composer; use the high-contrast warning text role instead.
       // The icon is only responsible for replacing it with shield-alert, and the color status is still uniformly carried by the trigger to ensure that the hover/expanded state does not flash back to the default color.
-      "text-warning hover:text-warning aria-expanded:text-warning",
+      "text-[var(--color-warning-surface-foreground)] hover:text-[var(--color-warning-surface-foreground)] aria-expanded:text-[var(--color-warning-surface-foreground)]",
     // Guarded is visually distinguished from YOLO; the icon inherits light blue and does not fall back to the default color when hovering/expanding.
     option.category === "mode" &&
       option.currentValue === "guarded" &&
@@ -350,7 +351,7 @@ export function ConfigSelect({
   );
   const resolvedLeadingIconClassName = cn(
     "pointer-events-none size-4 text-current",
-    shouldShowHighPermissionModeIcon && "text-warning",
+    shouldShowHighPermissionModeIcon && "text-[var(--color-warning-surface-foreground)]",
   );
 
   const selectContentProps = shouldUseToolbarFloatingSelect

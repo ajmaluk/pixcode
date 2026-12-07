@@ -439,6 +439,8 @@ export const TID_RESOURCE_MANAGER_STORAGE_TOTAL = "resource-manager-storage-tota
 export const TID_RESOURCE_MANAGER_STORAGE_STATUS = "resource-manager-storage-status";
 /** Explorer "Storage" tab: Recalculate button */
 export const TID_RESOURCE_MANAGER_STORAGE_RESCAN = "resource-manager-storage-rescan";
+/** Explorer "Storage" tab: clean every cleanable category with one confirmation */
+export const TID_RESOURCE_MANAGER_STORAGE_CLEAN_ALL = "resource-manager-storage-clean-all";
 /** Explorer "Storage" tab: disk card (suffix=volume key serial number) */
 export const TID_RESOURCE_MANAGER_STORAGE_DISK_CARD = "resource-manager-storage-disk-card";
 /** Explorer "Storage" tab: the root directory line in the disk card (suffix=rootId) */

@@ -33,9 +33,12 @@ import { createNodeContextSourceAdapter } from "@pixcode/adapters/context";
 import { createMcpAdapter } from "@pixcode/adapters/mcp";
 import {
   AgentRuntime,
+  buildPluginReferenceCatalog,
+  buildSkillTurnPrompt,
+  isNativeInteractiveIntent,
+  isVisualExplanationIntent,
   normalizeAgentProfiles,
   PermissionService,
-  buildPluginReferenceCatalog,
   writeWorkflowDraft,
   type AmendWorkflowRunSettingsInput,
   type ResumeSessionResult,
@@ -1139,6 +1142,23 @@ export async function createPixCodeApp(options: PixCodeAppOptions): Promise<PixC
           userConfigPath: options.userConfigPath,
           workingDirectory,
         });
+      },
+      resolveNativeInteractivePrompt: async (text) => {
+        const nativeInteractive = isNativeInteractiveIntent(text);
+        const visualExplanation = !nativeInteractive && isVisualExplanationIntent(text);
+        if (!nativeInteractive && !visualExplanation) return undefined;
+        // `--prompt` and /skill callers already wrap the turn themselves; nesting a second
+        // "use the skill" instruction changes the task text the model receives.
+        if (text.trimStart().startsWith("Use the skill named `")) return undefined;
+        const catalog = await getRuntime().getSkillCatalog(traceContext);
+        const hasVisualize = catalog.skills.some(
+          (skill) => skill.name === "visualize" || skill.qualifiedName === "visualize:visualize",
+        );
+        return hasVisualize
+          ? buildSkillTurnPrompt("visualize", text, {
+              requireVisualizationReference: visualExplanation,
+            })
+          : undefined;
       },
       inputHistoryStore,
       logger,

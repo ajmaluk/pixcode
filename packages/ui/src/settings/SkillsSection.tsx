@@ -638,6 +638,7 @@ export function SkillsSection({
           {skill.scope === "plugin" ? null : (
             <>
               <Switch
+                aria-label={skill.name}
                 checked={skill.enabled}
                 onCheckedChange={(checked) => {
                   void setEnabled(skill.id, checked);
@@ -831,7 +832,9 @@ export function SkillsSection({
             </div>
             {groupedSkills.local.length > 0 ? (
               renderSkillList(groupedSkills.local)
-            ) : directInstalledSkillCount === 0 && !query.trim() ? (
+            ) : directInstalledSkillCount === 0 &&
+              groupedSkills.plugin.length === 0 &&
+              !query.trim() ? (
               <PluginInstallEmptyState
                 title={intl.formatMessage({
                   id: "settings.plugin.skills.emptyInstalledTitle",

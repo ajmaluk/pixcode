@@ -16,7 +16,12 @@ import {
   normalizePromptInput,
   projectInputHistoryAttachments,
 } from "./prompt-input.js";
-import type { PrepareUserExecutionBoundary, SubmitPromptOptions, PixCodeApp } from "./types.js";
+import type {
+  PrepareUserExecutionBoundary,
+  SendInputOptions,
+  SubmitPromptOptions,
+  PixCodeApp,
+} from "./types.js";
 import type { CliDefaultSelection } from "./cli-default-selection.js";
 
 type InputFacade = Pick<
@@ -49,6 +54,11 @@ interface CreateInputFacadeDeps {
     text: string,
     options?: Pick<SubmitPromptOptions, "abortSignal" | "traceContext">,
   ) => Promise<string | undefined>;
+  /**
+   * Optional intent router for surfaces that render native quiz/flashcard directives. It returns
+   * a replacement runtime prompt (the visible input stays unchanged) when the skill is available.
+   */
+  resolveNativeInteractivePrompt?: (text: string) => Promise<string | undefined>;
   inputHistoryStore?: InputHistoryStorePort;
   logger: Logger;
   prepareUserExecutionBoundary: PrepareUserExecutionBoundary;
@@ -146,7 +156,7 @@ export function createInputFacade(deps: CreateInputFacadeDeps): InputFacade {
 
   const prepareRuntimePrompt = async (
     promptInput: ReturnType<typeof normalizePromptInput>,
-    options?: SubmitPromptOptions,
+    options?: SendInputOptions,
   ): Promise<{ input: string; storedAttachments?: TurnAttachment[] }> => {
     const storedAttachments = await externalizePromptAttachments(promptInput.attachments, {
       artifactStore: deps.artifactStore,
@@ -157,8 +167,15 @@ export function createInputFacade(deps: CreateInputFacadeDeps): InputFacade {
       abortSignal: options?.abortSignal,
       traceContext: options?.traceContext ?? deps.traceContext,
     });
+    // Native card surfaces need one deterministic Skill load; a plain quiz request otherwise
+    // depends on the model noticing the catalog description. The visible/persisted input remains
+    // the user's original text (displayInput below), only the runtime turn is routed.
+    const nativeInteractivePrompt =
+      resolvedCommandPrompt === undefined && options?.nativeInteractiveRouting === true
+        ? await deps.resolveNativeInteractivePrompt?.(promptInput.text)
+        : undefined;
     return {
-      input: resolvedCommandPrompt ?? promptInput.text,
+      input: resolvedCommandPrompt ?? nativeInteractivePrompt ?? promptInput.text,
       ...(storedAttachments ? { storedAttachments } : {}),
     };
   };

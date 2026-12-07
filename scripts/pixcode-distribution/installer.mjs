@@ -52,13 +52,39 @@ ACTUAL_SHA256="$(node -e "const fs=require('node:fs'),crypto=require('node:crypt
   exit 1
 }
 
+# Archive members are remote input: confine them to the release root before extraction.
+MEMBERS="$(tar -tzf "$ARCHIVE")"
+[ -n "$MEMBERS" ] || { echo "pixcode install: release archive is empty" >&2; exit 1; }
+if printf '%s\\n' "$MEMBERS" | grep -Ev '^(pixcode|pixcode/.*)$' >/dev/null; then
+  echo "pixcode install: release archive contains an unsafe path" >&2
+  exit 1
+fi
+if printf '%s\\n' "$MEMBERS" | grep -E '(^|/)\\.\\.(/|$)' >/dev/null; then
+  echo "pixcode install: release archive contains an unsafe path" >&2
+  exit 1
+fi
+
 mkdir -p "$INSTALL_DIR/releases" "$BIN_DIR"
 TARGET="$INSTALL_DIR/releases/$VERSION"
 rm -rf "$TARGET.new"
 mkdir -p "$TARGET.new"
 tar -xzf "$ARCHIVE" -C "$TARGET.new"
+
+# The updater applies the same layout contract; an archive that cannot run must not be installed.
+RELEASE_DIR="$TARGET.new/${packageDirName}"
+for REQUIRED in package.json agent/pixcode.cjs agent/provider/pixcode-builtin.json bin/pixcode.mjs server/entry-http.js web/index.html; do
+  [ -f "$RELEASE_DIR/$REQUIRED" ] || {
+    echo "pixcode install: release is missing $REQUIRED" >&2
+    exit 1
+  }
+done
+node -e "const fs=require('node:fs');const p=JSON.parse(fs.readFileSync(process.argv[1]+'/package.json','utf8'));if(p.name!=='pixcode-runtime'||p.version!==process.argv[2])process.exit(1)" "$RELEASE_DIR" "$VERSION" || {
+  echo "pixcode install: release metadata does not match latest.json" >&2
+  exit 1
+}
+
 rm -rf "$TARGET"
-mv "$TARGET.new/${packageDirName}" "$TARGET"
+mv "$RELEASE_DIR" "$TARGET"
 rm -rf "$TARGET.new"
 ln -sfn "$TARGET" "$INSTALL_DIR/current"
 

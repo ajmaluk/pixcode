@@ -197,7 +197,7 @@ function MessageBlock({
     return (
       <ExpandableTrajectoryMessage
         message={message}
-        role={message.role}
+        messageRole={message.role}
         roleLabel={roleLabel}
         callDurationLabel={
           typeof callDurationMs === "number" ? formatTrajectoryDuration(callDurationMs) : "—"
@@ -362,7 +362,7 @@ function ResponseMessageRow({
   return (
     <ExpandableTrajectoryMessage
       message={message}
-      role="assistant"
+      messageRole="assistant"
       visualRole={visualRole}
       roleLabel={roleLabel}
       callDurationLabel={

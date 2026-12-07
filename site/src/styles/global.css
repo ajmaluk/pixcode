@@ -145,7 +145,7 @@ header.site .wrap {
   width: 26px;
   height: 26px;
   border-radius: 7px;
-  box-shadow: 0 0 16px rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 16px rgba(0, 0, 0, 0.18);
 }
 nav.main {
   display: flex;
@@ -1385,6 +1385,88 @@ h2 {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.55;
+}
+
+/* Release changelog */
+.changelog {
+  display: grid;
+  gap: 18px;
+  margin-top: 38px;
+}
+.changelog-entry {
+  padding: 28px;
+}
+.changelog-entry:hover {
+  transform: none;
+  box-shadow: none;
+}
+.changelog-entry-head {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+}
+.changelog-version {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.changelog-version h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.changelog-version time {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.changelog-headline {
+  margin: 10px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.changelog-summary {
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.changelog-sections {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+.changelog-section h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.changelog-section ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.changelog-section li::marker {
+  color: var(--accent);
+}
+.changelog-section code {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  font-family: var(--mono);
+  font-size: 0.9em;
+  color: var(--fg);
+}
+@media (min-width: 860px) {
+  .changelog-sections {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .ico {
   width: 38px;

@@ -9,11 +9,9 @@ export const RELEASE_VERSION =
     : "0.0.0";
 export const RELEASE_TAG = `v${RELEASE_VERSION}`;
 export const DOWNLOAD_BASE_URL = `${GITHUB_URL}/releases/download/${RELEASE_TAG}`;
-export const releaseAssetName = (platform: string) =>
-  `PixCode-${RELEASE_VERSION}-${platform}`;
+export const releaseAssetName = (platform: string) => `PixCode-${RELEASE_VERSION}-${platform}`;
 export const releaseFileUrl = (name: string) => `${DOWNLOAD_BASE_URL}/${name}`;
-export const releaseAssetUrl = (platform: string) =>
-  releaseFileUrl(releaseAssetName(platform));
+export const releaseAssetUrl = (platform: string) => releaseFileUrl(releaseAssetName(platform));
 export const CHECKSUMS_URL = releaseFileUrl("SHA256SUMS.txt");
 export const CONTACT_EMAIL = "contact@uthakkan.in";
 
@@ -35,6 +33,10 @@ export const ROUTES: Record<string, RouteMeta> = {
     title: "Download PixCode — macOS, Windows, Linux",
     description:
       "Download PixCode for macOS 13+ (.dmg Apple Silicon and Intel), Windows 10/11 (.exe x64 and ARM64), and Linux (.AppImage, .deb, .rpm). Desktop app and CLI included.",
+  },
+  "/changelog": {
+    title: "Changelog — PixCode",
+    description: "Every PixCode release: new features, improvements, and fixes, newest first.",
   },
   "/plugins": {
     title: "19 Built-in Plugins — PixCode",
@@ -102,6 +104,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Models", to: "/models" },
   { label: "Pricing", to: "/pricing" },
   { label: "FAQ", to: "/faq" },
+  { label: "Changelog", to: "/changelog" },
   { label: "Docs", to: "/docs" },
 ];
 

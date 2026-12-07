@@ -101,6 +101,9 @@ export * from "./mcp/index.js";
 // Plugin conversation reference (@Plugin capability hint)
 export * from "./plugin-reference/index.js";
 
+// Native interactive intent routing shared by the CLI headless path and the app-server
+export * from "./skills/native-interactive.js";
+
 // Node REPL/browser-use plugin runtime primitives
 export { NodeReplSession } from "./repl/node-repl-session.js";
 export type {

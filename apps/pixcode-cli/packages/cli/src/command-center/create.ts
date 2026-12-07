@@ -144,6 +144,19 @@ export function createCommandCenter(deps: CommandCenterDeps): TuiSubmitPrompt {
         };
       }
 
+      if (command.name === "update") {
+        if (!deps.update) {
+          return {
+            mode: deps.getMode?.(),
+            response: "CLI updates are not available in this client.",
+          };
+        }
+        return {
+          mode: deps.getMode?.(),
+          response: await deps.update(command.args),
+        };
+      }
+
       if (command.name === "compact") {
         const app = await deps.getApp();
         const prompt = command.args ? `/compact ${command.args}` : "/compact";

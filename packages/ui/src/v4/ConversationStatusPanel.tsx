@@ -67,6 +67,7 @@ import { useNowTicker } from "@/components/workflow-graph/use-now-ticker.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { formatBackgroundTaskElapsedLabel } from "@/BackgroundTaskElapsedLabel.js";
 import { GitActionMenu } from "@/GitActionMenu.js";
+import { filterGitChangesByCurrentSession } from "@/git-action-menu/currentSessionFileScope.js";
 import { HostedGitBranchSwitcher } from "@/GitBranchSwitcher.js";
 import { resolveGitBranchTriggerLabel } from "@/git-branch-switcher/display.js";
 import { usePixCodeIntl } from "@/i18n/IntlProvider.js";
@@ -1074,14 +1075,33 @@ function ConversationStatusPanelImpl(props: ConversationStatusPanelProps) {
         (model.goal?.status === "active" && model.goal.activeRunStartedAtMs != null)),
   );
   const gitData = repository?.workspacePath === (gitCwd ?? workspacePath) ? repository : null;
-  const changes = gitData
+  const taskChangeSummary = props.activeTaskChangeSummary ?? null;
+  const hasTaskChanges = Boolean(
+    taskChangeSummary && taskChangeSummary.fileCount > 0 && taskChangeSummary.files.length > 0,
+  );
+  const allChanges = gitData
     ? ["unstaged", "staged"].flatMap((source) =>
         gitData.state.datasets[source as "unstaged" | "staged"].sections.flatMap((section) =>
           section.changes.map((change) => ({ change, source: source as "unstaged" | "staged" })),
         ),
       )
     : [];
+  const changes =
+    hasTaskChanges && gitSummary && taskChangeSummary
+      ? filterGitChangesByCurrentSession({
+          changes: allChanges,
+          summary: taskChangeSummary,
+          gitSummary,
+          workspacePath: gitCwd ?? workspacePath,
+          getPaths: ({ change }) => [
+            change.path,
+            change.workspaceRelativePath,
+            change.repoRelativePath,
+          ],
+        })
+      : [];
   const files = [...new Set(changes.map(({ change }) => change.path))];
+  const changedFileCount = hasTaskChanges ? (taskChangeSummary?.fileCount ?? 0) : 0;
   const branchLabel = gitSummary
     ? resolveGitBranchTriggerLabel({
         headRefType: gitSummary.headRefType,
@@ -1090,11 +1110,7 @@ function ConversationStatusPanelImpl(props: ConversationStatusPanelProps) {
         fallbackLabel: intl.formatMessage({ id: "git.branchSwitcher.label" }),
       })
     : "";
-  const canGit = Boolean(
-    !isOfficeMode &&
-    gitSummary?.isRepository &&
-    (files.length || (props.gitDirtyFileCount ?? 0) > 0),
-  );
+  const canGit = Boolean(!isOfficeMode && gitSummary?.isRepository && hasTaskChanges);
   // Running and closed items come from authoritative projections; closed digests are retained until the next successful send boundary.
   const activities = [
     ...model.runningBashWorks.map((work) => ({
@@ -1458,16 +1474,11 @@ function ConversationStatusPanelImpl(props: ConversationStatusPanelProps) {
         <StatusCapsule
           id="git"
           icon={<FileDiffIcon className="size-4" />}
-          label={intl.formatMessage(
-            { id: "chat.capsule.files" },
-            { count: files.length || props.gitDirtyFileCount || 0 },
-          )}
+          label={intl.formatMessage({ id: "chat.capsule.files" }, { count: changedFileCount })}
           secondary={
             <>
-              <span className="text-diff-added">+{props.gitWorktreeChangeSummary?.added ?? 0}</span>
-              <span className="text-diff-removed">
-                −{props.gitWorktreeChangeSummary?.removed ?? 0}
-              </span>
+              <span className="text-diff-added">+{taskChangeSummary?.added ?? 0}</span>
+              <span className="text-diff-removed">−{taskChangeSummary?.removed ?? 0}</span>
             </>
           }
         >
@@ -1520,7 +1531,7 @@ function ConversationStatusPanelImpl(props: ConversationStatusPanelProps) {
                   {intl.formatMessage({ id: "chat.statusPanel.viewAllChanges" })}
                 </span>
                 <span className="shrink-0 text-ui-sm text-foreground-subtle">
-                  {files.length || props.gitDirtyFileCount || 0}
+                  {changedFileCount}
                 </span>
               </Button>
               {onRefreshGit ? (
@@ -1529,7 +1540,7 @@ function ConversationStatusPanelImpl(props: ConversationStatusPanelProps) {
                     restoreFocusToTrigger
                     workspacePath={gitCwd ?? workspacePath}
                     gitSummary={gitSummary}
-                    dirtyFileCount={files.length || props.gitDirtyFileCount || 0}
+                    dirtyFileCount={props.gitDirtyFileCount ?? files.length}
                     onRefreshGit={onRefreshGit}
                     onModalOpen={() => capsuleContext?.setOpen(null)}
                     className="min-w-0 w-full p-0"

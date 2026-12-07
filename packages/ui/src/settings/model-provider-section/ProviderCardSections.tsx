@@ -113,6 +113,7 @@ export function ProviderCardHeader({
             data-testid={TID_MODEL_PROVIDER_NAME_INPUT}
             type="text"
             size="lg"
+            aria-label={intl.formatMessage({ id: "settings.modelProvider.name" })}
             className="w-auto min-w-0 text-ui-lg font-semibold"
             value={nameValue}
             onChange={(event) => onNameChange(event.target.value)}
@@ -256,6 +257,7 @@ export function ProviderConnectionSection({
           type="text"
           size="lg"
           data-testid={TID_MODEL_PROVIDER_BASE_URL_INPUT}
+          aria-label={intl.formatMessage({ id: "settings.modelProvider.baseUrl" })}
           value={baseUrlValue}
           placeholder={intl.formatMessage({
             id: "settings.modelProvider.baseUrlPlaceholder",
@@ -476,7 +478,7 @@ export function ProviderModelsSection({
         </span>
         <Button
           type="button"
-          variant="secondary"
+          variant="default"
           size="default"
           className="rounded-lg"
           data-testid={TID_MODEL_PROVIDER_ADD_MODEL_BUTTON}

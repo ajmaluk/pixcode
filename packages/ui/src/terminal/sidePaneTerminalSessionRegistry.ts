@@ -18,6 +18,7 @@ import type { ITheme, Terminal as XTerm } from "@xterm/xterm";
 import type { ITerminalService } from "@pixcode/services";
 import type { IDisposable } from "@pixcode/rpc";
 import { uiMemoryDiagnosticsRegistry } from "@/lib/memoryDiagnostics.js";
+import { logger } from "@/logger.js";
 
 /** Connection bindings of the same PTY are resident with the keepalive entries, and agent replacement does not re-create the terminal. */
 export function createSidePaneTerminalConnection(options: {
@@ -134,10 +135,7 @@ function releaseEntry(key: string): void {
     // Bug description: dispose internally kills PTY/pin xterm. In theory, it should not be thrown; but even if it is thrown, it cannot block the tab closing process.
     // Otherwise, a single terminal release exception will block the entire batch shutdown (close other/all). Swallowing logs, symmetrical underside fault tolerance.
     // Risk: PTY may remain and will be recovered by terminalService disposeAll when the host exits.
-    if (typeof console !== "undefined") {
-      // eslint-disable-next-line no-console
-      console.warn("[sidePaneTerminalSessionRegistry] release dispose failed", error);
-    }
+    logger.warn("[sidePaneTerminalSessionRegistry] release dispose failed", error);
   }
   entry.hostEl.remove();
 }

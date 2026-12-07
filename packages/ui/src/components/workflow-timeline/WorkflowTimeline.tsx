@@ -141,6 +141,7 @@ export const WorkflowTimeline = memo(function WorkflowTimeline({
   const { intl } = usePixCodeIntl();
   const format = intl.formatMessage.bind(intl);
   const markerId = useId();
+  const scrollId = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
   // The scroll layer elements enter the state at the same time: the first draft frame n === 0 returns null, the scroll layer is hung up one frame later - the viewport hook relies on the element,
   // The element will only be monitored when it appears (when relying on the ref object, the null in the first frame will never allow it to be monitored).
@@ -340,6 +341,7 @@ export const WorkflowTimeline = memo(function WorkflowTimeline({
                   ? "right"
                   : undefined
           }
+          id={scrollId}
           ref={attachScroller}
           style={mask}
         >
@@ -473,7 +475,13 @@ export const WorkflowTimeline = memo(function WorkflowTimeline({
           )}
           {...ledgeProps}
         />
-        {overflow ? <WorkflowTimelineScrollbar scrollRef={scrollRef} viewport={viewport} /> : null}
+        {overflow ? (
+          <WorkflowTimelineScrollbar
+            scrollRef={scrollRef}
+            viewport={viewport}
+            controlsId={scrollId}
+          />
+        ) : null}
       </div>
     </div>
   );

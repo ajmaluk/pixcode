@@ -35,6 +35,7 @@ export function ApiKeyInput({
         type={visible && !readOnly ? "text" : "password"}
         size="lg"
         data-testid={TID_MODEL_PROVIDER_API_KEY_INPUT}
+        aria-label={intl.formatMessage({ id: "settings.modelProvider.apiKey" })}
         className="pr-10 h-9"
         placeholder={intl.formatMessage({
           id: "settings.modelProvider.apiKeyPlaceholder",
@@ -57,6 +58,12 @@ export function ApiKeyInput({
         variant="ghost"
         size="icon-sm"
         disabled={readOnly}
+        aria-label={intl.formatMessage({
+          id: visible ? "settings.modelProvider.apiKeyHide" : "settings.modelProvider.apiKeyShow",
+        })}
+        title={intl.formatMessage({
+          id: visible ? "settings.modelProvider.apiKeyHide" : "settings.modelProvider.apiKeyShow",
+        })}
         className="absolute top-1/2 right-1.5 -translate-y-1/2"
         onClick={onToggleVisibility}
       >

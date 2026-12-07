@@ -20,6 +20,7 @@ Commands:
   doctor     Inspect runtime and packaging assumptions
   login [supabase]  Sign in to PixCode through browser authorization
   logout     Remove the shared PixCode login credentials
+  update     Check for or install the latest PixCode CLI release
   plugins    Manage plugins and marketplaces (\`plugins list|install|uninstall|enable|disable|update|validate|marketplace ...\`; alias: plugin)
   skills     List local skills (\`skills list\`)
   tui        Open the terminal UI
@@ -28,6 +29,7 @@ Commands:
 Options:
   -h, --help       Show help
   -v, --version    Show version
+  --check          With \`pixcode update\`, report versions without installing
   -p, --prompt <text>  Run a single prompt without opening the TUI
   --memory-bench   With --prompt, enable automatic Memory extraction and wait before exiting (requires Memory enabled)
   --browser-use <mode> Enable Browser Use backend (supported: headless)
@@ -61,6 +63,7 @@ Slash Commands:
   /help [command]       Show slash command help
   /login                Sign in to PixCode in your browser
   /logout               Remove the shared PixCode login credentials
+  /update [check|install]  Check for or install the latest PixCode CLI release
   /compact [instructions]  Compact the current conversation
   /expert [status|resume|stop|<task>]  Run or manage the expert workflow
   /dwf [list|cancel|resume]  List, cancel, or resume dynamic workflow runs

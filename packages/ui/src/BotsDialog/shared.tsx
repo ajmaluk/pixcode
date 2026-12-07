@@ -1,5 +1,5 @@
 import { Bot, Webhook } from "lucide-react";
-import type { BotConfig, BotServiceStatus, BotWorkspaceRef } from "@pixcode/shared";
+import type { BotConfig, BotServiceStatus } from "@pixcode/shared";
 import { ALL_BOT_WORKSPACES, BOT_BIND_CODE_TTL_MS } from "@pixcode/shared";
 import {
   DingDingChannelIcon,

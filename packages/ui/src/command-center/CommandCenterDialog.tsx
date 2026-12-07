@@ -156,6 +156,16 @@ function getTaskTitle(task: PixCodeTaskMeta, untitledLabel: string): string {
   return task.title.trim() || untitledLabel;
 }
 
+// Unclassified conversations run in a Host-generated `draft-<uuid>` workspace under the app data
+// root. That directory name is an implementation detail, not a workspace a user can recognize.
+const DRAFT_WORKSPACE_LEAF_PATTERN =
+  /^draft-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isDraftConversationWorkspacePath(workspacePath: string): boolean {
+  const leaf = workspacePath.trim().split(/[\\/]/).filter(Boolean).at(-1) ?? "";
+  return DRAFT_WORKSPACE_LEAF_PATTERN.test(leaf);
+}
+
 function compareRecentChangedFiles(left: TaskChangedFileSummary, right: TaskChangedFileSummary) {
   if (right.lastTurnIndex !== left.lastTurnIndex) {
     return right.lastTurnIndex - left.lastTurnIndex;
@@ -887,7 +897,9 @@ export const CommandCenterDialog = memo(function CommandCenterDialogComponent({
           const title = getTaskTitle(task, intl.formatMessage({ id: "taskList.untitled" }));
           const workspaceLabel =
             workspaceLabelByKey.get(task.workspaceIdentity?.trim() || task.workspacePath) ??
-            task.workspacePath;
+            (isDraftConversationWorkspacePath(task.workspacePath)
+              ? intl.formatMessage({ id: "workspaceSidebar.conversationsSection" })
+              : task.workspacePath);
           const searchSnippet = row.searchSnippet?.trim();
           return (
             <CommandItem

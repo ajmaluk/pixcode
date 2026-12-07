@@ -1755,7 +1755,7 @@ export function McpSettingsSection({
                 id: "settings.mcp.emptyDescription",
               })}
             />
-          ) : scopedServers.length === 0 && !query.trim() ? (
+          ) : scopedServers.length === 0 && pluginMcpGroups.length === 0 && !query.trim() ? (
             <PluginInstallEmptyState
               title={intl.formatMessage({
                 id: "settings.plugin.mcp.emptyInstalledTitle",

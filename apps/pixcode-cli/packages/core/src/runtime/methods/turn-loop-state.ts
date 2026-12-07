@@ -105,6 +105,10 @@ export interface RegularTurnLoopState {
   input: string;
   inputId?: string;
   modelResponse: string;
+  /** Visual explanation turns must end with a ::visualize reference; tolerate models that forget it. */
+  requiresVisualReference?: boolean;
+  /** Latest HTML artifact written under this session's Gen UI output directory. */
+  visualArtifactPath?: string;
   /** The callable model is fixed for this round; configuration changes only affect Loops created in the future. */
   model: Model;
   /** execution means that the current Active Model cannot be overwritten by the guide in the same loop. */

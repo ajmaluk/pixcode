@@ -11,10 +11,10 @@ const zhCN: Record<string, string> = {
   "preinstalledTools.status.update-available": "Update available",
   "preinstalledTools.currentInfo": "Currently using version {current}.",
   "preinstalledTools.updateInfo":
-    "Currently using version {current}. Version {version} requires about {download} MB to download and {installed} GB to install.",
+    "Currently using version {current}. Version {version} requires about {download} to download and {installed} to install.",
   "preinstalledTools.delete": "Delete",
   "preinstalledTools.deleteTitle": "Delete {name}?",
-  "preinstalledTools.deleteDescription": "This will free about {size} GB of disk space.",
+  "preinstalledTools.deleteDescription": "This will free about {size} of disk space.",
   "preinstalledTools.deleteNotice.python":
     "Python packages added by the Agent will also be deleted.",
   "preinstalledTools.deleteAutoNotice":
@@ -46,10 +46,9 @@ const zhCN: Record<string, string> = {
   "preinstalledTools.loadFailed":
     "Preinstalled tools could not start. Restart PixCode and try again. If the problem continues, report it via Help → Export logs.",
   "preinstalledTools.unavailable": "This version does not provide this tool yet.",
-  "preinstalledTools.readyInfo": "Version {version} · {size} GB used",
-  "preinstalledTools.downloadInfo": "Downloading {loaded} / {total} MB",
-  "preinstalledTools.sizeInfo":
-    "About {download} MB to download; {installed} GB after installation",
+  "preinstalledTools.readyInfo": "Version {version} · {size} used",
+  "preinstalledTools.downloadInfo": "Downloading {loaded} / {total}",
+  "preinstalledTools.sizeInfo": "About {download} to download; {installed} after installation",
   "preinstalledTools.status.not-installed": "Not installed",
   "preinstalledTools.status.preparing": "Preparing",
   "preinstalledTools.status.ready": "Ready",
@@ -61,7 +60,7 @@ const zhCN: Record<string, string> = {
     "Cannot connect to the download server. Check your network or proxy settings.",
   "preinstalledTools.error.interrupted": "Download interrupted. Please retry.",
   "preinstalledTools.error.disk-space":
-    "Not enough disk space. About {size} GB of free space is required.",
+    "Not enough disk space. About {size} of free space is required.",
   "preinstalledTools.error.checksum": "The downloaded file is corrupted. Please retry.",
   "preinstalledTools.error.extract": "Extraction failed. Please retry.",
   "preinstalledTools.error.runtime":
@@ -875,8 +874,8 @@ const zhCN: Record<string, string> = {
   "startup.database.longRunning":
     "Large histories can take longer. The app is still waiting for the database to finish.",
   "rewards.title": "Rewards",
-  "rewards.menuTitle": "Refer a friend",
-  "rewards.menuBadge": "Rewards",
+  "rewards.menuTitle": "Rewards",
+  "rewards.menuBadge": "Soon",
   "rewards.loadFailed": "Unable to load this page. Please retry.",
   "rewards.openWebsite": "Open website",
   "bashOutput.open": "View output for {title}",
@@ -2856,6 +2855,12 @@ const zhCN: Record<string, string> = {
     "The app will quit and restart to update. In-progress tasks will be interrupted.",
   "updateReady.confirm.ok": "Restart & update now",
   "updateReady.confirm.cancel": "Later",
+  // "What's new" 对话框：版本更新后只展示一次。
+  "releaseNotes.title": "PixCode {version} 新功能",
+  "releaseNotes.section.features": "新功能",
+  "releaseNotes.section.improvements": "改进",
+  "releaseNotes.section.fixes": "修复",
+  "releaseNotes.viewAll": "查看全部版本",
   "updateDialog.availableTitle": "New version v{version}",
   "updateDialog.downloadingTitle": "Downloading v{version}",
   "updateDialog.readyTitle": "v{version} is ready",
@@ -2893,7 +2898,7 @@ const zhCN: Record<string, string> = {
   "desktopMenu.help.restartUpdateAction": "Restart to update",
   "desktopMenu.help.restartToUpdate": "Restart to update ({version})",
   "postUpdateReleaseNotes.title": "Release notes",
-  "postUpdateReleaseNotes.acknowledge": "I know",
+  "postUpdateReleaseNotes.acknowledge": "知道了",
 
   "projectSelector.heroTitle": "Open fast. Stay focused.",
   "projectSelector.heroDescription": "Pick a workspace, jump back in, and keep the surface clean.",

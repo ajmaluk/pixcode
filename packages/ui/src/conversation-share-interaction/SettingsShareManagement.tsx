@@ -47,7 +47,7 @@ export interface SettingsShareManagementProps {
 }
 
 type ConfirmAction = { kind: "revoke" | "delete"; item: ConversationShareManagedItem };
-type LoadState = "loading" | "ready" | "login_required" | "error";
+type LoadState = "loading" | "ready" | "login_required" | "unavailable" | "error";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -368,8 +368,15 @@ export function SettingsShareManagement({
     } catch (error) {
       if (generationRef.current !== generation) return;
       logManageFailure("list", error);
-      if (getConversationShareErrorDetails(error).kind === "authentication_required") {
+      const details = getConversationShareErrorDetails(error);
+      if (details.kind === "authentication_required") {
         handleAuthLost();
+        return;
+      }
+      // A 404 on the collection means this server predates the share API. Do not report it as a
+      // transient list failure; keep a clear unavailable state with a retry for a server upgrade.
+      if (details.kind === "not_found") {
+        setState("unavailable");
         return;
       }
       setState("error");
@@ -497,6 +504,22 @@ export function SettingsShareManagement({
             {msg("retry")}
           </Button>
         ) : null}
+      </section>
+    );
+  }
+
+  if (state === "unavailable") {
+    return (
+      <section
+        data-testid="share-management"
+        data-state="unavailable"
+        className="rounded-xl border border-card-border bg-card p-6"
+      >
+        <h2 className="text-ui-base font-medium">{msg("unavailableTitle")}</h2>
+        <p className="mt-2 text-ui-sm text-foreground-subtle">{msg("unavailableDescription")}</p>
+        <Button className="mt-4" variant="outline" size="lg" onClick={() => void loadFirstPage()}>
+          {msg("retry")}
+        </Button>
       </section>
     );
   }

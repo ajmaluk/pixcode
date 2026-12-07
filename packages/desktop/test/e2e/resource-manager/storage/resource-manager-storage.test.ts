@@ -11,6 +11,7 @@ import {
   TID_RESOURCE_MANAGER_STORAGE_CATEGORY_CLEAN,
   TID_RESOURCE_MANAGER_STORAGE_CATEGORY_ROW,
   TID_RESOURCE_MANAGER_STORAGE_CATEGORY_SIZE,
+  TID_RESOURCE_MANAGER_STORAGE_CLEAN_ALL,
   TID_RESOURCE_MANAGER_STORAGE_CONFIRM_ACCEPT,
   TID_RESOURCE_MANAGER_STORAGE_CONFIRM_CANCEL,
   TID_RESOURCE_MANAGER_STORAGE_CONFIRM_DIALOG,
@@ -212,5 +213,27 @@ describe("Explorer Storage tab E2E", () => {
     });
     await waitForScanComplete();
     expect((await stat(TODAY_LOG_FILE)).isFile()).toBe(true);
+  });
+
+  it("SM-10: Clean all batches every cleanable category and keeps protected data.", async function () {
+    this.timeout(120_000);
+    await openStorageTab();
+    await waitForScanComplete();
+    await clickTestIdByDom(TID_RESOURCE_MANAGER_STORAGE_CLEAN_ALL);
+    await waitForTestIdByDom(TID_RESOURCE_MANAGER_STORAGE_CONFIRM_DIALOG);
+    await clickTestIdByDom(TID_RESOURCE_MANAGER_STORAGE_CONFIRM_ACCEPT);
+    await browser.waitUntil(
+      async () =>
+        !existsSync(TRAJECTORY_FILE) && !existsSync(BACKUP_FILE) && !existsSync(OLD_LOG_FILE),
+      {
+        timeout: 20000,
+        timeoutMsg: "Clean all did not remove every cleanable category",
+      },
+    );
+    expect((await stat(TODAY_LOG_FILE)).isFile()).toBe(true);
+    expect(existsSync(join(storageRoot, "backup"))).toBe(true);
+    await waitForScanComplete();
+    expect(await categorySizeText("modelTrajectory")).toBe("0 B");
+    expect(await categorySizeText("backups")).toBe("0 B");
   });
 });

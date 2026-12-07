@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFile } from "node:fs/promises";
+import { DEFAULT_PREINSTALLED_TOOLS_CDN_BASE_URL } from "@desktop/preinstalled-tools/catalog.js";
 import {
   preinstalledToolsCatalogSchema,
   resolvePreinstalledToolsCatalog,
@@ -27,6 +28,14 @@ const resource = {
 const tool = { toolId: "qpdf", displayName: "qpdf", resources: [resource] };
 
 describe("published built-in resource catalog", () => {
+  it("uses the asset CDN that actually hosts the archives", () => {
+    // The marketing site domain returns 404 for /releases/preinstalled-tools/*; keep the
+    // legacy asset CDN or every app start fails preparation.
+    expect(DEFAULT_PREINSTALLED_TOOLS_CDN_BASE_URL).toBe(
+      "https://cdn-zcode.z.ai/zcode/preinstalled-tools",
+    );
+  });
+
   it("ships the 15 published archives with canonical relative paths", async () => {
     const catalog = preinstalledToolsCatalogSchema.parse(
       JSON.parse(
@@ -59,7 +68,7 @@ describe("published built-in resource catalog", () => {
         catalog,
         platform!,
         arch!,
-        ["https://pixcode.uthakkan.in/releases/preinstalled-tools"],
+        ["https://cdn-zcode.z.ai/zcode/preinstalled-tools"],
       );
       expect(downloadBaseUrlsError).toBeUndefined();
       expect(tools.every((item) => item.manifest !== null)).toBe(true);

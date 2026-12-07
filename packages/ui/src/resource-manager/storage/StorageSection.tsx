@@ -3,16 +3,17 @@
  * The data comes from useStorageUsage (the projection of the main process StorageService through the preload bridge); this component only holds the UI selection state:
  * The selected disk, open category details, and cleaning targets to be confirmed.
  */
-import { LoaderCircle, RefreshCw } from "lucide-react";
+import { LoaderCircle, RefreshCw, Trash2 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import {
   groupStorageRootsByVolume,
   type StorageCategoryId,
+  type StorageCleanRequest,
   type StorageCleanResult,
   type StorageManagementBridge,
-  type StorageRootId,
 } from "@pixcode/shared";
 import {
+  TID_RESOURCE_MANAGER_STORAGE_CLEAN_ALL,
   TID_RESOURCE_MANAGER_STORAGE_RESCAN,
   TID_RESOURCE_MANAGER_STORAGE_SECTION,
   TID_RESOURCE_MANAGER_STORAGE_STATUS,
@@ -44,11 +45,12 @@ export function StorageSection({
   active: boolean;
 }) {
   const { intl } = usePixCodeIntl();
-  const { snapshot, scanning, rescan, clean } = useStorageUsage({ bridge, enabled: active });
+  const { snapshot, scanning, rescan, cleanMany } = useStorageUsage({ bridge, enabled: active });
   const [selectedGroupKey, setSelectedGroupKey] = useState<string | null>(null);
   const [detailCategory, setDetailCategory] = useState<StorageCategoryId | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<StorageCleanConfirmTarget | null>(null);
-  const [cleaningCategory, setCleaningCategory] = useState<StorageCategoryId | null>(null);
+  const [cleaningCategories, setCleaningCategories] =
+    useState<ReadonlySet<StorageCategoryId> | null>(null);
 
   const groups = useMemo(() => groupStorageRootsByVolume(snapshot?.roots ?? []), [snapshot]);
   // The selected volume is derived during the rendering period: when the key clicked by the user becomes invalid (the volume changes after rescanning), it will automatically fall back to the first card without using an effect to write back the state.
@@ -59,29 +61,39 @@ export function StorageSection({
   );
   const totalBytes = (snapshot?.roots ?? []).reduce((sum, root) => sum + root.bytes, 0);
   const status = scanning ? "scanning" : (snapshot?.status ?? "idle");
+  const cleanableCategories = useMemo(
+    () => categories.filter((category) => category.cleanability !== "none" && category.bytes > 0),
+    [categories],
+  );
+  const cleanableBytes = cleanableCategories.reduce((sum, category) => sum + category.bytes, 0);
+  const cleaningCategory =
+    cleaningCategories?.size === 1 ? ([...cleaningCategories][0] ?? null) : null;
+  const busy = cleaningCategories !== null;
 
-  const runClean = useCallback(
-    async (categoryId: StorageCategoryId) => {
-      if (!selectedGroup) return;
-      setCleaningCategory(categoryId);
+  const runCleanCategories = useCallback(
+    async (categoryIds: readonly StorageCategoryId[]) => {
+      if (!selectedGroup || categoryIds.length === 0) return;
+      setCleaningCategories(new Set(categoryIds));
+      setConfirmTarget(null);
       try {
-        // There may be two roots (home and custom data path) on the same volume: clean the same category root by root.
-        const rootIds: StorageRootId[] = selectedGroup.roots.map((root) => root.id);
-        let merged: StorageCleanResult = {
-          freedBytes: 0,
-          deletedCount: 0,
-          skippedCount: 0,
-          failures: [],
-        };
-        for (const rootId of rootIds) {
-          const result = await clean({ rootId, categoryId });
-          merged = {
-            freedBytes: merged.freedBytes + result.freedBytes,
-            deletedCount: merged.deletedCount + result.deletedCount,
-            skippedCount: merged.skippedCount + result.skippedCount,
-            failures: [...merged.failures, ...result.failures],
-          };
+        // There may be two roots (home and custom data path) on the same volume. Batch all root/category
+        // requests so the hook starts only one rescan after the batch instead of one per category.
+        const requests: StorageCleanRequest[] = [];
+        for (const root of selectedGroup.roots) {
+          for (const categoryId of categoryIds) {
+            requests.push({ rootId: root.id, categoryId });
+          }
         }
+        const results = await cleanMany(requests);
+        const merged: StorageCleanResult = results.reduce(
+          (total, result) => ({
+            freedBytes: total.freedBytes + result.freedBytes,
+            deletedCount: total.deletedCount + result.deletedCount,
+            skippedCount: total.skippedCount + result.skippedCount,
+            failures: [...total.failures, ...result.failures],
+          }),
+          { freedBytes: 0, deletedCount: 0, skippedCount: 0, failures: [] },
+        );
         if (merged.deletedCount === 0 && merged.failures.length === 0) {
           toast(intl.formatMessage({ id: "resourceManager.storage.cleanNothing" }));
         } else if (merged.failures.length > 0) {
@@ -100,14 +112,14 @@ export function StorageSection({
           );
         }
       } catch (error) {
-        logger.error("[storage] clean failed", { categoryId, error });
+        logger.error("[storage] clean failed", { categoryIds, error });
         toast(intl.formatMessage({ id: "resourceManager.storage.cleanFailed" }));
       } finally {
-        setCleaningCategory(null);
+        setCleaningCategories(null);
         setConfirmTarget(null);
       }
     },
-    [clean, intl, selectedGroup],
+    [cleanMany, intl, selectedGroup],
   );
 
   const requestClean = useCallback(
@@ -115,15 +127,24 @@ export function StorageSection({
       const category = categories.find((item) => item.id === categoryId);
       if (!category || category.cleanability === "none") return;
       if (category.cleanability === "confirm") {
-        setConfirmTarget({ categoryId, bytes: category.bytes });
+        setConfirmTarget({ categoryIds: [categoryId], bytes: category.bytes });
         return;
       }
-      void runClean(categoryId);
+      void runCleanCategories([categoryId]);
     },
-    [categories, runClean],
+    [categories, runCleanCategories],
   );
 
-  const busy = cleaningCategory !== null;
+  const requestCleanAll = useCallback(() => {
+    if (cleanableCategories.length === 0) {
+      toast(intl.formatMessage({ id: "resourceManager.storage.cleanNothing" }));
+      return;
+    }
+    setConfirmTarget({
+      categoryIds: cleanableCategories.map((category) => category.id),
+      bytes: cleanableBytes,
+    });
+  }, [cleanableBytes, cleanableCategories, intl]);
 
   if (!bridge) {
     return (
@@ -169,7 +190,22 @@ export function StorageSection({
                 ? intl.formatMessage({ id: "resourceManager.storage.failed" })
                 : intl.formatMessage({ id: "resourceManager.storage.idle" })}
         </div>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid={TID_RESOURCE_MANAGER_STORAGE_CLEAN_ALL}
+            disabled={scanning || busy || cleanableCategories.length === 0}
+            onClick={requestCleanAll}
+          >
+            {busy && cleaningCategories && cleaningCategories.size > 1 ? (
+              <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Trash2 className="size-4" aria-hidden="true" />
+            )}
+            {intl.formatMessage({ id: "resourceManager.storage.cleanAll" })}
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -242,7 +278,7 @@ export function StorageSection({
         pending={busy}
         onCancel={() => setConfirmTarget(null)}
         onConfirm={() => {
-          if (confirmTarget) void runClean(confirmTarget.categoryId);
+          if (confirmTarget) void runCleanCategories(confirmTarget.categoryIds);
         }}
       />
     </div>

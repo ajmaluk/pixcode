@@ -7365,7 +7365,7 @@ describe("AgentRuntime tool loop", () => {
 
     const result = await runtime.executeTurn("generate the morning report every day at 9");
 
-    expect(result.response).toContain("reached the upper limit of 20");
+    expect(result.response).toContain("limit of 20 scheduled tasks has been reached");
     expect(modelCallCount).toBe(2);
     expect(create).toHaveBeenCalledTimes(1);
     expect(list).not.toHaveBeenCalled();

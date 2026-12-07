@@ -375,3 +375,197 @@ export function findAssistantDirectivePrefixStart(
   }
   return null;
 }
+
+interface JsonRepairFrame {
+  kind: "{" | "[";
+  expect: "key" | "colon" | "value" | "commaOrClose";
+  count: number;
+}
+
+/**
+ * Repair punctuation mistakes weak models make inside a native directive without inventing
+ * content. The scanner tracks the JSON grammar and fixes only transitions that are impossible in
+ * valid JSON:
+ *
+ * - a `"key":` token while an array is still open (the closing `]` was omitted),
+ * - a closing token for the wrong container (`{"a":[1}`),
+ * - a missing comma between elements/properties,
+ * - a missing colon after a key,
+ * - a trailing (or duplicate) comma.
+ *
+ * A truncated payload is intentionally not completed at end-of-input: silently rendering half a
+ * quiz would be worse than the invalid placeholder. The repaired text still has to pass the
+ * strict shared schema, so a structurally valid but semantically wrong payload is rejected.
+ */
+export function repairAssistantDirectiveJson(raw: string): string {
+  const output: string[] = [];
+  const stack: JsonRepairFrame[] = [];
+
+  const top = (): JsonRepairFrame | undefined => stack[stack.length - 1];
+  const completeValue = (frame: JsonRepairFrame | undefined): void => {
+    if (!frame) return;
+    frame.expect = "commaOrClose";
+    frame.count += 1;
+  };
+  const lastSignificantIndex = (): number => {
+    for (let index = output.length - 1; index >= 0; index -= 1) {
+      if (!/\s/u.test(output[index] ?? "")) return index;
+    }
+    return -1;
+  };
+  const removeTrailingComma = (): void => {
+    const index = lastSignificantIndex();
+    if (index >= 0 && output[index] === ",") output.splice(index, 1);
+  };
+  const stringEnd = (start: number): number => {
+    let escaped = false;
+    for (let index = start + 1; index < raw.length; index += 1) {
+      const character = raw.charAt(index);
+      if (escaped) {
+        escaped = false;
+      } else if (character === "\\") {
+        escaped = true;
+      } else if (character === '"') {
+        return index + 1;
+      }
+    }
+    return -1;
+  };
+  const isKeyAhead = (start: number): boolean => {
+    const end = stringEnd(start);
+    if (end < 0) return false;
+    let index = end;
+    while (index < raw.length && /\s/u.test(raw.charAt(index))) index += 1;
+    return raw.charAt(index) === ":";
+  };
+  // The array element finished earlier; the next token is a key of the parent object. Move the
+  // separator comma behind the inserted `]` so the array does not end with a trailing comma.
+  const closeArrayBeforeParentKey = (): void => {
+    const comma = lastSignificantIndex();
+    if (comma >= 0 && output[comma] === ",") {
+      output.splice(comma, 1, "]", ",");
+    } else {
+      output.push("]");
+    }
+    stack.pop();
+    const parent = top();
+    completeValue(parent);
+    // A comma now separates the array from the parent key, so the key is already admissible.
+    if (parent && comma >= 0 && output[comma] === "]") parent.expect = "key";
+  };
+
+  let index = 0;
+  while (index < raw.length) {
+    const character = raw.charAt(index);
+    if (/\s/u.test(character)) {
+      output.push(character);
+      index += 1;
+      continue;
+    }
+
+    if (character === '"') {
+      let frame = top();
+      if (frame?.kind === "[" && isKeyAhead(index)) {
+        closeArrayBeforeParentKey();
+        frame = top();
+      }
+      const key = isKeyAhead(index);
+      if (frame?.kind === "{" && frame.expect === "commaOrClose" && key) {
+        output.push(",");
+        frame.expect = "key";
+      } else if (frame?.kind === "{" && frame.expect === "colon") {
+        output.push(":");
+        frame.expect = "value";
+      } else if (frame && frame.expect === "commaOrClose") {
+        output.push(",");
+      }
+      const keyPosition =
+        frame?.kind === "{" && (frame.expect === "key" || (frame.expect === "commaOrClose" && key));
+      const end = stringEnd(index);
+      if (end < 0) {
+        // Unterminated string: leave the rest untouched, the caller keeps the invalid state.
+        output.push(raw.slice(index));
+        break;
+      }
+      output.push(raw.slice(index, end));
+      index = end;
+      frame = top();
+      if (keyPosition && frame?.kind === "{") {
+        frame.expect = "colon";
+      } else {
+        completeValue(frame);
+      }
+      continue;
+    }
+
+    if (character === "{" || character === "[") {
+      const frame = top();
+      if (frame?.expect === "commaOrClose") output.push(",");
+      else if (frame?.expect === "colon") output.push(":");
+      output.push(character);
+      stack.push({ kind: character, expect: character === "{" ? "key" : "value", count: 0 });
+      index += 1;
+      continue;
+    }
+
+    if (character === "}" || character === "]") {
+      const expected = character === "}" ? "{" : "[";
+      while (stack.length > 0 && top()?.kind !== expected) {
+        const frame = stack.pop();
+        if (!frame) break;
+        if (frame.expect === "key" || frame.expect === "value") removeTrailingComma();
+        output.push(frame.kind === "{" ? "}" : "]");
+        completeValue(top());
+      }
+      const frame = stack.pop();
+      if (frame) {
+        if ((frame.expect === "key" || frame.expect === "value") && frame.count > 0) {
+          removeTrailingComma();
+        }
+        output.push(character);
+        completeValue(top());
+      } else {
+        output.push(character);
+      }
+      index += 1;
+      continue;
+    }
+
+    if (character === ",") {
+      const frame = top();
+      if (frame?.expect === "commaOrClose") {
+        frame.expect = frame.kind === "{" ? "key" : "value";
+        output.push(character);
+      }
+      // Otherwise this is a leading or duplicate comma; drop it. A later closer also removes a
+      // trailing comma, so `[,]`/`{"a":1,,}` become valid.
+      index += 1;
+      continue;
+    }
+
+    if (character === ":") {
+      const frame = top();
+      if (frame?.kind === "{") frame.expect = "value";
+      output.push(character);
+      index += 1;
+      continue;
+    }
+
+    const literal = /^(?:true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/u.exec(raw.slice(index));
+    if (literal) {
+      const frame = top();
+      if (frame?.expect === "commaOrClose") output.push(",");
+      else if (frame?.expect === "colon") output.push(":");
+      output.push(literal[0]);
+      completeValue(top());
+      index += literal[0].length;
+      continue;
+    }
+
+    // Unknown token: copy it so JSON.parse still reports the real failure.
+    output.push(character);
+    index += 1;
+  }
+
+  return output.join("");
+}

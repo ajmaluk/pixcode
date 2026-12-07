@@ -47,6 +47,7 @@ export function WorktreeToggle({
     >
       <Checkbox
         data-testid={TID_WORKTREE_TOGGLE}
+        aria-label={intl.formatMessage({ id: "git.managedWorktree.toggle.label" })}
         checked={checked}
         disabled={disabled}
         onCheckedChange={(value) => onCheckedChange(value === true)}

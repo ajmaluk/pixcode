@@ -643,8 +643,8 @@ const jaJP: Record<string, string> = {
   "startup.database.longRunning":
     "履歴が多い場合は時間がかかることがあります。アプリはデータベースの処理完了を待っています。",
   "rewards.title": "特典",
-  "rewards.menuTitle": "友達を紹介",
-  "rewards.menuBadge": "特典",
+  "rewards.menuTitle": "リワード",
+  "rewards.menuBadge": "近日公開",
   "rewards.loadFailed": "このページを読み込めません。再試行してください。",
   "rewards.openWebsite": "Web サイトを開く",
   "bashOutput.open": "{title}の出力を表示",

@@ -7,6 +7,17 @@ Status: implemented with this change.
 Quiz and flashcard requests use native cards. They must never require an HTML file, a file
 permission prompt, or a file-change summary.
 
+Concept explanations are also interactive by default on desktop when the request is explicitly
+educational and visual: data-structure/algorithm explanations ("explain array in detail", "how
+does a linked list work", "visualize a binary tree") and explicit visualize/diagram/simulate
+requests load the Visualize skill, so the answer is a rendered visual instead of plain prose.
+The desktop turn wrapper additionally requires the final response to end with the literal
+`::visualize` reference after the visual file is written; this prevents smaller models from
+stopping after writing the file with prose only.
+This desktop-only extension is intentionally separate from native quiz/flashcard routing:
+terminal CLI prompts keep the native-only behavior and must not be forced to write dynamic
+visualization files into the repository.
+
 Algorithm and data-structure diagrams (binary search, BST, B-tree, heap, graph, and so on)
 are not native cards. The model generates an inline HTML visualization from the concrete
 structure and returns a `::visualize` reference. There is no predefined lesson card and no
@@ -34,6 +45,26 @@ not a replacement for the reply.
   auto-routed on `--surface desktop`; that surface defaults the Gen UI output root to
   `~/.pixcode/v2/visualizations` so charts never land in the repository. Terminal prompts do
   not force a file into the repo.
+- Intent pattern and turn wrapper: `apps/pixcode-cli/packages/core/src/skills/native-interactive.ts`.
+  `isNativeInteractiveIntent` covers native quiz/flashcard requests; `isVisualExplanationIntent`
+  covers desktop concept explanations and explicit visual requests. The same turn text is
+  shared by the CLI headless path and the desktop app-server so they cannot drift.
+- Desktop routing: `apps/pixcode-cli/packages/bootstrap/src/app/input-facade.ts` and
+  `pixcode-protocol-v4/commands/prompt-turn.ts`. The desktop prompt turn opts into
+  `nativeInteractiveRouting`; when the session catalog contains Visualize and either intent
+  matches, the runtime prompt is wrapped so the model must call the `Skill` tool once. The
+  visible and persisted user input stays the original text (`displayInput`), and routing only
+  applies when the plugin is installed. Terminal and other surfaces only use the native intent.
+- Directive JSON repair: `packages/ui/src/lib/assistantDirectiveParser.ts`. When a completed
+  native directive is not valid JSON, the renderer inserts only structurally impossible missing
+  array closers (a `"key":` token inside an array, or a value closer on the wrong container)
+  before retrying the parse. The repaired value still has to pass the strict shared schema;
+  otherwise it remains `invalid`. Truncated payloads are not completed at end-of-input.
+- Visual reference fallback: `packages/core/src/runtime/methods/turn-tools.ts` records the latest
+  successful `Write`/`Edit` of an `.html` file inside the session's Gen UI output directory for a
+  visual-required turn. `turn.ts` appends the literal `::visualize{"path":"…"}` line to the final
+  response if the model forgot it. The fallback only applies to that marker turn and that exact
+  output directory; arbitrary workspace HTML is untouched.
 - Skill listing: `apps/pixcode-cli/packages/core/src/context/sections/skills.ts`. The listing
   tries full descriptions (250 characters), then compact descriptions (160, 120, 80), and
   only then names plus paths. Descriptions are routing metadata and must not be dropped while
@@ -61,6 +92,19 @@ user quiz/flashcard request
   -> model emits ::quiz / ::flashcards in the final response
   -> Renderer projects the directive into a native card
   -> no file, no permission prompt, no file summary
+```
+
+Desktop quiz/flashcard:
+
+```text
+user quiz/flashcard request
+  -> desktop prompt turn opts into nativeInteractiveRouting
+  -> input facade detects the native intent and checks the session skill catalog
+  -> runtime prompt = "Use the skill named visualize" + original request
+  -> model calls Skill (deterministic; smaller routers cannot skip it)
+  -> model emits ::quiz / ::flashcards in the final response
+  -> Renderer decodes, repairs a missing array closer if needed, validates the schema
+  -> native card renders with the original user text still shown in the transcript
 ```
 
 Structure visual:
@@ -93,6 +137,13 @@ user asks for an algorithm/data-structure diagram
 10. CLI `skills list` includes Visualize; a CLI `--prompt` with a quiz/flashcard intent loads
     the skill and prints the directive JSON unchanged (no renderer). A terminal chart prompt
     does not force a file into the repo.
+11. Desktop `explain array in detail` and similar data-structure/algorithm explanations load
+    Visualize automatically and render an inline visual, not only prose.
+12. `visualize`, `diagram`, and `simulate` requests route to Visualize on desktop; ordinary
+    "explain this function"/"fix the failing test" requests do not.
+13. If a visual-required turn writes an HTML artifact under the session's Gen UI output
+    directory but the model omits `::visualize`, the final response still contains the reference
+    and the renderer mounts it. HTML written elsewhere in the workspace is not auto-mounted.
 
 ## Out of scope
 

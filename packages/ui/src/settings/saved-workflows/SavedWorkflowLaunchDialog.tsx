@@ -294,6 +294,7 @@ export function SavedWorkflowLaunchDialog({
                         <Switch
                           id={inputId}
                           data-testid={testId(TID_WORKFLOW_LAUNCH_ARG, field.name)}
+                          aria-label={field.name}
                           checked={field.value === "true"}
                           onCheckedChange={(checked) =>
                             updateField(field.name, checked ? "true" : "false")

@@ -10,6 +10,7 @@ const PRODUCT_LINKS = [
   { label: "Models & BYOK", to: "/models" },
   { label: "Pricing", to: "/pricing" },
   { label: "FAQ", to: "/faq" },
+  { label: "Changelog", to: "/changelog" },
   { label: "Documentation", to: "/docs" },
 ];
 

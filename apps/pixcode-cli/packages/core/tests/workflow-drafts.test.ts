@@ -48,7 +48,7 @@ describe("writeWorkflowDraft", () => {
 
   it("The Chinese name becomes the file name as it is; when there are no usable characters in the name, it becomes a vague word.", async () => {
     const written = await writeWorkflowDraft({ cwd, name: "pre-release check", source: "return 1;" });
-    expect(written?.path).toBe(join(draftsDir(), "pre-release check.dwf.ts"));
+    expect(written?.path).toBe(join(draftsDir(), "pre-release-check.dwf.ts"));
     const empty = await writeWorkflowDraft({ cwd, name: "???", source: "return 1;" });
     expect(empty?.path).toBe(join(draftsDir(), `${WORKFLOW_DRAFT_FALLBACK_SLUG}.dwf.ts`));
   });

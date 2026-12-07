@@ -636,8 +636,8 @@ const ruRU: Record<string, string> = {
   "startup.database.longRunning":
     "При большой истории это может занять больше времени. Приложение всё ещё ждёт завершения работы базы данных.",
   "rewards.title": "Награды",
-  "rewards.menuTitle": "Пригласить друга",
-  "rewards.menuBadge": "Награды",
+  "rewards.menuTitle": "Награды",
+  "rewards.menuBadge": "Скоро",
   "rewards.loadFailed": "Не удалось загрузить страницу. Повторите попытку.",
   "rewards.openWebsite": "Открыть сайт",
   "bashOutput.open": "Посмотреть вывод: {title}",

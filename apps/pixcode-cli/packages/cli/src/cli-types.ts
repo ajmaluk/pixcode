@@ -103,6 +103,8 @@ export interface RunDependencies extends PluginsCommandOverrides {
   logoutPixCodeCli?: (options?: LogoutPixCodeCliOptions) => ReturnType<typeof logoutPixCodeCli>;
   runPixCodeProtocolAgent?: (options?: RunPixCodeProtocolAgentOptions) => Promise<void>;
   runTui?: typeof import("@pixcode/tui").runTui;
+  /** Test/embedding override for `/update`; the default runs the installed CLI distribution updater. */
+  updateCli?: (args: string) => Promise<string>;
   skipUserConfig?: boolean;
   userConfigPath?: string;
   exitProcess?: (code: number) => void;

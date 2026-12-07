@@ -15,9 +15,9 @@ export function NewTaskButtonGroup({
   const { intl } = usePixCodeIntl();
   const newTaskShortcutLabel = useShortcutCommandLabel("newTask");
   return (
-    <div
-      role="group"
-      aria-disabled={disabled}
+    <button
+      type="button"
+      disabled={disabled}
       data-testid={TID_TASK_NEW_BUTTON}
       onClick={() => {
         if (!disabled) {
@@ -42,6 +42,6 @@ export function NewTaskButtonGroup({
           {newTaskShortcutLabel}
         </span>
       </div>
-    </div>
+    </button>
   );
 }

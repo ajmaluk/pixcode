@@ -281,7 +281,14 @@ const ORB_SPHERE = Array.from({ length: ORB_POINT_COUNT }, (_, index) => {
 });
 const easeOrbMorph = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function ChatLoadingOrbs() {
+export function ChatLoadingOrbs({
+  className,
+  toneClassName = "text-brand",
+}: {
+  className?: string;
+  /** The working indicator uses brand; the draft background inherits the subtle foreground. */
+  toneClassName?: string;
+} = {}) {
   const groupRef = useRef<SVGGElement>(null);
   useEffect(() => {
     const dots = Array.from(groupRef.current?.querySelectorAll("circle") ?? []);
@@ -362,7 +369,7 @@ export function ChatLoadingOrbs() {
     <svg
       aria-hidden="true"
       viewBox="0 0 20 20"
-      className="size-5 shrink-0 overflow-visible text-brand"
+      className={cn("size-5 shrink-0 overflow-visible", toneClassName, className)}
     >
       <g
         ref={groupRef}

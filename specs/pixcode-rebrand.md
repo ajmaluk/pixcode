@@ -15,6 +15,11 @@ This specification tracks the complete scope of transforming this repository ide
 | Tagline           | Your AI Coding Agent. Build. Code. Debug.                                                           |
 | Homepage          | https://pixcode.uthakkan.in (`pixcodeBrand.homepage`, packaging metadata and README reference this) |
 | Support Email     | support@uthakkan.in (`pixcodeBrand.supportEmail`)                                                   |
+| Developer         | Muhammed Ajmal U K (UTHAKKAN), Kerala, India (`pixcodeBrand.developerName` / `developerLocation`)   |
+| Contact Email     | contact@uthakkan.in (`pixcodeBrand.contactEmail`)                                                   |
+
+The agent-facing identity and attribution prompt is specified in
+[`specs/agent-identity.md`](agent-identity.md).
 
 ## Model Access: BYOK
 
@@ -102,17 +107,20 @@ Icons are derived exclusively from user-supplied source files without redrawing 
 
 | Source File                     | Description           | Purpose                         |
 | ------------------------------- | --------------------- | ------------------------------- |
-| Background icon (1254², opaque) | Pure black + white P  | Reference brand proportions     |
-| Transparent icon (1536×1024, a) | White P, bbox 751×751 | Glyph source for all icon sizes |
+| Background icon (1254², opaque) | Pure white + black P  | Reference brand proportions     |
+| Transparent icon (1536×1024, a) | Black P, bbox 751×751 | Glyph source for all icon sizes |
 
 Generation rules (PNG decode, composite, and scale handled without sharp dependency):
 
-- Plate: 1024² rounded square, corner radius 22.6%, vertical gradient `#17181B → #08080A`, 1px 10% white stroke outline to ensure edge definition on dark wallpapers.
-- Glyph: centered glyph scaled by area, with width occupying 58% of the plate.
-- Output: `16/24/32/48/64/128/256/512/1024` PNG; `icon.icns` bundled via `iconutil`, `icon.ico` PNG-in-ICO (256/128/64/48/32/24/16), `favicon.ico` (16/24/32/48).
-- Output paths: `packages/desktop/build/` (`icon.*`, `icon_installer.*`, `icon_windows.png`, `icons/*`), `public/logo/icons/*`, `public/icon_512@2x.png`, `packages/web/public/favicon.ico`, `site/` (`favicon.ico`, `icon-64.png`, `icon-512.png`, `apple-touch-icon.png`, `og.png`).
+- Plate: 1024² rounded square, corner radius 22.6%, vertical gradient `#FFFFFF → #F4F5F7`. The light plate needs no white outline; interactive logo shells may use a 1px 8% black inset border.
+- macOS application icons inset the plate to 824×824 on the 1024 canvas (100px transparent safe area) so Dock/Finder sizing matches other apps. `icon_dock.png` carries the padded art for the runtime Dock override; web/favicon/site art stays full-bleed.
+- Glyph: centered black glyph (`#0B0B0C`) scaled by area, with width occupying 58% of the plate.
+- Output: `16/24/32/48/64/128/256/512/1024` PNG; `icon.icns` bundled via `iconutil`, `icon.ico` PNG-in-ICO (256/128/64/48/32/24/16), `favicon.ico` uses the same multi-size ICO.
+- Output paths: `packages/desktop/build/` (`icon.*`, `icon_dock.png`, `icon_installer.*`, `icon_windows.png`, `icons/*`), `public/logo/icons/*`, `public/icon_512@2x.png`, `packages/web/public/favicon.ico`, `site/` (`favicon.ico`, `icon-64.png`, `icon-512.png`, `apple-touch-icon.png`, `og.png`).
 - DMG background: 540×380 / 1080×760, light plate + PIXCODE wordmark + arrow.
-- Site navigation and footer use `/icon-64.png` (rendered at 24px), `og.png` uses identical icon centered at 1200×630.
+- Site navigation and footer use `/icon-64.png` (rendered at 24px), `og.png` uses the same white icon in the header lockup at 1200×630.
+- `apple-touch-icon.png` is an opaque white 180px square so iOS applies its own rounded mask without black corners.
+- The About window, login, startup shell, titlebar badge, and share header all render the same white tile with the black P mark. No legacy Z glyph or dark app-icon tile remains.
 
 When replacing icons, verify paths in `electron-builder.config.js`: `build/icon.png`, `build/icon_windows.png`, `build/icon.ico`, `build/icons/512x512.png`, and `dmg.icon`.
 

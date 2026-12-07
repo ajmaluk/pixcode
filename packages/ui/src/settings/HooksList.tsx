@@ -109,6 +109,9 @@ export function HooksList({
     showInstalledSection && editableHooks.length === 0
       ? [{ kind: "installed", title: "Installed", count: 0, hooks: [] }, ...groupedSections]
       : groupedSections;
+  // Keep the plugin/compatibility sections above the fold; the Custom header still carries the New action.
+  const showInstalledEmptyState =
+    editableHooks.length === 0 && compatibilityHooks.length === 0 && pluginHooks.length === 0;
 
   return (
     <div className="space-y-6">
@@ -132,11 +135,13 @@ export function HooksList({
             {section.kind === "installed" ? installedAction : null}
           </div>
           {section.kind === "installed" && section.hooks.length === 0 ? (
-            <PluginInstallEmptyState
-              title={installedEmptyTitle ?? ""}
-              description={installedEmptyDescription ?? ""}
-              actions={installedEmptyActions}
-            />
+            showInstalledEmptyState ? (
+              <PluginInstallEmptyState
+                title={installedEmptyTitle ?? ""}
+                description={installedEmptyDescription ?? ""}
+                actions={installedEmptyActions}
+              />
+            ) : null
           ) : (
             <div className="overflow-hidden rounded-xl bg-surface">
               {section.kind === "plugin"
@@ -302,6 +307,7 @@ function ConfiguredHookRow({
               Switch for read-only lines (upstream pixcode.json) is always disabled: show real configuration status after trust,
               However, enabling/disabling must be done in the source file, and Settings does not provide a write entry. */}
           <Switch
+            aria-label={hook.event}
             checked={requiresTrust ? false : hook.enabled}
             onCheckedChange={(value) => void onToggle(hook, value)}
             onClick={(event) => event.stopPropagation()}
@@ -347,11 +353,9 @@ function PluginHookItem({ hook }: { hook: PluginHookRow }) {
         event={hook.detail.event}
         command={[hook.detail.command, ...(hook.detail.args ?? [])].join(" ")}
         trailingBadges={
-          !hook.pluginScope ? (
-            <Badge variant="secondary" className="bg-surface text-foreground-subtle">
-              {intl.formatMessage({ id: "settings.hooks.scopeUnknown" })}
-            </Badge>
-          ) : null
+          <Badge variant="secondary" className="bg-surface text-foreground-subtle">
+            {intl.formatMessage({ id: "settings.hooks.pluginManaged" })}
+          </Badge>
         }
       />
     </HookItemFrame>

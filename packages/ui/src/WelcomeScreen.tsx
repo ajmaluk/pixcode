@@ -209,7 +209,7 @@ export function shouldCompleteLoginFromExistingUser(params: {
 }
 
 export function LoginPanel({ active, onComplete }: LoginPanelProps) {
-  const { intl, locale, setLocalePreference } = usePixCodeIntl();
+  const { intl, locale } = usePixCodeIntl();
   const {
     startLogin,
     cancel,
@@ -643,9 +643,9 @@ function LoginPanelHeader({
 
 function LoginPanelLogo() {
   return (
-    // The login logo shell has a fixed dark background, and the border cannot follow the light theme token, otherwise the border under the light theme will be too heavy.
+    // The login logo shell has a fixed light background, so its border cannot follow theme tokens.
     <div
-      className="relative flex size-16 items-center justify-center rounded-2xl bg-[linear-gradient(180deg,#000000_0%,#151718_100%)] text-[#ffffff] shadow-lg/20 before:pointer-events-none before:absolute before:inset-0 before:rounded-2xl before:border before:border-[rgba(255,255,255,0.1)]"
+      className="relative flex size-16 items-center justify-center rounded-2xl bg-[linear-gradient(180deg,#ffffff_0%,#f4f5f7_100%)] text-[#0b0b0c] shadow-lg/20 before:pointer-events-none before:absolute before:inset-0 before:rounded-2xl before:border before:border-[rgba(0,0,0,0.08)]"
       aria-label="PixCode"
       role="img"
     >

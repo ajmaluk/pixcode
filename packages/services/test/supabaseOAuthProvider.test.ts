@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ApiClient, ApiRequestInit } from "@pixcode/shared";
+import { isOAuthSessionAuthenticationError } from "../src/oauth/oauthService.js";
 import { SupabaseProviderAdapter } from "../src/oauth/providers/supabaseProviderAdapter.js";
 import { createSupabaseProviderRuntimeConfig } from "../src/oauth/providers/supabaseProviderConfig.js";
 
@@ -11,6 +12,15 @@ function jsonResponse(body: unknown): Response {
 }
 
 describe("Supabase OAuth provider", () => {
+  it("treats a consumed refresh token as a terminal authentication error", () => {
+    expect(
+      isOAuthSessionAuthenticationError(new Error("Invalid Refresh Token: Already Used")),
+    ).toBe(true);
+    expect(isOAuthSessionAuthenticationError(new Error("HTTP 401 Unauthorized"))).toBe(true);
+    expect(isOAuthSessionAuthenticationError(new Error("network unavailable"))).toBe(false);
+    expect(isOAuthSessionAuthenticationError(new Error("HTTP 500"))).toBe(false);
+  });
+
   it("uses PixCode defaults and parses desktop fragment callbacks", async () => {
     const config = createSupabaseProviderRuntimeConfig({});
     expect(config.id).toBe("supabase");

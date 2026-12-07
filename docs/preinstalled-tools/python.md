@@ -69,7 +69,7 @@ versions/<resourceId>/
 │ └─ lib/python3.12/EXTERNALLY-MANAGED (python\Lib\EXTERNALLY-MANAGED for Windows)
 ├─ overlay/ additional area: the virtual environment built during packaging, additional packages installed by Agent are written here
 │ └─ pyvenv.cfg home points to the interpreter directory of python/
-├─ pixcode/constraints.txt “Name==Version” of all pre-installed packages
+├─ zcode/constraints.txt “Name==Version” of all pre-installed packages
 ├─ LICENSES/
 └─ SOURCES.json
 ```
@@ -106,7 +106,7 @@ Build additional areas when packing:
 2. POSIX Let's go. Let's go. `overlay/bin/python` When the link is changed to the pointer `../../python/bin/python3.12` is the relative link. Delete `activate` Waiting for unusable scripts.
 3. Take it. `pyvenv.cfg` in which the builder's absolute path is replaced by a placeholder and is on the list `rewrite` Medium `text` Mode statement. When installed, the common rewrite step replaces the placeholder with a true version of the directory.
 
-Fixed version of the prepackage: entry settings `PIP_CONSTRAINT=${INSTALL_DIR_URL}/pixcode/constraints.txt`. Use file URL The path in the pip configuration file is not used because the pip splits the bound path by a blank, and the user directory with spaces (commonly on Windows) makes an error; file URL. The space is encoded.
+Fixed version of the prepackage: entry settings `PIP_CONSTRAINT=${INSTALL_DIR_URL}/zcode/constraints.txt`. Use file URL The path in the pip configuration file is not used because the pip splits the bound path by a blank, and the user directory with spaces (commonly on Windows) makes an error; file URL. The space is encoded.
 
 Effects:
 

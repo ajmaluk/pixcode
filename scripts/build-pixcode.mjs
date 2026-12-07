@@ -154,7 +154,7 @@ async function buildOutputs(skipBuild) {
   run("pnpm", ["--filter", "@pixcode/web", "build"]);
 }
 
-async function stagePixCodePackage({ packageRoot, version }) {
+async function stagePixCodePackage({ baseUrl, packageRoot, version }) {
   const webDist = resolve(root, "packages", "web", "dist");
   const serverDist = resolve(root, "packages", "server", "dist");
   const agentBundle = resolve(
@@ -219,6 +219,10 @@ async function stagePixCodePackage({ packageRoot, version }) {
         private: true,
         type: "module",
         version,
+        // Runtime update discovery: the installed CLI reads this feed before checking latest.json.
+        distribution: {
+          baseUrl,
+        },
       },
       null,
       2,
@@ -267,6 +271,7 @@ async function main() {
     recursive: true,
   });
   await stagePixCodePackage({
+    baseUrl: options.baseUrl,
     packageRoot,
     version,
   });

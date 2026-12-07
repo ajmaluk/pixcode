@@ -41,6 +41,7 @@ export function ShortcutSearchBar({
             ? "settings.shortcuts.keySearchPlaceholder"
             : "settings.shortcuts.searchPlaceholder",
         })}
+        aria-label={intl.formatMessage({ id: "settings.shortcuts.searchPlaceholder" })}
         value={keyLabel ?? query}
         onChange={(e) => onQueryChange(e.target.value)}
         // Key filtering continues to be ANDed with the original text condition; it remains read-only when displaying key combinations to avoid changing search semantics.

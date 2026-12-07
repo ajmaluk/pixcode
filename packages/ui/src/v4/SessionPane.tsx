@@ -350,6 +350,7 @@ import {
 } from "@/ChatErrorBanner.js";
 import { isProviderNotReadyError } from "@/lib/chatPrepareError.js";
 import { useOptionalCodingPlanUpgradeDialog } from "@/settings/CodingPlanUpgradeDialogProvider.js";
+import { shouldShowDesktopUpdateEntry } from "@/lib/desktopUpdateMenu.js";
 import { setPendingSettingsSectionIntent } from "@/lib/settingsNavigation.js";
 import { useOptionalTabStore } from "@/store/TabStoreProvider.js";
 import { useIsMobileTextInputViewport } from "@/lib/mobileTextInput.js";
@@ -3100,6 +3101,11 @@ export function SessionPane({
     [cliSlashCommandNames],
   );
 
+  const openSoftwareUpdateSettings = useCallback(() => {
+    setPendingSettingsSectionIntent("softwareUpdate");
+    openSettingsTab();
+  }, [openSettingsTab]);
+
   // When Plan is selected, the standard Composer switch is turned on, and the text cannot be parsed before sending; it shares the local operation entry with /side.
   const appSlashCommands = useMemo<AppSlashCommand[] | undefined>(() => {
     if (readOnly) return undefined;
@@ -3121,6 +3127,18 @@ export function SessionPane({
       keywords: ["plan", "plan", "planning mode"],
       run: () => handleDraftSwitchMode("plan"),
     };
+    const updateActions: AppSlashCommand[] =
+      isDesktop && shouldShowDesktopUpdateEntry()
+        ? [
+            {
+              value: "update",
+              label: intl.formatMessage({ id: "chat.slash.app.update.label" }),
+              description: intl.formatMessage({ id: "chat.slash.app.update.description" }),
+              keywords: ["update", "upgrade", "software update", "version"],
+              run: openSoftwareUpdateSettings,
+            },
+          ]
+        : [];
     if (
       !sessionId ||
       !onOpenSelectionSideChat ||
@@ -3131,7 +3149,7 @@ export function SessionPane({
         isMobileViewport: isMobileTextInputViewport,
       })
     ) {
-      return [...reloadActions, planAction];
+      return [...reloadActions, planAction, ...updateActions];
     }
     const openNewSelectionSideChat = () => {
       void handleOpenSelectionSideConversation(undefined, true);
@@ -3151,6 +3169,7 @@ export function SessionPane({
     return [
       ...reloadActions,
       planAction,
+      ...updateActions,
       ...[
         { value: "side", description, keywords: sharedKeywords, run: openNewSelectionSideChat },
         { value: "btw", description, keywords: sharedKeywords, run: openNewSelectionSideChat },
@@ -3162,8 +3181,10 @@ export function SessionPane({
     handleDraftSwitchMode,
     handleOpenSelectionSideConversation,
     intl,
+    isDesktop,
     isMobileTextInputViewport,
     onOpenSelectionSideChat,
+    openSoftwareUpdateSettings,
     readOnly,
     selectionSideChat,
     sessionId,

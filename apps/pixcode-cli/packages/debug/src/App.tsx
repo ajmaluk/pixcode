@@ -1,3 +1,4 @@
+/* oxlint-disable max-lines -- The debug UI keeps trace navigation, filters, and detail panes on one selected-event projection; splitting would duplicate state and keyboard routing. */
 import {
   AlertTriangle,
   BarChart3,
@@ -570,7 +571,9 @@ function NetworkPanel(props: {
         </div>
       ) : null}
       <div className="network-list">
-        {props.requests.length === 0 ? <EmptyLine text="Waiting for network requests from the CLI under test" /> : null}
+        {props.requests.length === 0 ? (
+          <EmptyLine text="Waiting for network requests from the CLI under test" />
+        ) : null}
         {props.requests.map((request) => (
           <article
             className={
@@ -991,7 +994,9 @@ function CachePanel({ reports }: { reports: CacheReport[] }) {
 }
 
 function isRenderableCacheSegment(segment: CacheReport["segments"][number]): boolean {
-  return segment.preview !== "SQLite's step-finish token usage does not include provider visible text.";
+  return (
+    segment.preview !== "SQLite's step-finish token usage does not include provider visible text."
+  );
 }
 
 function GapsPanel({ requests }: { requests: TraceDetailResponse["developerRequests"] }) {
@@ -1101,7 +1106,8 @@ function useObservationEvents(query: string, onChange: () => void): ObservationE
         setState((current) => ({
           ...current,
           connected: false,
-          error: "The observation event stream has been disconnected and is waiting for the browser to reconnect.",
+          error:
+            "The observation event stream has been disconnected and is waiting for the browser to reconnect.",
         }));
       }
     });
@@ -1178,7 +1184,10 @@ function useNetworkCapture(): {
       if (!closed) setRequests([]);
     });
     events.addEventListener("error", () => {
-      if (!closed) setError("The network packet capture event stream has been disconnected and is waiting for the browser to reconnect.");
+      if (!closed)
+        setError(
+          "The network packet capture event stream has been disconnected and is waiting for the browser to reconnect.",
+        );
     });
     events.addEventListener("open", () => {
       if (!closed) setError(null);

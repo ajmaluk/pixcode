@@ -200,7 +200,11 @@ function McpServerItem({
             <span className="hidden sm:inline">{openAuthorizationLabel}</span>
           </Button>
         )}
-        <Switch checked={server.enabled} onCheckedChange={(v) => onToggle(server.id, v)} />
+        <Switch
+          aria-label={server.name}
+          checked={server.enabled}
+          onCheckedChange={(v) => onToggle(server.id, v)}
+        />
       </div>
     </div>
   );

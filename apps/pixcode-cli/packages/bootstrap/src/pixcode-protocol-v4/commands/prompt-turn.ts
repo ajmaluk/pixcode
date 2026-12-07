@@ -285,6 +285,9 @@ async function startPromptTurnAfterPreflight(
         ...(turnToolDisallowlist ? { toolDisallowlist: turnToolDisallowlist } : {}),
         ...(params.requireQueue ? { requireQueue: true } : {}),
         ...(params.requireIdle ? { requireIdle: true } : {}),
+        // The desktop renderer draws native quiz/flashcard cards, so quiz-like input must load
+        // the Visualize skill deterministically instead of relying on the model to pick it.
+        nativeInteractiveRouting: true,
         queryId: params.inputId as SendInputOptions["queryId"],
       },
     );

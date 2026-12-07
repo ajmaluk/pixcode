@@ -3,7 +3,7 @@ import { createCliProviderRefreshReporter } from "./provider-runtime-env.js";
 import { homedir } from "node:os";
 import { extname, join } from "node:path";
 import { GEN_UI_OUTPUT_ROOT_ENV } from "@pixcode/shared/node";
-import { formatJson, type PresentationSurface } from "@pixcode/core";
+import { formatJson, isNativeInteractiveIntent, type PresentationSurface } from "@pixcode/core";
 import type { RunContext, GlobalOptions } from "@pixcode/shared-types";
 import { loadBootstrapModule } from "./bootstrap-loader.js";
 import {
@@ -29,6 +29,7 @@ import {
   runCliCleanupWithTimeout,
 } from "./shutdown.js";
 import { runSkillsCommand } from "./skills-command.js";
+import { runCliUpdateSlash, runCliUpdateSlashResult } from "./update-command.js";
 import {
   DEFAULT_CLI_WORKFLOW_MODE,
   isWorkflowModeEnabled,
@@ -67,13 +68,6 @@ const VIDEO_EXTENSIONS = new Set([".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi
 const EMPTY_PROMPT_ERROR = "--prompt requires non-empty text.";
 const MEMORY_BENCH_DISABLED_ERROR =
   "--memory-bench requires Project Memory to be enabled (features.memory=true and memory.use=true).";
-const NATIVE_INTERACTIVE_INTENT =
-  /\b(?:quiz(?:\s+me)?|quizzes|practice tests?|mock exams?|flashcards?|flash cards?)\b/iu;
-
-function isNativeInteractiveIntent(prompt: string): boolean {
-  return NATIVE_INTERACTIVE_INTENT.test(prompt);
-}
-
 const TARGET_SELECTION_UNAVAILABLE_ERROR =
   "Headless goal commands cannot open an interactive replacement picker. Re-run with --target-replace or use /goal replace <objective>.";
 
@@ -134,6 +128,14 @@ export const runPrompt = async (
       return 1;
     }
     return await runLogoutCommand(ctx, options, deps);
+  }
+  // `/update` is a local distribution operation: it must not build an app or start a model turn.
+  if (slashCommand?.type === "known" && slashCommand.name === "update") {
+    const result = deps.updateCli
+      ? { message: await deps.updateCli(slashCommand.args), ok: true }
+      : await runCliUpdateSlashResult(slashCommand.args, { version });
+    (result.ok ? ctx.stdout : ctx.stderr).write(`${result.message}\n`);
+    return result.ok ? 0 : 1;
   }
 
   const runtimePrompt =
@@ -220,7 +222,8 @@ export const runPrompt = async (
     const prepareTelemetry =
       deps.preparePixCodeTelemetryEnv ?? bootstrapModule?.preparePixCodeTelemetryEnv;
     if (prepareTelemetry) {
-      shutdownTelemetry = deps.shutdownPixCodeTelemetry ?? bootstrapModule?.shutdownPixCodeTelemetry;
+      shutdownTelemetry =
+        deps.shutdownPixCodeTelemetry ?? bootstrapModule?.shutdownPixCodeTelemetry;
     }
     let appEnv = prepareTelemetry
       ? await prepareTelemetry(env, {
@@ -338,6 +341,7 @@ export const runPrompt = async (
         abortController.signal,
         deps,
         workflowMode,
+        version,
       );
     }
 
@@ -561,6 +565,7 @@ async function runPromptCommandCenterCommand(
   abortSignal: AbortSignal,
   deps: RunDependencies,
   workflowMode: DynamicWorkflowMode,
+  version: string,
 ): Promise<number> {
   const commandCenter = createCommandCenter({
     getApp: async () => app as unknown as CommandCenterApp,
@@ -572,6 +577,7 @@ async function runPromptCommandCenterCommand(
     },
     resumeApp: async () => app as unknown as CommandCenterApp,
     workflowMode,
+    update: deps.updateCli ?? ((args) => runCliUpdateSlash(args, { version })),
     setLocale: async (locale) => {
       if (!app.setLocale) {
         throw new Error("Locale switching is not available in this client.");

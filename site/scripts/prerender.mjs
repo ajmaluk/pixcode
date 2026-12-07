@@ -38,6 +38,7 @@ const routes = [
   { path: "/models", file: "models.html" },
   { path: "/pricing", file: "pricing.html" },
   { path: "/faq", file: "faq.html" },
+  { path: "/changelog", file: "changelog.html" },
   { path: "/docs", file: "docs.html" },
   { path: "/terms", file: "terms.html" },
   { path: "/privacy", file: "privacy.html" },
@@ -195,18 +196,8 @@ for (const [src, dst] of copies) {
 
 // ── sitemap with clean URLs ──────────────────────────────────────────────
 const today = new Date().toISOString().slice(0, 10);
-const urls = [
-  "/",
-  "/downloads",
-  "/plugins",
-  "/models",
-  "/pricing",
-  "/faq",
-  "/docs",
-  "/terms",
-  "/privacy",
-  ...PLUGINS.map((p) => `/plugins/${p.slug}`),
-];
+// Derive from the same route table as the prerender so a new page is never missing here.
+const urls = routes.filter((route) => !route.noindex).map((route) => route.path);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>https://pixcode.uthakkan.in${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
@@ -235,6 +226,9 @@ for (const asset of [
 }
 if (!downloadsHtml.includes(`releases/download/v${releaseVersion}/SHA256SUMS.txt`)) {
   throw new Error("Download page is missing the SHA-256 checksum file link");
+}
+if (!downloadsHtml.includes(`v${releaseVersion}`)) {
+  throw new Error(`Download page is missing visible release version label: v${releaseVersion}`);
 }
 
 console.log("dist ready:", routes.length, "routes + static assets");

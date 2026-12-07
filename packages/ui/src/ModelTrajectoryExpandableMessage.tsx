@@ -29,7 +29,7 @@ type IntlShape = ReturnType<typeof usePixCodeIntl>["intl"];
 
 export function ExpandableTrajectoryMessage({
   message,
-  role,
+  messageRole: role,
   visualRole,
   roleLabel,
   callDurationLabel,
@@ -40,7 +40,7 @@ export function ExpandableTrajectoryMessage({
   expansionKey,
 }: {
   message: PixCodeModelTrajectoryMessage;
-  role: "system" | "user" | "assistant" | "tool";
+  messageRole: "system" | "user" | "assistant" | "tool";
   visualRole?: TrajectoryVisualRole;
   roleLabel: string;
   callDurationLabel: string;

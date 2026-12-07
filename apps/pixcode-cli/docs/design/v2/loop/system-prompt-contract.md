@@ -29,11 +29,13 @@ to this contract reach existing sessions only at those points; see
 | Static Default Body  | PixCode role, authorized-security boundary, and compact harness guidance.                                       |
 | Dynamic Default Body | Code style, pronouns, risk, session guidance, memory, context management, finishing work, memory notes.       |
 
-The provider-visible `system[0]` CLI prefix is exactly
-`You are PixCode, an interactive agent`. The provider-visible static
-default body is a compact `system[1]` block after that short CLI prefix. It
-intentionally does not render `# Agent Identity` or separate `Task Behavior`,
-`Risky Actions`, or `Communication Style` headings. The legacy `task_behavior`,
+The provider-visible `system[0]` CLI prefix starts with
+`You are PixCode, an interactive AI agent for work and code` and also carries the
+stable public identity and attribution block defined in `specs/agent-identity.md`.
+The provider-visible static default body is a compact `system[1]` block after that
+CLI prefix. It intentionally does not render `# Agent Identity`, repeat the product
+attribution, or separate `Task Behavior`, `Risky Actions`, or
+`Communication Style` headings. The legacy `task_behavior`,
 `risk_actions`, and `communication_style` sources are no longer part of the
 active context contract. The final provider body must follow this
 static/global-cache boundary:

@@ -72,10 +72,15 @@ Default light and dark CSS variables still exist as fallback foundations, but ne
 
 - **Brand**: `--color-brand`
   Use for key emphasis, important links, active indicators, and brand-accented actions. Never use as a full-page background.
+- **Action**: `--color-action`
+  Filled primary buttons: Add …, Send, and dialog confirmations. Blue with white foreground, `--color-action-hover` on hover, and a distinct inactive fill via `--color-action-disabled` at full opacity: muted grey-blue (slate-500 light, slate-600 dark) with a white icon. Non-action variants keep the shared 50% disabled fade. Use the default `Button` variant; do not hand-roll `bg-brand` filled buttons.
 - **Icon Blue**: `--color-icon-blue`
   Use for browser-style links and blue icon emphasis that follows the Figma `icon/blue` role. Keep file-type icons on their own descriptor colors.
 - **Icon Purple**: `--color-icon-purple`
   Use for Highspeed duration emphasis and other UI explicitly mapped to the Figma `icon/purple` role. Do not reuse idle-task or terminal colors directly.
+- **Focus Ring**: `--color-ring`
+  Keyboard focus indicator for links, rows, tabs, cards, and quiz options. It resolves to `--color-icon-blue`; it must stay defined in every theme, otherwise `ring-ring`/`outline-ring` declarations are invalid and keyboard focus becomes invisible.
+- **Native Control Scheme**: every theme sets CSS `color-scheme` (`light` or `dark`) so native radios, checkboxes, and scrollbars match the interface. Without it, dark themes render light, white-filled controls that look selected when they are not.
 - **Highspeed Composer Material**: `--color-highspeed-composer-border-idle` with `--color-highspeed-glow-*`
   Use only for an active Highspeed composer shell. Its stable surface and particle layer are defined by the dedicated Highspeed activation stylesheet and must not leak into ordinary inputs.
 - **Accent Surface**: `--color-accent`
@@ -85,7 +90,9 @@ Default light and dark CSS variables still exist as fallback foundations, but ne
 - **Background Alt**: `--color-background-alt`
   Alternate page region background when the layout needs a soft separation.
 - **Header / Panel / Sidebar**: `--color-header`, `--color-panel`, `--color-sidebar`
-  Structural layout surfaces only. Do not reuse as generic card colors.
+  Structural layout surfaces only. Do not reuse as generic card colors. In dark themes the
+  sidebar uses the same opaque value as the composer input (`--color-input`), so macOS window
+  vibrancy cannot tint it blue in fullscreen; the light theme keeps its neutral sidebar.
 - **Surface**: `--color-surface`
   Low-elevation container surface.
 - **Surface Hover**: `--color-surface-hover`
@@ -249,6 +256,7 @@ currently mapped to `--color-tag`.
 - Never replace semantic tokens with ad hoc values like `text-white/60`, `border-white/10`, or arbitrary neutral alpha fills.
 
 - `DesktopWindowFrame` uses `bg-background-alt` on macOS desktop. Windows, Linux, and Web keep `bg-background-win-alt`; child surface colors remain independent.
+- macOS fullscreen hides the traffic lights, so the top-left overlay must switch to its fullscreen padding immediately. Every fullscreen subscription reads the current native state; a renderer that loads while the window is already fullscreen must not keep the windowed traffic-light inset.
 - Linux desktop uses a `16px` outer window-shell radius around the `12px` workspace panels and their `4px` outer inset. Keep the shell radius and compositor clip path equal; maximized windows use `0px`.
 
 ### Lucide Foreground Opacity
@@ -595,6 +603,8 @@ Depth rules:
 - Favor subtle fade, zoom, and directional slide for overlays.
 - Motion should clarify state change, not decorate the screen.
 - Avoid long, springy, or playful animations in the main workspace.
+- The working indicator and the draft empty-state background share one orb animation: a rotating dot sphere that morphs into the P mark. The background renders it large, faded, and masked; reduce-motion keeps the static P.
+- Rolling toolbar labels render their current value statically while the document is hidden or unfocused. Browser rAF pauses in that state, so an exit animation must never leave the previous and next labels rendered together.
 
 ## Workspace layout
 

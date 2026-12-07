@@ -16,6 +16,9 @@ export interface PixCodeBrand {
   readonly category: string;
   readonly homepage: string;
   readonly supportEmail: string;
+  readonly developerName: string;
+  readonly developerLocation: string;
+  readonly contactEmail: string;
 }
 
 export const pixcodeBrand: PixCodeBrand;

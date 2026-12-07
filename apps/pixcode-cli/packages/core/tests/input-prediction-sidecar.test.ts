@@ -135,8 +135,8 @@ describe("decideInputPrediction", () => {
   it("In draft mode, press \"Draft + Continue\" to remove duplicates from recent entries.", () => {
     expect(
       decideInputPrediction({
-        rawCandidates: [{ text: "unit tests", confidence: 0.9 }],
-        draft: "run again",
+        rawCandidates: [{ text: "unit tests again", confidence: 0.9 }],
+        draft: "run the",
         recentUserInputs: ["run the unit tests again"],
         turnCount: 1,
       }).candidates,

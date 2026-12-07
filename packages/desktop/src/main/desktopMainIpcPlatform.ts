@@ -456,6 +456,10 @@ export function registerPlatformIpcHandlers(options: {
     const senderWindow = BrowserWindow.fromWebContents(event.sender);
     return resolveDesktopWindowChromeState(senderWindow?.isMaximized() ?? false);
   });
+  ipcMain.handle(PlatformChannels.GetWindowFullscreen, (event) => {
+    const senderWindow = BrowserWindow.fromWebContents(event.sender);
+    return senderWindow && !senderWindow.isDestroyed() ? senderWindow.isFullScreen() : false;
+  });
   ipcMain.handle(PlatformChannels.GetInstalledEditors, (_event, filePath?: string) =>
     getInstalledEditors(typeof filePath === "string" ? filePath : undefined),
   );

@@ -154,6 +154,7 @@ export function PluginConfigControls({
                   <Switch
                     data-testid="plugin-store-config-input"
                     data-config-key={key}
+                    aria-label={label}
                     checked={Boolean(value)}
                     disabled={isSaving}
                     onCheckedChange={(checked) => onSetDraft(plugin.id, key, checked)}

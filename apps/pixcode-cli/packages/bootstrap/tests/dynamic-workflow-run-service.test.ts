@@ -2375,8 +2375,8 @@ describe("dynamic workflow run service — Reading interface of user interface p
     }
     expect(state?.runs[0]?.artifacts).toEqual([
       { id: "perf", kind: "chart", version: 1, itemCount: 2 },
-      // Bytes are brought up with the record (the card should show the size); 11 = the number of UTF-8 bytes of "# second version".
-      { id: "summary", kind: "markdown", version: 2, contentType: "text/markdown", bytes: 11 },
+      // Bytes are brought up with the record (the card should show the size); 13 = the number of UTF-8 bytes of "# version two".
+      { id: "summary", kind: "markdown", version: 2, contentType: "text/markdown", bytes: 13 },
     ]);
     // The reduced state passes strict schema - the online frame will not be discarded due to one more or one less key.
     expect(workflowRunsStateSchema.parse(state)).toEqual(state);

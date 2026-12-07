@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
 import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
@@ -17,11 +18,16 @@ async function fixture(t) {
   const directory = await realpath(await mkdtemp(join(tmpdir(), "pixcode-distribution-")));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const root = join(directory, "pixcode");
-  for (const name of ["bin", "agent", "web", "server"]) {
+  for (const name of ["bin", "agent/provider", "web", "server"]) {
     await mkdir(join(root, name), { recursive: true });
   }
   await cp(runnerSource, join(root, "bin/pixcode.mjs"));
-  await writeFile(join(root, "package.json"), JSON.stringify({ type: "module", version: "1.2.3" }));
+  await writeFile(
+    join(root, "package.json"),
+    JSON.stringify({ name: "pixcode-runtime", type: "module", version: "1.2.3" }),
+  );
+  await writeFile(join(root, "agent/provider/pixcode-builtin.json"), "{}\n");
+  await writeFile(join(root, "web/index.html"), "<!doctype html>\n");
   await writeFile(
     join(root, "agent/pixcode.cjs"),
     `
@@ -154,10 +160,14 @@ test("installer creates pixcode and the installed command defaults to CLI", asyn
   const downloads = join(directory, "downloads");
   const releaseDir = join(downloads, "releases/1.2.3");
   await mkdir(releaseDir, { recursive: true });
-  await exec("tar", ["-czf", join(releaseDir, "pixcode-1.2.3.tar.gz"), "-C", directory, "pixcode"]);
+  const tarball = join(releaseDir, "pixcode-1.2.3.tar.gz");
+  await exec("tar", ["-czf", tarball, "-C", directory, "pixcode"]);
+  const sha256 = createHash("sha256")
+    .update(await readFile(tarball))
+    .digest("hex");
   await writeFile(
     join(downloads, "latest.json"),
-    JSON.stringify({ version: "1.2.3", tarball: "pixcode-1.2.3.tar.gz" }),
+    JSON.stringify({ version: "1.2.3", tarball: "pixcode-1.2.3.tar.gz", sha256 }),
   );
   const installer = join(directory, "install.sh");
   await writeFile(installer, installScriptSource(`file://${downloads}/`));
@@ -177,6 +187,70 @@ test("installer creates pixcode and the installed command defaults to CLI", asyn
   const webHelp = await exec(join(bin, "pixcode"), ["--web", "--help"]);
   assert.match(webHelp.stdout, /pixcode --web/);
   assert.equal((await exec(join(bin, "pixcode"), ["--version"])).stdout.trim(), "1.2.3");
+});
+
+test("installer rejects archive members outside the release root", async (t) => {
+  const { directory } = await fixture(t);
+  const downloads = join(directory, "downloads-unsafe");
+  const releaseDir = join(downloads, "releases/1.2.3");
+  await mkdir(releaseDir, { recursive: true });
+  await writeFile(join(directory, "escape.txt"), "escape\n");
+  const tarball = join(releaseDir, "pixcode-1.2.3.tar.gz");
+  await exec("tar", ["-czf", tarball, "-C", directory, "pixcode", "escape.txt"]);
+  const sha256 = createHash("sha256")
+    .update(await readFile(tarball))
+    .digest("hex");
+  await writeFile(
+    join(downloads, "latest.json"),
+    JSON.stringify({ version: "1.2.3", tarball: "pixcode-1.2.3.tar.gz", sha256 }),
+  );
+  const installer = join(directory, "install.sh");
+  await writeFile(installer, installScriptSource(`file://${downloads}/`));
+  const installRoot = join(directory, "installed-unsafe");
+  await assert.rejects(
+    exec("sh", [installer], {
+      env: {
+        ...process.env,
+        PIXCODE_DIST_BASE_URL: `file://${downloads}/`,
+        PIXCODE_DIST_HOME: installRoot,
+        PIXCODE_DIST_BIN_DIR: join(directory, "bin-unsafe"),
+      },
+    }),
+    /unsafe path/,
+  );
+  await assert.rejects(readFile(join(installRoot, "current/package.json")));
+});
+
+test("installer rejects a release missing the provider catalog", async (t) => {
+  const { directory, root } = await fixture(t);
+  await rm(join(root, "agent/provider"), { recursive: true, force: true });
+  const downloads = join(directory, "downloads-missing-provider");
+  const releaseDir = join(downloads, "releases/1.2.3");
+  await mkdir(releaseDir, { recursive: true });
+  const tarball = join(releaseDir, "pixcode-1.2.3.tar.gz");
+  await exec("tar", ["-czf", tarball, "-C", directory, "pixcode"]);
+  const sha256 = createHash("sha256")
+    .update(await readFile(tarball))
+    .digest("hex");
+  await writeFile(
+    join(downloads, "latest.json"),
+    JSON.stringify({ version: "1.2.3", tarball: "pixcode-1.2.3.tar.gz", sha256 }),
+  );
+  const installer = join(directory, "install.sh");
+  await writeFile(installer, installScriptSource(`file://${downloads}/`));
+  const installRoot = join(directory, "installed-missing-provider");
+  await assert.rejects(
+    exec("sh", [installer], {
+      env: {
+        ...process.env,
+        PIXCODE_DIST_BASE_URL: `file://${downloads}/`,
+        PIXCODE_DIST_HOME: installRoot,
+        PIXCODE_DIST_BIN_DIR: join(directory, "bin-missing-provider"),
+      },
+    }),
+    /missing agent\/provider\/pixcode-builtin\.json/,
+  );
+  await assert.rejects(readFile(join(installRoot, "current/package.json")));
 });
 
 test("node-pty prebuild patch keeps the official native that matches the official JS", async (t) => {

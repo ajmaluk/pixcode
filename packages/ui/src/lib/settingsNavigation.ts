@@ -26,7 +26,8 @@ export type SettingsSectionId =
   | "workspaceFileSearch"
   | "computerUse"
   | "automations"
-  | "shortcuts";
+  | "shortcuts"
+  | "softwareUpdate";
 
 export type SettingsUsageTabTarget = "app" | "codingPlan";
 export type SettingsPluginTabTarget = "plugins" | "mcps" | "skills" | "commands";
@@ -76,6 +77,7 @@ function isSettingsSectionId(value: string): value is SettingsSectionId {
     value === "general" ||
     value === "agentBehavior" ||
     value === "appearance" ||
+    value === "softwareUpdate" ||
     value === "migration" ||
     value === "browser" ||
     value === "modelProvider" ||

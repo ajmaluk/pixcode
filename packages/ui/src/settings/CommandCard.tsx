@@ -65,6 +65,7 @@ export function CommandCard({
       <div className="flex shrink-0 items-center gap-2">
         {isUserCommand(command) && onToggle ? (
           <Switch
+            aria-label={command.name}
             checked={command.enabled}
             onCheckedChange={(enabled) => onToggle(command, enabled)}
             disabled={isOperating}

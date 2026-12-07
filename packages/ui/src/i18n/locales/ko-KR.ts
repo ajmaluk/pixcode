@@ -621,8 +621,8 @@ const koKR: Record<string, string> = {
   "startup.database.longRunning":
     "기록이 많으면 시간이 더 걸릴 수 있습니다. 앱이 아직 데이터베이스 작업이 끝나기를 기다리고 있습니다.",
   "rewards.title": "리워드",
-  "rewards.menuTitle": "친구 추천",
-  "rewards.menuBadge": "리워드",
+  "rewards.menuTitle": "리워드",
+  "rewards.menuBadge": "출시 예정",
   "rewards.loadFailed": "이 페이지를 불러올 수 없습니다. 다시 시도하세요.",
   "rewards.openWebsite": "웹사이트 열기",
   "bashOutput.open": "{title}의 출력 보기",

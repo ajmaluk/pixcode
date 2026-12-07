@@ -1,3 +1,4 @@
+import { buildSkillTurnPrompt } from "@pixcode/core";
 import type { DynamicWorkflowMode } from "@pixcode/shared";
 import type { TuiSlashCommandSuggestion } from "@pixcode/tui";
 import {
@@ -139,6 +140,15 @@ export function parseSlashCommand(input: string): SlashCommand | null {
     };
   }
 
+  if (rawName === "update") {
+    return {
+      args,
+      name: "update",
+      rawName,
+      type: "known",
+    };
+  }
+
   if (rawName === "locale" || rawName === "language") {
     return {
       args,
@@ -250,19 +260,7 @@ export function parseSlashCommand(input: string): SlashCommand | null {
 }
 
 export function buildManualSkillPrompt(skillName: string, task: string): string {
-  const trimmedTask = task.trim();
-  const taskBlock =
-    trimmedTask.length > 0
-      ? `User request:\n${trimmedTask}`
-      : "No additional user request was provided. Load the skill and respond according to its instructions.";
-
-  return [
-    `Use the skill named \`${skillName}\` for this turn.`,
-    `First call the \`Skill\` tool with name \`${skillName}\` before doing the task.`,
-    "After the skill content is loaded, follow its instructions and continue.",
-    "",
-    taskBlock,
-  ].join("\n");
+  return buildSkillTurnPrompt(skillName, task);
 }
 
 export function manualSkillCommandUsage(): string {

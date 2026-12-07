@@ -189,7 +189,8 @@ export const preinstalledToolInstallationSchema = z
     installedAt: z.iso.datetime(),
   })
   .superRefine(validatePreinstalledEntries);
-export const PREINSTALLED_TOOL_ARCHIVE_IDENTITY_FILE = "pixcode-tool-resource.json";
+// Legacy prefix: published hash-pinned archives use zcode names (see preinstalled-tools docs).
+export const PREINSTALLED_TOOL_ARCHIVE_IDENTITY_FILE = "zcode-tool-resource.json";
 export const preinstalledToolArchiveIdentitySchema = z.strictObject({
   schemaVersion: z.literal(1),
   ...identityShape,

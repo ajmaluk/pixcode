@@ -81,17 +81,24 @@ function buildCurrentSessionFileScope(options: {
   return scope.size > 0 ? scope : null;
 }
 
-function isPreviewFileInScope(
-  file: GitBranchCommitPreviewFile,
+function isPathInScope(
+  paths: readonly (string | null | undefined)[],
   scope: Set<string> | null,
 ): boolean {
   if (!scope) {
     return true;
   }
 
-  return [file.stagePath, file.repoRelativePath, file.workspaceRelativePath].some((path) =>
-    scope.has(normalizeCommitScopePath(path)),
+  return paths.some(
+    (path) => path !== null && path !== undefined && scope.has(normalizeCommitScopePath(path)),
   );
+}
+
+function isPreviewFileInScope(
+  file: GitBranchCommitPreviewFile,
+  scope: Set<string> | null,
+): boolean {
+  return isPathInScope([file.stagePath, file.repoRelativePath, file.workspaceRelativePath], scope);
 }
 
 export function getCurrentSessionFilePaths(
@@ -117,4 +124,20 @@ export function filterCommitPreviewFilesByCurrentSession(options: {
     workspacePath: options.workspacePath,
   });
   return options.files.filter((file) => isPreviewFileInScope(file, scope));
+}
+
+/** Keep only Git change rows that belong to the current task's persisted change summary. */
+export function filterGitChangesByCurrentSession<T>(options: {
+  changes: readonly T[];
+  summary: PixCodeTaskChangeSummary | null;
+  gitSummary: GitRepositorySummary;
+  workspacePath: string;
+  getPaths: (change: T) => readonly (string | null | undefined)[];
+}): T[] {
+  const scope = buildCurrentSessionFileScope({
+    summary: options.summary,
+    gitSummary: options.gitSummary,
+    workspacePath: options.workspacePath,
+  });
+  return options.changes.filter((change) => isPathInScope(options.getPaths(change), scope));
 }
