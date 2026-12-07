@@ -181,6 +181,7 @@ const copies = [
   ["_redirects", "_redirects"],
   ["account.html", "account.html"],
   ["account.js", "account.js"],
+  ["google83f8616f6a5b1974.html", "google83f8616f6a5b1974.html"],
   ["plugins/marketplace.json", "plugins/marketplace.json"],
   ["en/rewards.html", "en/rewards.html"],
 ];
